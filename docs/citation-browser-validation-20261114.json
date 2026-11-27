@@ -1,0 +1,1904 @@
+{
+  "as_of": "2026-11-14",
+  "scope": "63 changed pages at 390/768/1440; external assets blocked for local layout verification",
+  "checks": 189,
+  "bad_status": [],
+  "invalid_links": [],
+  "citation_links_outside_viewport": [],
+  "screenshots": [
+    "/tmp/my-blogs-browser-tests/citation-dlm-390.png",
+    "/tmp/my-blogs-browser-tests/citation-vlm-1440.png"
+  ],
+  "results": [
+    {
+      "id": "agent-rag",
+      "width": 390,
+      "status": 200,
+      "title": "01 · RAG 与 Agent 检索：检索方法与证据验证",
+      "blocks": 3,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-rag",
+      "width": 768,
+      "status": 200,
+      "title": "01 · RAG 与 Agent 检索：检索方法与证据验证",
+      "blocks": 3,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-rag",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · RAG 与 Agent 检索：检索方法与证据验证",
+      "blocks": 3,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-planning",
+      "width": 390,
+      "status": 200,
+      "title": "02 · Agent 规划、搜索与推理预算",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-planning",
+      "width": 768,
+      "status": 200,
+      "title": "02 · Agent 规划、搜索与推理预算",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-planning",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · Agent 规划、搜索与推理预算",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-serving",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 推理与部署：调度、加速与成本评估",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-serving",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 推理与部署：调度、加速与成本评估",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-serving",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 推理与部署：调度、加速与成本评估",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-runtime",
+      "width": 390,
+      "status": 200,
+      "title": "01 · LLM请求调度与缓存生命周期",
+      "blocks": 5,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-runtime",
+      "width": 768,
+      "status": 200,
+      "title": "01 · LLM请求调度与缓存生命周期",
+      "blocks": 5,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-runtime",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · LLM请求调度与缓存生命周期",
+      "blocks": 5,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-parallel",
+      "width": 390,
+      "status": 200,
+      "title": "02 · 推理加速：并行、量化与投机解码",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-parallel",
+      "width": 768,
+      "status": 200,
+      "title": "02 · 推理加速：并行、量化与投机解码",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-parallel",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · 推理加速：并行、量化与投机解码",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-capacity",
+      "width": 390,
+      "status": 200,
+      "title": "03 · LLM 服务容量、延迟与任务成本",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-capacity",
+      "width": 768,
+      "status": 200,
+      "title": "03 · LLM 服务容量、延迟与任务成本",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "serving-capacity",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · LLM 服务容量、延迟与任务成本",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-posttraining",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 后训练：SFT、RL、OPD 与 Agent 训练系统",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-posttraining",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 后训练：SFT、RL、OPD 与 Agent 训练系统",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-posttraining",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 后训练：SFT、RL、OPD 与 Agent 训练系统",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-supervision",
+      "width": 390,
+      "status": 200,
+      "title": "01 · SFT、RFT 与偏好优化：方法及训练流程",
+      "blocks": 7,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-supervision",
+      "width": 768,
+      "status": 200,
+      "title": "01 · SFT、RFT 与偏好优化：方法及训练流程",
+      "blocks": 7,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-supervision",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · SFT、RFT 与偏好优化：方法及训练流程",
+      "blocks": 7,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-algorithms",
+      "width": 390,
+      "status": 200,
+      "title": "02 · RL 目标、主流算法与训练偏差",
+      "blocks": 5,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-algorithms",
+      "width": 768,
+      "status": 200,
+      "title": "02 · RL 目标、主流算法与训练偏差",
+      "blocks": 5,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-algorithms",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · RL 目标、主流算法与训练偏差",
+      "blocks": 5,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-opd",
+      "width": 390,
+      "status": 200,
+      "title": "03 · OPD、多教师与自蒸馏",
+      "blocks": 2,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-opd",
+      "width": 768,
+      "status": 200,
+      "title": "03 · OPD、多教师与自蒸馏",
+      "blocks": 2,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-opd",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · OPD、多教师与自蒸馏",
+      "blocks": 2,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-rewards",
+      "width": 390,
+      "status": 200,
+      "title": "04 · RL 环境与奖励：过程监督和多步信用分配",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-rewards",
+      "width": 768,
+      "status": 200,
+      "title": "04 · RL 环境与奖励：过程监督和多步信用分配",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-rewards",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · RL 环境与奖励：过程监督和多步信用分配",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-frameworks",
+      "width": 390,
+      "status": 200,
+      "title": "05 · 后训练框架：分布式执行、异步更新与训练偏差",
+      "blocks": 7,
+      "links": 32,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-frameworks",
+      "width": 768,
+      "status": 200,
+      "title": "05 · 后训练框架：分布式执行、异步更新与训练偏差",
+      "blocks": 7,
+      "links": 32,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-frameworks",
+      "width": 1440,
+      "status": 200,
+      "title": "05 · 后训练框架：分布式执行、异步更新与训练偏差",
+      "blocks": 7,
+      "links": 32,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-cases",
+      "width": 390,
+      "status": 200,
+      "title": "06 · Agent 后训练案例：代码、科学分析与 GUI 操作",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-cases",
+      "width": 768,
+      "status": 200,
+      "title": "06 · Agent 后训练案例：代码、科学分析与 GUI 操作",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "posttraining-cases",
+      "width": 1440,
+      "status": 200,
+      "title": "06 · Agent 后训练案例：代码、科学分析与 GUI 操作",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "training-methods-systems",
+      "width": 390,
+      "status": 200,
+      "title": "05 · 训练方法与系统：参数高效微调、优化器与集群设计",
+      "blocks": 5,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "training-methods-systems",
+      "width": 768,
+      "status": 200,
+      "title": "05 · 训练方法与系统：参数高效微调、优化器与集群设计",
+      "blocks": 5,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "training-methods-systems",
+      "width": 1440,
+      "status": 200,
+      "title": "05 · 训练方法与系统：参数高效微调、优化器与集群设计",
+      "blocks": 5,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "scientific-task-family",
+      "width": 390,
+      "status": 200,
+      "title": "02 · 科学 Agent 任务设计：数据、分析要求与验收",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "scientific-task-family",
+      "width": 768,
+      "status": 200,
+      "title": "02 · 科学 Agent 任务设计：数据、分析要求与验收",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "scientific-task-family",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · 科学 Agent 任务设计：数据、分析要求与验收",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "cluster-training-evaluation",
+      "width": 390,
+      "status": 200,
+      "title": "03 · 科学 Agent 训练方案：实验对照、集群配置与成本",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "cluster-training-evaluation",
+      "width": 768,
+      "status": 200,
+      "title": "03 · 科学 Agent 训练方案：实验对照、集群配置与成本",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "cluster-training-evaluation",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · 科学 Agent 训练方案：实验对照、集群配置与成本",
+      "blocks": 4,
+      "links": 8,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-architecture",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 架构：Transformer 基础与前沿模型设计",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-architecture",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 架构：Transformer 基础与前沿模型设计",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-architecture",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 架构：Transformer 基础与前沿模型设计",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-transformer",
+      "width": 390,
+      "status": 200,
+      "title": "01 · Transformer 基础：模型结构、前向计算与训练目标",
+      "blocks": 4,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-transformer",
+      "width": 768,
+      "status": 200,
+      "title": "01 · Transformer 基础：模型结构、前向计算与训练目标",
+      "blocks": 4,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-transformer",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · Transformer 基础：模型结构、前向计算与训练目标",
+      "blocks": 4,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-attention",
+      "width": 390,
+      "status": 200,
+      "title": "02 · Attention、位置编码与 KV 缓存",
+      "blocks": 6,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-attention",
+      "width": 768,
+      "status": 200,
+      "title": "02 · Attention、位置编码与 KV 缓存",
+      "blocks": 6,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-attention",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · Attention、位置编码与 KV 缓存",
+      "blocks": 6,
+      "links": 14,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-moe",
+      "width": 390,
+      "status": 200,
+      "title": "03 · FFN、MoE 与专家通信",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-moe",
+      "width": 768,
+      "status": 200,
+      "title": "03 · FFN、MoE 与专家通信",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-moe",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · FFN、MoE 与专家通信",
+      "blocks": 3,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-residual",
+      "width": 390,
+      "status": 200,
+      "title": "04 · 残差、归一化与稳定性",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-residual",
+      "width": 768,
+      "status": 200,
+      "title": "04 · 残差、归一化与稳定性",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-residual",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · 残差、归一化与稳定性",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-hybrid",
+      "width": 390,
+      "status": 200,
+      "title": "05 · 线性 Attention、状态空间与混合架构",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-hybrid",
+      "width": 768,
+      "status": 200,
+      "title": "05 · 线性 Attention、状态空间与混合架构",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-hybrid",
+      "width": 1440,
+      "status": 200,
+      "title": "05 · 线性 Attention、状态空间与混合架构",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-comparison",
+      "width": 390,
+      "status": 200,
+      "title": "06 · 前沿模型比较与设计取舍",
+      "blocks": 3,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-comparison",
+      "width": 768,
+      "status": 200,
+      "title": "06 · 前沿模型比较与设计取舍",
+      "blocks": 3,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "architecture-comparison",
+      "width": 1440,
+      "status": 200,
+      "title": "06 · 前沿模型比较与设计取舍",
+      "blocks": 3,
+      "links": 7,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-data-benchmarks",
+      "width": 390,
+      "status": 200,
+      "title": "Agent 任务合成与评测：数据构建、任务设计与基准选择",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-data-benchmarks",
+      "width": 768,
+      "status": 200,
+      "title": "Agent 任务合成与评测：数据构建、任务设计与基准选择",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-data-benchmarks",
+      "width": 1440,
+      "status": 200,
+      "title": "Agent 任务合成与评测：数据构建、任务设计与基准选择",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-task-synthesis",
+      "width": 390,
+      "status": 200,
+      "title": "01 · 可执行任务合成：环境、验证、轨迹与训练",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-task-synthesis",
+      "width": 768,
+      "status": 200,
+      "title": "01 · 可执行任务合成：环境、验证、轨迹与训练",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-task-synthesis",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · 可执行任务合成：环境、验证、轨迹与训练",
+      "blocks": 1,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-benchmark-map",
+      "width": 390,
+      "status": 200,
+      "title": "04 · Agent 评测基准：能力覆盖与指标解读",
+      "blocks": 11,
+      "links": 21,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-benchmark-map",
+      "width": 768,
+      "status": 200,
+      "title": "04 · Agent 评测基准：能力覆盖与指标解读",
+      "blocks": 11,
+      "links": 21,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-benchmark-map",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · Agent 评测基准：能力覆盖与指标解读",
+      "blocks": 11,
+      "links": 21,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-research-map-2026",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 研究地图：数据、Agent RL、架构与推理",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-research-map-2026",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 研究地图：数据、Agent RL、架构与推理",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-research-map-2026",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 研究地图：数据、Agent RL、架构与推理",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-data",
+      "width": 390,
+      "status": 200,
+      "title": "01 · Agent 数据与 benchmark：合成、Harbor 与审计",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-data",
+      "width": 768,
+      "status": 200,
+      "title": "01 · Agent 数据与 benchmark：合成、Harbor 与审计",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-data",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · Agent 数据与 benchmark：合成、Harbor 与审计",
+      "blocks": 0,
+      "links": 0,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agentic-rl",
+      "width": 390,
+      "status": 200,
+      "title": "02 · Agentic RL：训练目标、信用分配与异步更新",
+      "blocks": 7,
+      "links": 16,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agentic-rl",
+      "width": 768,
+      "status": 200,
+      "title": "02 · Agentic RL：训练目标、信用分配与异步更新",
+      "blocks": 7,
+      "links": 16,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agentic-rl",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · Agentic RL：训练目标、信用分配与异步更新",
+      "blocks": 7,
+      "links": 16,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-base-architecture",
+      "width": 390,
+      "status": 200,
+      "title": "04 · DeepSeek V4.1 架构：注意力机制、低精度与缓存",
+      "blocks": 3,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-base-architecture",
+      "width": 768,
+      "status": 200,
+      "title": "04 · DeepSeek V4.1 架构：注意力机制、低精度与缓存",
+      "blocks": 3,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-base-architecture",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · DeepSeek V4.1 架构：注意力机制、低精度与缓存",
+      "blocks": 3,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-inference-diffusion",
+      "width": 390,
+      "status": 200,
+      "title": "06 · 扩散模型辅助的投机解码：方法比较与推理成本",
+      "blocks": 4,
+      "links": 9,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-inference-diffusion",
+      "width": 768,
+      "status": 200,
+      "title": "06 · 扩散模型辅助的投机解码：方法比较与推理成本",
+      "blocks": 4,
+      "links": 9,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-inference-diffusion",
+      "width": 1440,
+      "status": 200,
+      "title": "06 · 扩散模型辅助的投机解码：方法比较与推理成本",
+      "blocks": 4,
+      "links": 9,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-frontiers",
+      "width": 390,
+      "status": 200,
+      "title": "07 · GUI、科学 Agent、Skills 与持续学习",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-frontiers",
+      "width": 768,
+      "status": 200,
+      "title": "07 · GUI、科学 Agent、Skills 与持续学习",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-agent-frontiers",
+      "width": 1440,
+      "status": 200,
+      "title": "07 · GUI、科学 Agent、Skills 与持续学习",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-landscape",
+      "width": 390,
+      "status": 200,
+      "title": "03 · 前沿模型架构比较：注意力、专家与混合设计",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-landscape",
+      "width": 768,
+      "status": 200,
+      "title": "03 · 前沿模型架构比较：注意力、专家与混合设计",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-landscape",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · 前沿模型架构比较：注意力、专家与混合设计",
+      "blocks": 4,
+      "links": 5,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-training",
+      "width": 390,
+      "status": 200,
+      "title": "05 · 架构与训练机制：残差、专家、优化器与递归计算",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-training",
+      "width": 768,
+      "status": 200,
+      "title": "05 · 架构与训练机制：残差、专家、优化器与递归计算",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "research-architecture-training",
+      "width": 1440,
+      "status": 200,
+      "title": "05 · 架构与训练机制：残差、专家、优化器与递归计算",
+      "blocks": 3,
+      "links": 3,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-lifecycle",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 训练全链路：Pretraining → CPT / Midtraining → Post-training",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-lifecycle",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 训练全链路：Pretraining → CPT / Midtraining → Post-training",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-lifecycle",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 训练全链路：Pretraining → CPT / Midtraining → Post-training",
+      "blocks": 2,
+      "links": 2,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-pretraining",
+      "width": 390,
+      "status": 200,
+      "title": "01 · 预训练：数据、训练目标与基础模型",
+      "blocks": 2,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-pretraining",
+      "width": 768,
+      "status": 200,
+      "title": "01 · 预训练：数据、训练目标与基础模型",
+      "blocks": 2,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-pretraining",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · 预训练：数据、训练目标与基础模型",
+      "blocks": 2,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-midtraining",
+      "width": 390,
+      "status": 200,
+      "title": "02 · CPT 与 Agent Midtraining：配方、证据和数据",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-midtraining",
+      "width": 768,
+      "status": 200,
+      "title": "02 · CPT 与 Agent Midtraining：配方、证据和数据",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-midtraining",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · CPT 与 Agent Midtraining：配方、证据和数据",
+      "blocks": 1,
+      "links": 1,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-sft-rft",
+      "width": 390,
+      "status": 200,
+      "title": "03 · 后训练方法概览：SFT、RFT、偏好优化与蒸馏",
+      "blocks": 6,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-sft-rft",
+      "width": 768,
+      "status": 200,
+      "title": "03 · 后训练方法概览：SFT、RFT、偏好优化与蒸馏",
+      "blocks": 6,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-sft-rft",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · 后训练方法概览：SFT、RFT、偏好优化与蒸馏",
+      "blocks": 6,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-rl-evaluation",
+      "width": 390,
+      "status": 200,
+      "title": "04 · RL、Agent 训练系统与 Harbor 评测",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-rl-evaluation",
+      "width": 768,
+      "status": 200,
+      "title": "04 · RL、Agent 训练系统与 Harbor 评测",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-training-rl-evaluation",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · RL、Agent 训练系统与 Harbor 评测",
+      "blocks": 3,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-frontier-2026",
+      "width": 390,
+      "status": 200,
+      "title": "LLM Frontier — 模型 / 架构 / 优化器 / Agent / RL / Benchmark / Protein",
+      "blocks": 19,
+      "links": 77,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-frontier-2026",
+      "width": 768,
+      "status": 200,
+      "title": "LLM Frontier — 模型 / 架构 / 优化器 / Agent / RL / Benchmark / Protein",
+      "blocks": 19,
+      "links": 77,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-frontier-2026",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM Frontier — 模型 / 架构 / 优化器 / Agent / RL / Benchmark / Protein",
+      "blocks": 19,
+      "links": 77,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agentic-rl-guide",
+      "width": 390,
+      "status": 200,
+      "title": "Agentic RL 全景指南 · 从经典原理到前沿研究",
+      "blocks": 27,
+      "links": 172,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agentic-rl-guide",
+      "width": 768,
+      "status": 200,
+      "title": "Agentic RL 全景指南 · 从经典原理到前沿研究",
+      "blocks": 27,
+      "links": 172,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agentic-rl-guide",
+      "width": 1440,
+      "status": 200,
+      "title": "Agentic RL 全景指南 · 从经典原理到前沿研究",
+      "blocks": 27,
+      "links": 172,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-survey",
+      "width": 390,
+      "status": 200,
+      "title": "扩散语言模型前沿调研：目录",
+      "blocks": 1,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-survey",
+      "width": 768,
+      "status": 200,
+      "title": "扩散语言模型前沿调研：目录",
+      "blocks": 1,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-survey",
+      "width": 1440,
+      "status": 200,
+      "title": "扩散语言模型前沿调研：目录",
+      "blocks": 1,
+      "links": 4,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "transformer-decoder-flow",
+      "width": 390,
+      "status": 200,
+      "title": "Transformer Decoder：前向计算与张量维度",
+      "blocks": 20,
+      "links": 37,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "transformer-decoder-flow",
+      "width": 768,
+      "status": 200,
+      "title": "Transformer Decoder：前向计算与张量维度",
+      "blocks": 20,
+      "links": 37,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "transformer-decoder-flow",
+      "width": 1440,
+      "status": 200,
+      "title": "Transformer Decoder：前向计算与张量维度",
+      "blocks": 20,
+      "links": 37,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "rl-interview-guide",
+      "width": 390,
+      "status": 200,
+      "title": "强化学习面试速查手册",
+      "blocks": 57,
+      "links": 168,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "rl-interview-guide",
+      "width": 768,
+      "status": 200,
+      "title": "强化学习面试速查手册",
+      "blocks": 57,
+      "links": 168,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "rl-interview-guide",
+      "width": 1440,
+      "status": 200,
+      "title": "强化学习面试速查手册",
+      "blocks": 57,
+      "links": 168,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-harness-guide",
+      "width": 390,
+      "status": 200,
+      "title": "Agent Harness 深度解析 — 架构设计、原理与工程实践",
+      "blocks": 17,
+      "links": 44,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-harness-guide",
+      "width": 768,
+      "status": 200,
+      "title": "Agent Harness 深度解析 — 架构设计、原理与工程实践",
+      "blocks": 17,
+      "links": 44,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "agent-harness-guide",
+      "width": 1440,
+      "status": 200,
+      "title": "Agent Harness 深度解析 — 架构设计、原理与工程实践",
+      "blocks": 17,
+      "links": 44,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "distributed-training-guide",
+      "width": 390,
+      "status": 200,
+      "title": "分布式训练指南 — DeepSpeed / FSDP / Megatron-LM",
+      "blocks": 27,
+      "links": 86,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "distributed-training-guide",
+      "width": 768,
+      "status": 200,
+      "title": "分布式训练指南 — DeepSpeed / FSDP / Megatron-LM",
+      "blocks": 27,
+      "links": 86,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "distributed-training-guide",
+      "width": 1440,
+      "status": 200,
+      "title": "分布式训练指南 — DeepSpeed / FSDP / Megatron-LM",
+      "blocks": 27,
+      "links": 86,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-interview-bank",
+      "width": 390,
+      "status": 200,
+      "title": "LLM 算法岗面试题库 · 多模态 / Agentic RL / RL 重点版",
+      "blocks": 16,
+      "links": 167,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-interview-bank",
+      "width": 768,
+      "status": 200,
+      "title": "LLM 算法岗面试题库 · 多模态 / Agentic RL / RL 重点版",
+      "blocks": 16,
+      "links": 167,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "llm-interview-bank",
+      "width": 1440,
+      "status": 200,
+      "title": "LLM 算法岗面试题库 · 多模态 / Agentic RL / RL 重点版",
+      "blocks": 16,
+      "links": 167,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "vlm-knowledge-interview",
+      "width": 390,
+      "status": 200,
+      "title": "VLM 核心知识与面试问答 (2025-2026)",
+      "blocks": 26,
+      "links": 112,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "vlm-knowledge-interview",
+      "width": 768,
+      "status": 200,
+      "title": "VLM 核心知识与面试问答 (2025-2026)",
+      "blocks": 26,
+      "links": 112,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "vlm-knowledge-interview",
+      "width": 1440,
+      "status": 200,
+      "title": "VLM 核心知识与面试问答 (2025-2026)",
+      "blocks": 26,
+      "links": 112,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-ddpm",
+      "width": 390,
+      "status": 200,
+      "title": "11 · DDPM：从变分推断到噪声预测",
+      "blocks": 7,
+      "links": 12,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-ddpm",
+      "width": 768,
+      "status": 200,
+      "title": "11 · DDPM：从变分推断到噪声预测",
+      "blocks": 7,
+      "links": 12,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-ddpm",
+      "width": 1440,
+      "status": 200,
+      "title": "11 · DDPM：从变分推断到噪声预测",
+      "blocks": 7,
+      "links": 12,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-flow-sde",
+      "width": 390,
+      "status": 200,
+      "title": "12 · 连续时间生成模型：ODE、SDE 与 Flow Matching",
+      "blocks": 34,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-flow-sde",
+      "width": 768,
+      "status": 200,
+      "title": "12 · 连续时间生成模型：ODE、SDE 与 Flow Matching",
+      "blocks": 34,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-flow-sde",
+      "width": 1440,
+      "status": 200,
+      "title": "12 · 连续时间生成模型：ODE、SDE 与 Flow Matching",
+      "blocks": 34,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-overview",
+      "width": 390,
+      "status": 200,
+      "title": "01 · 扩散语言模型概述与主要路线",
+      "blocks": 2,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-overview",
+      "width": 768,
+      "status": 200,
+      "title": "01 · 扩散语言模型概述与主要路线",
+      "blocks": 2,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-overview",
+      "width": 1440,
+      "status": 200,
+      "title": "01 · 扩散语言模型概述与主要路线",
+      "blocks": 2,
+      "links": 11,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-discrete",
+      "width": 390,
+      "status": 200,
+      "title": "03 · 离散空间扩散 (Discrete Diffusion)",
+      "blocks": 10,
+      "links": 49,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-discrete",
+      "width": 768,
+      "status": 200,
+      "title": "03 · 离散空间扩散 (Discrete Diffusion)",
+      "blocks": 10,
+      "links": 49,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-discrete",
+      "width": 1440,
+      "status": 200,
+      "title": "03 · 离散空间扩散 (Discrete Diffusion)",
+      "blocks": 10,
+      "links": 49,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-block",
+      "width": 390,
+      "status": 200,
+      "title": "04 · 块扩散与半自回归 (Block / Semi-AR)",
+      "blocks": 10,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-block",
+      "width": 768,
+      "status": 200,
+      "title": "04 · 块扩散与半自回归 (Block / Semi-AR)",
+      "blocks": 10,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-block",
+      "width": 1440,
+      "status": 200,
+      "title": "04 · 块扩散与半自回归 (Block / Semi-AR)",
+      "blocks": 10,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-continuous",
+      "width": 390,
+      "status": 200,
+      "title": "05 · 连续隐空间扩散 (Continuous DLLM)",
+      "blocks": 8,
+      "links": 31,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-continuous",
+      "width": 768,
+      "status": 200,
+      "title": "05 · 连续隐空间扩散 (Continuous DLLM)",
+      "blocks": 8,
+      "links": 31,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-continuous",
+      "width": 1440,
+      "status": 200,
+      "title": "05 · 连续隐空间扩散 (Continuous DLLM)",
+      "blocks": 8,
+      "links": 31,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-paradigms",
+      "width": 390,
+      "status": 200,
+      "title": "02 · 扩散模型的预测目标与参数化比较",
+      "blocks": 4,
+      "links": 20,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-paradigms",
+      "width": 768,
+      "status": 200,
+      "title": "02 · 扩散模型的预测目标与参数化比较",
+      "blocks": 4,
+      "links": 20,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-paradigms",
+      "width": 1440,
+      "status": 200,
+      "title": "02 · 扩散模型的预测目标与参数化比较",
+      "blocks": 4,
+      "links": 20,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-scaling",
+      "width": 390,
+      "status": 200,
+      "title": "06 · DLM Scaling Laws 与 AR 对比",
+      "blocks": 9,
+      "links": 30,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-scaling",
+      "width": 768,
+      "status": 200,
+      "title": "06 · DLM Scaling Laws 与 AR 对比",
+      "blocks": 9,
+      "links": 30,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-scaling",
+      "width": 1440,
+      "status": 200,
+      "title": "06 · DLM Scaling Laws 与 AR 对比",
+      "blocks": 9,
+      "links": 30,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-speculative",
+      "width": 390,
+      "status": 200,
+      "title": "07 · DLM 投机解码：DFlash 与 MTP 比较",
+      "blocks": 5,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-speculative",
+      "width": 768,
+      "status": 200,
+      "title": "07 · DLM 投机解码：DFlash 与 MTP 比较",
+      "blocks": 5,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-speculative",
+      "width": 1440,
+      "status": 200,
+      "title": "07 · DLM 投机解码：DFlash 与 MTP 比较",
+      "blocks": 5,
+      "links": 13,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-elbo-rl",
+      "width": 390,
+      "status": 200,
+      "title": "08 · ELBO 问题与 RL 训练 (SPG / GDSD)",
+      "blocks": 16,
+      "links": 72,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-elbo-rl",
+      "width": 768,
+      "status": 200,
+      "title": "08 · ELBO 问题与 RL 训练 (SPG / GDSD)",
+      "blocks": 16,
+      "links": 72,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-elbo-rl",
+      "width": 1440,
+      "status": 200,
+      "title": "08 · ELBO 问题与 RL 训练 (SPG / GDSD)",
+      "blocks": 16,
+      "links": 72,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-commercial",
+      "width": 390,
+      "status": 200,
+      "title": "14 · 商业落地现状与行业实践",
+      "blocks": 7,
+      "links": 22,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-commercial",
+      "width": 768,
+      "status": 200,
+      "title": "14 · 商业落地现状与行业实践",
+      "blocks": 7,
+      "links": 22,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-commercial",
+      "width": 1440,
+      "status": 200,
+      "title": "14 · 商业落地现状与行业实践",
+      "blocks": 7,
+      "links": 22,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-comparison",
+      "width": 390,
+      "status": 200,
+      "title": "09 · 扩散语言模型方法比较与研究方向",
+      "blocks": 4,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-comparison",
+      "width": 768,
+      "status": 200,
+      "title": "09 · 扩散语言模型方法比较与研究方向",
+      "blocks": 4,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-comparison",
+      "width": 1440,
+      "status": 200,
+      "title": "09 · 扩散语言模型方法比较与研究方向",
+      "blocks": 4,
+      "links": 26,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-loop-transformer",
+      "width": 390,
+      "status": 200,
+      "title": "10 · Looped Transformer 与 Latent Reasoning",
+      "blocks": 11,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-loop-transformer",
+      "width": 768,
+      "status": 200,
+      "title": "10 · Looped Transformer 与 Latent Reasoning",
+      "blocks": 11,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-loop-transformer",
+      "width": 1440,
+      "status": 200,
+      "title": "10 · Looped Transformer 与 Latent Reasoning",
+      "blocks": 11,
+      "links": 57,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-vae",
+      "width": 390,
+      "status": 200,
+      "title": "13 · VAE 原理、发展脉络与主要变体",
+      "blocks": 8,
+      "links": 58,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-vae",
+      "width": 768,
+      "status": 200,
+      "title": "13 · VAE 原理、发展脉络与主要变体",
+      "blocks": 8,
+      "links": 58,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "dlm-vae",
+      "width": 1440,
+      "status": 200,
+      "title": "13 · VAE 原理、发展脉络与主要变体",
+      "blocks": 8,
+      "links": 58,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "harbor-framework-guide",
+      "width": 390,
+      "status": 200,
+      "title": "Harbor 评测体系与研究进展",
+      "blocks": 6,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "harbor-framework-guide",
+      "width": 768,
+      "status": 200,
+      "title": "Harbor 评测体系与研究进展",
+      "blocks": 6,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    },
+    {
+      "id": "harbor-framework-guide",
+      "width": 1440,
+      "status": 200,
+      "title": "Harbor 评测体系与研究进展",
+      "blocks": 6,
+      "links": 6,
+      "invalid": [],
+      "outside": []
+    }
+  ]
+}
