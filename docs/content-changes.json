@@ -19,11 +19,11 @@
     {
       "source": "content/posts/my-work-holon/index.md",
       "sha256_before": "8a0951f57864db5d3475ab73fb62f1f50ac5fa4e93e976dda228133f3b5dfcf0",
-      "sha256": "9cb7539c92ba8f76832a5881105fba25576b292601a676d56263b9793deda8cc",
+      "sha256": "250d124ebf997bd50ca0a7a9742aa391f460d65e2994cf2611a15c3b24ee9a37",
       "report_figures_update": "Add a reading guide and contextualize the supplied report figures for validation loss, long-run stability, and text capability retention. Preserve the existing derivations and worked examples.",
       "structure_tokenizer_update": "Explain DPLM backbone encoding, LFQ bit order and Holon loader offset with pinned implementation links and a computed example.",
       "update_20261118": "Added residue token and embedding example, initialization and freezing, and supplied sequence and structure IsoFLOP figures with fit interpretation.",
-      "reason": "逐页审阅：表示→MoT→数据/监督→token校准→预算→Ladder→工作复盘全部审阅。原理与算例：routed Q/attention、CE分母反例、产出校准与两流例、C/M、DiD。精简与证据：修正 margin 为 mismatch−match，保 checkpoint/CI/单seed/OOD边界；五追问，机制图可放大。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：仅完整报告已有的舍入说明未在方法总结算例就近出现；路由、监督与预算主讲已有充分说明和图。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
+      "reason": "逐页审阅：表示→MoT→数据/监督→token校准→预算→Ladder→工作复盘全部审阅。原理与算例：routed Q/attention、CE分母反例、产出校准与两流例、C/M、DiD。精简与证据：修正 margin 为 mismatch−match，保 checkpoint/CI/单seed/OOD边界；五追问，机制图可放大。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：仅完整报告已有的舍入说明未在方法总结算例就近出现；路由、监督与预算主讲已有充分说明和图。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。 Holon 项目总结：增加 IsoFLOP 读图流程，用表格并列预算倍率，前置符号并明确 CPT 预算口径。",
       "prior_reason": "Approved learning rework: routed attention, CE reduction, yield-adjusted sampling and C/M budget in LaTeX; correct Negative Ladder margin, retain fixed tier/CI scope and five project interview answers. Three-screen strict math and mechanism-zoom checks passed; no model experiment."
     },
     {

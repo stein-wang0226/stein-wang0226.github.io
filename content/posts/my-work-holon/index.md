@@ -186,15 +186,30 @@ w_i'&\propto w_i\frac{s_i}{\widehat s_i}
 
 ### 固定算力下的模型规模与数据配比 {#_5}
 
-把总预算记作 **C**，每个输入 token 的训练计算量记作 **M**，累计输入 token 数记作 **D**。在同一预算下，按照图中各自的 FLOPs 口径，有 **D ≈ C/M**。沿左图一条同色曲线向右走，就是把更多算力花在每个 token 上，同时减少能训练的 token 数。纵轴是验证交叉熵，越低越好。圆点是训练端点，曲线是预算内的二次拟合，星号是拟合最低点，可以落在两个实测配置之间。
+<p>\(C\) 是总训练算力，单位为 FLOPs。\(M\) 是每个输入 token 所需的训练 FLOPs，\(D\) 是累计输入 token 数。同一预算下有 \(D\approx C/M\)。\(M_{\rm opt},D_{\rm opt}\) 分别表示拟合最低点对应的每 token 计算量和输入量。</p>
 
-<figure><a href="protein-isoflop.png"><img src="protein-isoflop.png" alt="氨基酸序列的八档算力预算。左图各预算的验证交叉熵呈谷形，右图拟合最优模型计算量与数据量。" style="max-width:100%;height:auto"></a><figcaption>蛋白序列，原图 Figure 2。左图 M 按非 embedding FLOPs/token 计。右图蓝点取各星号的横坐标 M，红点由 D ≈ C/M 得到。八档预算中的拟合为 Mₒₚₜ ≈ 0.0755 C^0.533，Dₒₚₜ ≈ 13.2 C^0.467。</figcaption></figure>
+<figure class="mechanism-map" id="isoflop-reading-flow">
+<figcaption>IsoFLOP 图从训练端点到最优配比</figcaption>
+<ol class="mechanism-chain">
+<li><b>选定同色预算</b><small>同一条曲线上的训练共用一个总算力预算。</small></li>
+<li><b>沿横轴比较配置</b><small>每 token 计算量越大，预算内可处理的 token 越少。纵轴为验证交叉熵。</small></li>
+<li><b>从圆点拟合最低点</b><small>圆点是训练端点，星号是二次拟合得到的最低点，可以落在两个实测配置之间。</small></li>
+<li><b>汇总各档最优点</b><small>右图用各档的 \(M_{\rm opt}\) 和 \(D_{\rm opt}\) 拟合随预算变化的趋势。</small></li>
+</ol>
+</figure>
 
-以蛋白序列图为例，预算增加 10 倍时，拟合给出的每 token 计算量增加约 **3.41 倍**，训练 token 数增加约 **2.93 倍**。两者相乘约为 10。蓝线的斜率描述每 token 计算量随预算变化的速度，换成具体参数量还需要所选架构的 FLOPs 公式。
+<figure><a href="protein-isoflop.png"><img src="protein-isoflop.png" alt="氨基酸序列的八档算力预算。左图各预算的验证交叉熵呈谷形，右图拟合最优模型计算量与数据量。" style="max-width:100%;height:auto"></a><figcaption>蛋白序列，原图 Figure 2。左图 M 按非 embedding FLOPs/token 计。右图蓝点取各星号的横坐标 \(M\)，红点由 \(D\approx C/M\) 得到。八档预算中的拟合为 \(M_{\rm opt}\approx0.0755C^{0.533}\)，\(D_{\rm opt}\approx13.2C^{0.467}\)。</figcaption></figure>
 
-<figure><a href="structure-isoflop.png"><img src="structure-isoflop.png" alt="AFDB-24M 离散结构 token 的七档预算。右图最优 token 数随预算增长的斜率高于每 token 计算量。" style="max-width:100%;height:auto"></a><figcaption>AFDB-24M 结构 token，原图 Figure 5。左图圆点是各配置最终 checkpoint 的验证交叉熵。七档预算给出 Mₒₚₜ ≈ 5.5023 C^0.4550，Dₒₚₜ ≈ 0.18174 C^0.5450；D 按累计输入 token 计。</figcaption></figure>
+<figure><a href="structure-isoflop.png"><img src="structure-isoflop.png" alt="AFDB-24M 离散结构 token 的七档预算。右图最优 token 数随预算增长的斜率高于每 token 计算量。" style="max-width:100%;height:auto"></a><figcaption>AFDB-24M 结构 token，原图 Figure 5。左图圆点是各配置最终 checkpoint 的验证交叉熵。七档预算给出 \(M_{\rm opt}\approx5.5023C^{0.4550}\)，\(D_{\rm opt}\approx0.18174C^{0.5450}\)。\(D\) 按累计输入 token 计。</figcaption></figure>
 
-同样把预算增加 10 倍，结构图给出的分配约为 **2.85 倍每 token 计算量、3.51 倍输入 token 数**。两组实验的指数反映各自数据、目标词表和观测预算内的趋势。跨图可比较算力分配随预算变化的方向；验证交叉熵衡量的是各自词表上的预测任务，绝对值不宜横向排名。
+<table><caption>同一拟合口径下，预算增至 10 倍</caption>
+<thead><tr><th scope="col">数据与目标</th><th scope="col">每 token 计算量 \(M_{\rm opt}\)</th><th scope="col">输入 token 数 \(D_{\rm opt}\)</th></tr></thead>
+<tbody>
+<tr><th scope="row">蛋白序列</th><td>\(10^{0.533}\approx3.41\) 倍</td><td>\(10^{0.467}\approx2.93\) 倍</td></tr>
+<tr><th scope="row">离散结构 token</th><td>\(10^{0.455}\approx2.85\) 倍</td><td>\(10^{0.545}\approx3.51\) 倍</td></tr>
+</tbody></table>
+
+两列的倍率相乘约为 10。若要把每 token 计算量换成参数量，还需使用对应架构的 FLOPs 公式。指数适用于各自数据、词表与观察预算；两图的验证交叉熵对应各自的预测任务。
 
 ### 验证损失随算力的变化 {#loss-vs-compute}
 
@@ -210,19 +225,23 @@ w_i'&\propto w_i\frac{s_i}{\widehat s_i}
 
 ### 从算力预算估算 CPT token 数 {#cpt-budget}
 
-仓库用 iso-FLOPs 实验研究模型规模、训练数据、batch 和学习率，并保留 Muon / AdamW、冻结与全参训练、ZeRO 和 checkpoint 的工程记录。预算迁移需要按当前激活的模型路径重新计算每 token FLOPs，再由算力预算解析训练 token 数。总参数与 active 参数是两个量，不能直接互换。[1](#ref-1)[5](#ref-5)
+按实际参与训练的路径计算每 token FLOPs，再用 <var>C</var>/<var>M</var> 估算处理量。总参数量与激活参数量分别记录。[1](#ref-1)[5](#ref-5)
 
-当前 C1e20 Muon v3 profile：active 参数 **440,401,920**，每 token **2,837,839,872 FLOPs**，global batch **479,232 tokens**。[2](#ref-2)[5](#ref-5)
+| C1e20 Muon v3 profile | 值 |
+| --- | ---: |
+| 激活参数量 | 440,401,920 |
+| 每 token 计算量 <var>M</var> | 2,837,839,872 FLOPs |
+| 全局批量 | 479,232 tokens |
 
-<div class="reading-math">\[
+<div class="reading-math" role="math" aria-label="按训练算力估计 CPT 输入 token 数">\[
 \begin{aligned}
 D&\simeq C/M\\
 &=10^{20}/2.83784{\times}10^9\\
-&\simeq35.2{\times}10^9\ \text{tokens}
+&\simeq35.2{\times}10^9\ \text{tokens}.
 \end{aligned}
 \]</div>
 
-这是特定 decoder path 的预算。总参数不能代替 active path 的计算量；历史有效长度 284 仍需由 packed telemetry 校准。
+这组预算适用于上表对应的训练路径。历史平均有效长度 284 仍需用打包后的遥测数据校准；训练配置、冻结与优化器记录见项目版本。[2](#ref-2)[5](#ref-5)
 
 ## 评测结果 {#_6}
 
