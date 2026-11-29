@@ -25,6 +25,7 @@
 <div class="callout"><strong>阅读时抓住五个变量：</strong>状态从谁来，目标 token 是什么，反馈由谁提供，advantage 与 loss 如何聚合，最终如何独立验收。相同算法名不保证相同实验；不同模型报告也不能直接组成性能排行榜。</div>
 </section>
 <section class="integration-overview" id="read"><h2>本页怎样学、怎样复习</h2>
+<p>规划 rollout、训练和环境 worker 的部署时，可参考<a href="/gpu-cluster-guide.html#rl">GPU 集群指南中的 Agentic RL 资源与数据流</a>。</p>
 <p>先修只需条件概率、softmax与反向传播。本页从示范损失开始，在 RL 主讲章先建立问题、符号与架构图，再逐步推导策略梯度、GAE、PPO、GRPO与蒸馏，接回任务、系统和诊断；无需打开另一本手册补齐原理。</p>
 <p><strong>先定位学习对象：</strong>读<a href="#posttraining-algorithms--rl-problem-definition">RL 问题定义</a>与<a href="#posttraining-algorithms--rl-symbols">分层符号表</a>，再对照<a href="#posttraining-algorithms--rl-interaction-loop">交互闭环</a>和<a href="#posttraining-algorithms--rl-training-branches">actor / critic 训练分支</a>，分清可控动作、环境反馈与固定标签。</p>
 <p><strong>再逐个解释等号：</strong>从<a href="#posttraining-algorithms--reinforce-log-derivative">REINFORCE 轨迹求导</a>到<a href="#posttraining-algorithms--reward-score-lemma">score lemma / reward-to-go</a>；<a href="#posttraining-algorithms--baseline-proof">baseline 的就地证明</a>不依赖“上式”，并接到<a href="#posttraining-algorithms--critic-mse-proof">critic 的 MSE 推导</a>。减 baseline 保留期望与降低梯度方差是两个问题。</p>

@@ -399,7 +399,11 @@
     },
     {
       "source": "content/series/llm-posttraining/index.html",
-      "sha256": "05181a8b9f1cb760974b5e54ba105543c1ab5396c5c6a046f29e263f03761686",
+      "sha256": "b682894cd7bb2c2035bf8c6f5fc8c9c80b48739ed19ca97b6eb9b11a1259a2b1",
+      "gpu_cluster_guide_20261129": {
+        "sha256_before": "05181a8b9f1cb760974b5e54ba105543c1ab5396c5c6a046f29e263f03761686",
+        "reason": "Link the reading guide to the Agentic RL deployment section of the GPU cluster guide."
+      },
       "reason": "逐页审阅：七主题中的反馈与更新入口、六章装配、掌握清单。原理与算例：原理→变体→配方→诊断。精简与证据：父页只装配唯一片段，删除第二目录与分散阅读路线。 分类与课程复查：修正过时来源数量说明，登记11月OPD补充；保留原理→变体→配方→诊断顺序。 完整算例与主题整合：接入Agentic RL前沿章，导读指向完整GRPO算例及实际算法增量。 讲解连贯性续轮审阅：入口、产物与学习顺序已有充分导读，补细节应落在对应主讲章而非继续扩入口。 2026-11-18 T3续接：入口只补RL问题定义、分层符号、交互/训练架构图及逐步推导的学习深链接；参考尾部追加[80–81]并区分原11-14调研与本次11-18数学来源，推导仍由第02章唯一主讲。",
       "prior_reason": "逐页审阅：七主题中的反馈与更新入口、六章装配、掌握清单。原理与算例：原理→变体→配方→诊断。精简与证据：父页只装配唯一片段，删除第二目录与分散阅读路线。"
     },
@@ -576,7 +580,11 @@
     },
     {
       "source": "content/series/llm-training-lifecycle/index.html",
-      "sha256": "9920c3845c9217c5ebb8c2aa79e1d88dbd193b92f37ffea85ca508d610285a6e",
+      "sha256": "2d39d0c720b7d077f7e8d69f2b647e1b97fd251ddfcb9222298c8efcb25966e8",
+      "gpu_cluster_guide_20261129": {
+        "sha256_before": "9920c3845c9217c5ebb8c2aa79e1d88dbd193b92f37ffea85ca508d610285a6e",
+        "reason": "Link the training map to the 32-GPU scheduling example in the GPU cluster guide."
+      },
       "blog_readability_update_20261119": {
         "sha256_before": "759b9545f41c645c3d53820c0ab411e1b06c62bc2a474c9af3fd8bbb94f5603a",
         "reason": "Correct the posttraining reading direction to distinguish six core chapters and the seventh Agentic RL research extension, matching catalog order. No chapter body, scientific claim, source or formula changed."

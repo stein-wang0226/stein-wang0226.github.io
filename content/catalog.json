@@ -1982,12 +1982,38 @@
       "order": null,
       "featured": false,
       "related": [
+        "gpu-cluster-guide",
         "research-architecture-training",
         "research-architecture-landscape",
         "research-base-architecture",
         "research-agentic-rl",
         "transformer-decoder-flow",
         "agent-harness-guide"
+      ]
+    },
+    {
+      "id": "gpu-cluster-guide",
+      "kind": "post",
+      "title": "GPU 集群与 AI 基础设施：从资源申请到训练执行",
+      "summary": "区分 Kubernetes、Slurm 与 Ray 的调度职责，走通 32 卡训练的准入、放置和 rendezvous，说明 GPU 共享、Agentic RL 部署以及分层排障。",
+      "source": "content/posts/gpu-cluster-guide/index.md",
+      "url": "/gpu-cluster-guide.html",
+      "topic": "training",
+      "type": "system-guide",
+      "tags": ["GPU", "Kubernetes", "Slurm", "Ray", "Kueue", "Volcano", "AI Infrastructure"],
+      "origin": "local",
+      "status": "published",
+      "review_status": "reviewed",
+      "updated": "2026-11-29",
+      "updated_source": null,
+      "series": null,
+      "order": null,
+      "featured": false,
+      "reading_role": "reference",
+      "related": [
+        "training-methods-systems",
+        "distributed-training-guide",
+        "posttraining-frameworks"
       ]
     },
     {

@@ -27,6 +27,7 @@
 <ul><li><strong>原理：</strong>目标与 mask→数据混合权重→轨迹准入→反馈/验收→LoRA、AdamW、Muon与分片。</li><li><strong>复习：</strong>先能区分输入 token、目标 token、更新次数与实际成本；再用各节算例和诊断表检查理解。</li><li><strong>先修：</strong>因果 LM、矩阵乘法与反向传播；必要推导在本页展开。</li></ul>
 <section id="training-map">
 <h2>训练知识地图：阶段是一条轴，技术是另一条轴</h2>
+<p>需要把训练配置落实到多机时，可读<a href="/gpu-cluster-guide.html#scheduler">GPU 集群指南中的 32 卡调度算例</a>，从资源申请一路查到进程组初始化。</p>
 <p><strong>顺着阶段读，理解数据和目标怎样变；横向读技术，理解同一目标怎样高效实现。</strong>优化器、并行、精度和恢复贯穿多个阶段。先确定下面第一列，再选择对应的目标、预算和执行方法，能避免把“用了LoRA”误当成一个新的训练阶段。</p>
 <div class="reading-table"><table><thead><tr><th>阶段</th><th>数据 → 目标</th><th>预算与超参数</th><th>执行与验收重点</th></tr></thead><tbody>
 <tr><td><a href="s01_pretraining.html#purpose">Pretrain</a></td><td>通用语料 / 代码 → LM、FIM</td><td>参数与token分配；LR、batch、数据混合、schedule</td><td>大规模并行、吞吐、恢复；同分布loss与分项能力</td></tr>
