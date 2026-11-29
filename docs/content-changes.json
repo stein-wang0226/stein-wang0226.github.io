@@ -413,9 +413,9 @@
     },
     {
       "source": "content/series/llm-serving/s03_capacity_cost.html",
-      "sha256": "e8303fc3424f620c38c81c95a81fb56fabdf09544a23e5b44ac1a599f8c1a017",
+      "sha256": "cd16dfd6b7f437f1e76052ac076c1fa7ecdcc98147594755b68b26ecb498ec77",
       "readability_update_20261129": {"sha256_before": "dd58a01ffd81dc7eedad90613dd457dc836731c5936671e3ac8dffb0ab0e7bb4", "reason": "Group capacity-ledger and numerical-example definitions into labeled lists and remove repeated definitions."},
-      "reason": "逐页审阅：账本、70B例、指标、rollout、成本、协议、来源全部审阅。原理与算例：唯一物理槽/本地head账本；70B/TP4/32K逐维；TTFT/ITL/TPOT时间例；Little稳定条件；全部尝试资源/成功。精简与证据：去第二总图；资源不能跨单位直接相加、费用避免重复；CSV/JSON规划不冒充实测。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（M_{\\rm peak}、l、T_l、h_l、d_l、b_{K,l},b_{V,l}），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：账本、70B例、指标、rollout、成本、协议、来源全部审阅。原理与算例：唯一物理槽/本地head账本；70B/TP4/32K逐维；TTFT/ITL/TPOT时间例；Little稳定条件；全部尝试资源/成功。精简与证据：去第二总图；资源不能跨单位直接相加、费用避免重复；CSV/JSON规划不冒充实测。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（M_{\\rm peak}、l、T_l、h_l、d_l、b_{K,l},b_{V,l}），公式、标题、锚点与引用未改。 服务指标阅读：加入首 token 与相邻间隔时间线、在途任务和成功成本算例表，去除重复定义并前置统计边界。",
       "prior_reason": "逐页审阅：账本、70B例、指标、rollout、成本、协议、来源全部审阅。原理与算例：唯一物理槽/本地head账本；70B/TP4/32K逐维；TTFT/ITL/TPOT时间例；Little稳定条件；全部尝试资源/成功。精简与证据：去第二总图；资源不能跨单位直接相加、费用避免重复；CSV/JSON规划不冒充实测。"
     },
     {

@@ -78,35 +78,68 @@ C_{\rm ideal}&amp;=\left\lfloor B_{\rm KV}/M_{\rm req}\right\rfloor=10.
 </tbody></table>
 <p>closed-loop固定并发会在服务变慢时自动降低提交率，可能掩盖排队；open-loop按固定到达过程测试超载和尾延迟，但需限流与报告未完成请求。两种协议分别命名。冷cache/热cache、warm-up、request timeout和输出长度分布都要公开。</p>
 <p>比较不同系统必须固定checkpoint、模板、tokenizer、精度、采样、长度、硬件/驱动、版本、cache策略和请求集。MoE同时记录专家负载和dispatch；spec同时记录draft成本、接受token分母与target调用数。没有这些条件，单个tokens/s没有充分可比性。</p>
-<p><strong>教学时间例：</strong>提交时刻0秒，三个输出token分别在1.0、1.2、1.5秒到达。TTFT=1.0秒，ITL为0.2和0.3秒，TPOT=\((1.5-1.0)/(3-1)=0.25\)秒。端到端至少1.5秒，若工具或收尾还需时间则更长；全测量窗吞吐必须另算。</p>
+<figure class="mechanism-map" id="token-latency-timeline">
+<figcaption>一次请求的输出时间线</figcaption>
+<ol class="mechanism-chain">
+<li><b>0 秒 · 提交请求</b><small>用户计时从这里开始，排队包含在内。</small></li>
+<li><b>1.0 秒 · 收到首 token</b><small>首 token 延迟（TTFT）为 1.0 秒。</small></li>
+<li><b>1.2 秒 · 收到第二个 token</b><small>第一个相邻 token 间隔（ITL）为 0.2 秒。</small></li>
+<li><b>1.5 秒 · 收到第三个 token</b><small>第二个间隔为 0.3 秒，每个输出间隔的平均耗时（TPOT）为 \((1.5-1.0)/(3-1)=0.25\) 秒。</small></li>
+</ol>
+<p class="mechanism-note">端到端耗时至少 1.5 秒，收尾或工具执行另计。吞吐需使用整段测量窗；这张图只记录一个请求。</p>
+</figure>
 </section>
 <section id="rollout"><h2>从服务容量到长程Agent rollout</h2>
-<p>Little 定律的 \(L\) 是平均在途任务数（排队加服务），不是模型层数或训练损失；\(\lambda\) 是平均到达/完成率（任务/秒），\(W\) 是平均停留时间（秒），不是投影权重。下式只用于同一长期稳定系统边界，要求流量守恒、平均值存在且统计边界一致；不要求 Poisson 到达，持续过载则不能套用。</p>
-<div class="reading-math">\[
+<ul>
+<li>\(L\) 为平均在途任务数，含排队与服务。 \(\lambda\) 为同一边界内的平均完成率，单位是任务/秒。\(W\) 为平均停留时间，单位为秒。</li>
+<li>Little 定律适用于流量长期守恒、平均值存在、出入统计边界一致的系统。持续过载时，需要单独看队列增长与拒绝量。</li>
+</ul>
+<div class="reading-math" role="math" aria-label="在途任务数、完成率与停留时间">\[
 L=\lambda W.
 \]</div>
-<p>同一稳定系统边界下，\(L\)为平均在途任务数（排队加服务），\(\lambda\)为平均到达/完成率，\(W\)为平均停留时间。它不要求Poisson到达，但需长期流量与平均值存在、统计边界一致；持续过载不能套稳定等式。</p>
-<p><strong>教学算例：</strong>每秒2任务、平均完成30秒，在途平均60任务。工具等待使时间增至60秒且吞吐仍能稳定保持2/s，在途需120；只有80个槽时就不能同时满足这两个假设。有效轨迹/小时另按科学、权限和版本准入后的轨迹计数。</p>
-<p>工具等待使W增加，系统同时持有更多任务；KV若一直保留，会进一步降低GPU准入。CPU环境、存储、网络、检索与verifier需单独测队列。异步rollout可增加重叠，也增加policy lag，不能把过期/不可验证轨迹计作有效更新。</p>
+<table id="rollout-residence-example"><caption>工具等待增加时的在途任务数</caption>
+<thead><tr><th scope="col">情况</th><th scope="col">平均停留时间</th><th scope="col">稳定完成率</th><th scope="col">平均在途任务数</th></tr></thead>
+<tbody>
+<tr><th scope="row">基线</th><td>30 秒</td><td>2 任务/秒</td><td>60</td></tr>
+<tr><th scope="row">工具等待增加</th><td>60 秒</td><td>仍要求 2 任务/秒</td><td>需 120</td></tr>
+<tr><th scope="row">全部在途任务最多 80 个</th><td>仍为 60 秒</td><td>至多 \(80/60\approx1.33\) 任务/秒</td><td>至多 80</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>GPU 容量</strong>。等待期间若 KV 一直保留，挂起的任务也占用显存。</li>
+<li><strong>外部服务</strong>。CPU 环境、存储、网络、检索与 verifier 分别记录队列时间。</li>
+<li><strong>可用轨迹</strong>。异步执行可以重叠等待与计算，同时可能扩大版本差。有效轨迹只统计通过权限、版本和任务准入的记录。</li>
+</ul>
 <p>Dense64卡rollout池规划16个TP4组；若每组候选并发8，理论活跃生成上限128不是端到端每秒完成数。MoE512卡池、TP8和EP路线需重新核算模型与KV复制，不能用Dense每组并发直接乘64。完整128/1024卡集群规划在<a href="../agent-data-benchmarks/s04_cluster_training_evaluation.html">科学后训练方案</a>。</p>
 </section>
 <section id="cost"><h2 id="reading-section-6">每个成功任务的成本：计入失败尝试和各类资源</h2>
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1707.06347" title="Proximal Policy Optimization Algorithms · Schulman, John, Wolski, Filip, Dhariwal, Prafulla 等 · 2017/07/20 · 1707.06347">PPO</a>。</p></section>
-<p>\(r\) 遍历互不重复的资源类别，\(u_r\) 是全部尝试的资源用量（如 GPU-hour、CPU-hour），\(v_r\) 是同类别单价（成本单位/资源单位）。\(C_{\rm total}\) 是总成本，\(N_{\rm success}\) 是同一统计边界内独立成功的任务数，\(C_{\rm success}\) 是成本单位/成功任务；分母须大于0。资源向量与单价必须单位匹配，失败尝试的用量已包括在 \(u_r\) 中。</p>
-<div class="reading-math">\[
-C_{\rm total}=\sum_r u_r\,v_r,\qquad
-C_{\rm success}=\frac{C_{\rm total}}{N_{\rm success}}\quad(N_{\rm success}&gt;0).
+<ul>
+<li><strong>资源账</strong>。\(r\) 索引互不重复的资源类别，\(u_r\) 为该类在全部尝试中的用量，\(v_r\) 为每资源单位的单价。统一核算模型、CPU、存储、网络、教师、参考策略、critic、verifier 与预留资源。</li>
+<li><strong>成功分母</strong>。\(C_{\rm total}\) 为总成本，\(N_{\rm success}\) 为同一统计边界内通过独立判定的任务数，\(C_{\rm success}\) 为每次成功的成本。失败与重试用量已经计入 \(u_r\)。</li>
+</ul>
+<div class="reading-math" role="math" aria-label="总成本与单位成功成本">\[
+\begin{aligned}
+C_{\rm total}&=\sum_r u_r\,v_r,\\
+C_{\rm success}&=\frac{C_{\rm total}}{N_{\rm success}}\quad(N_{\rm success}&gt;0).
+\end{aligned}
 \]</div>
-<p>\(u_r\)为互不重复的资源用量，\(v_r\)为对应单价；模型、CPU、存储、网络、teacher和verifier按统一边界计入全部尝试。失败成本已在资源账中，不重复加一份“失败费”。价格未知时分别报资源向量。</p>
-<p><strong>教学算例：</strong>10次尝试共用8 GPU-hours、20 CPU-hours，4次独立成功；每成功为2 GPU-hours和5 CPU-hours。假设教学单价分别2与0.1成本单位/小时，总成本18、每成功4.5。单价非实际报价；零成功时比值未定义，保留总用量与0成功，不能填0成本。</p>
-<p>同时报GPU-hours/成功、CPU-hours/成功等无需价格的资源指标；价格未知保留null。预算包含教师、reference、PPO critic、神经reward，以及失败环境和闲置预留。共享GPU按可解释分摊规则报告，不能因共置就称额外模型免费。</p>
+<p>教学设定为 10 次尝试、4 次独立成功。下面的单价仅用于演示。</p>
+<table id="cost-per-success-example"><caption>从全部尝试用量到成功成本</caption>
+<thead><tr><th scope="col">资源</th><th scope="col">累计用量</th><th scope="col">每成功用量</th><th scope="col">教学单价</th><th scope="col">成本</th></tr></thead>
+<tbody>
+<tr><th scope="row">GPU</th><td>8 GPU 小时</td><td>2 GPU 小时</td><td>2 / GPU 小时</td><td>16</td></tr>
+<tr><th scope="row">CPU</th><td>20 CPU 小时</td><td>5 CPU 小时</td><td>0.1 / CPU 小时</td><td>2</td></tr>
+</tbody>
+</table>
+<p>总成本为 18，每成功成本为 \(18/4=4.5\)。价格缺失时分别报告各类资源用量。零成功时保留总用量和成功数，单位成功成本记为未定义。共享设备按可复核规则分摊。</p>
 <p>BoN要计所有候选与selector，Agent要计每轮prefill/重算和工具，训练方案要同时给训练/采样成本与固定预算终评。训练成本与推理成本分开，若计算摊销需写明部署任务量。收益按研究组置信区间与失败类别报告，不虚构采购价格或吞吐。</p>
 </section>
 <section id="protocol"><h2>可下载的测量协议</h2>
 <p><a href="../assets/research/serving-design-20261114/measurement-protocol.txt" download>下载协议文本（Markdown语法）</a>：明确输入输出分布、到达过程、warm-up、cache、请求/任务分母、超时、硬件版本、质量与成本，含空的结果字段。它定义未来怎样测，没有测量值。</p>
 <p>建议先检查固定小负载的概率/模板与artifact一致性，再扫并发/长度找容量和SLO，最后加入真实工具等待和混合任务。每次只改变一项核心变量，并保存失败与OOM；数学容量检查属于方案核对，不代替GPU验收。</p>
-<details><summary>高token吞吐为什么可能降低成功成本表现？</summary><p>更多无效、过期、重复或越权轨迹消耗资源却不增加独立成功；CPU等待、长输入重算与失败选择也可能不体现在GPU吞吐中。</p></details>
-<details><summary>为什么10个容量上界不能直接作为生产并发？</summary><p>上界依赖理想参数、KV分片和固定预留，忽略了真实峰值和SLO。生产准入要按实际可用显存、峰值/尾延迟及混合负载重新确定。</p></details>
+<details><summary>Token 吞吐与单位成功成本</summary><p>更多无效、过期、重复或越权轨迹消耗资源却不增加独立成功；CPU等待、长输入重算与失败选择也可能不体现在GPU吞吐中。</p></details>
+<details><summary>容量上界与生产并发的测量差异</summary><p>上界依赖理想参数、KV分片和固定预留，忽略了真实峰值和SLO。生产准入要按实际可用显存、峰值/尾延迟及混合负载重新确定。</p></details>
 <p>回到<a href="../llm-research-map-2026/#learning-paths">工程与评测路线</a>；自测见<a href="../llm-interview-bank.html#sec-infra">推理工程</a>和<a href="../llm-interview-bank.html#sec-eval">系统评估</a>。</p></section>
 <section id="sources"><h2>规格来源与边界</h2><ol class="sources">
 <li><a href="https://huggingface.co/Qwen/Qwen2.5-72B-Instruct/blob/495f39366efef23836d0cfae4fbe635880d2be31/config.json">Qwen2.5-72B-Instruct固定config</a>：80层、8192hidden、64heads、8KV、32768原生位置；head_dim=8192/64推导。</li>
