@@ -237,10 +237,10 @@ DA=\frac12\begin{bmatrix}1&-1\\0&0\end{bmatrix}.
 <p class="model-edge">最后读出 → 文本输出；未画未经完整报告披露的训练stage或新增投机拓扑</p>
 <p class="model-source">依据<a href="index.html#ref-53">[53] 固定card / config</a>自制；DSA前序解释来自<a href="index.html#ref-52">[52] §2.1</a>。图是checkpoint结构整理，不是5.3训练消融或kernel调度图。</p>
 </figure>
-<h3 id="glm-ablation">原报告消融能解释什么</h3>
+<h3 id="glm-ablation">GLM 架构消融</h3>
 <p>GLM-5的高效Attention研究用9B / 40层、固定1:1 efficient / full的混合模型，在64K续训190B tokens；SWA窗口4096。层序搜索在16K RULER上用beam8，不能据此给5.3画相同最优层表。报告中DSA质量接近MLA的结果限对应对照，不能把“lossless by construction”延伸为任意稀疏比例都不丢质量。<a href="index.html#ref-52">[52] §2.1.1–2.1.2、Tables 2–5</a></p>
 <p class="note"><strong>未披露：</strong>5.3完整独立训练报告、KDA / mHC / IndexPool4逐项隔离消融、完整优化器与长度扩展配方未在当前已读材料给出。30T只作模型卡规格；不将GLM-5的Muon Split、indexer warmup或MTP数量当成5.3已经验证的训练计划。</p>
-<h3>AMD服务测量：能支持哪类结论？</h3>
+<h3 id="reading-section-10">AMD 服务测量与证据范围</h3>
 <section id="citation-sources-10" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://docs.vllm.ai/en/latest/" title="vLLM official docs · 官方文档 / 原始出版页">vLLM official docs</a>。</p></section>
 
 <table>
@@ -385,7 +385,7 @@ DA=\frac12\begin{bmatrix}1&-1\\0&0\end{bmatrix}.
 <p>开源Agent harness中的notes、history、memory或“重新开始一个窗口”，不构成闭源模型使用Loop Transformer的证据。跨会话记忆属于执行系统；共享权重递归深度属于模型计算，分别见<a href="s07_architecture_training.html#depth">本页前面的递归深度机制</a>与<a href="../agent-harness-guide.html#codex-context">Harness上下文管理</a>。</p>
 </section>
 <section id="reading">
-<h2>阅读和实验怎样形成可复用的结论</h2>
+<h2 id="reading-section-16">架构比较与实验协议</h2>
 <p><strong>比较次序：</strong>先定计算对象，再核对完整配方，最后看真实负载与系统测量。跨模型总体成绩不能替代单模块消融。</p>
 <details><summary>展开四类受控实验设计</summary><table>
 <thead><tr><th>待执行对照</th><th>固定条件</th><th>应交付的结果</th></tr></thead>

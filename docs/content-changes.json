@@ -519,15 +519,18 @@
     },
     {
       "source": "content/series/llm-architecture/s02_attention_position_cache.html",
-      "sha256": "603b5016229a9b933bd7ac38a9c0c856997196304095af3ff3b96470a220cd47",
+      "sha256": "138135f5108b49d512846062e238a48746a0589b851d09b96855be189aa9ca9b",
+      "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "overview_update_20261129": {"sha256_before": "bb0a55585e5495f1a7a87e0b254c0bc65219d759293bca497162a909e5160e6a", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补齐单query从Q/K/V、整行softmax到两块最大值/指数和/加权和及输出的完整复算，解释两项同步重缩放与浮点边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q,k\\in\\mathbb R^{d_h}、\\ell=1,\\ldots,d_h、s、{}^\\top、s_j,p_i、j），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。"
     },
     {
       "source": "content/series/llm-architecture/s03_ffn_moe_routing.html",
-      "sha256": "7423ca2627b0e3cc171f2934168a1244810b5e417ac56ed03f2e75ff8eadfd95",
+      "sha256": "214b376aa92b89b823a56f9cbd13c1bdbbfbfb21932368c1a68d173406f1a9c4",
+      "swiglu_visual_update_20261129": "Separate parameter and gating examples, show parallel SwiGLU projections and intermediate values, and retain the overflow heading anchor.",
       "mechanism_demo_20261129": {"sha256_before":"0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb","reason":"Add a capacity slider to the four-token top-2 dispatch example."},
+      "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "readability_update_20261129": {"sha256_before": "af7ef2fa8f0b25543edb8bc23184bf9c453fd11f0152c83e766727b0b3881b72", "prior_recorded_sha256": "5dc6a0d0fa68f6020741fc6b202a02dfeef2fea94f15786d1451f539d12d53ac", "reason": "Organize the existing four-token example into input, routing and capacity steps, and diagram its three cross-rank paths. The prior recorded hash already differed from the source before this edit."},
       "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。"
@@ -540,7 +543,8 @@
     },
     {
       "source": "content/series/llm-architecture/s05_hybrid_architectures.html",
-      "sha256": "ebb008c32cbf6d235238637885a8cb5636d7b4e5ca47e8be214a777e4a511dc9",
+      "sha256": "f2f3b05eb962478c81049705b36de6a9be47ea67b967b5c1572ba75bf6082a33",
+      "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "reason": "逐页审阅：外积、衰减/delta、Mamba/SSD、混合层、分支恢复与对照全部审阅。原理与算例：状态外积；遗忘与定向覆盖反例；SSM标量状态。精简与证据：经验精炼，有限状态压缩边界保留，cache与恢复不自动等价。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用SSM前缀、两分支、错误共享、重放、截窗和换参数的完整数值链说明状态恢复，链接partial rollout主讲。 图示补充审阅：Revised two misleading layouts, retaining all recursive derivations and restoration tables. Static preservation plus exact SSM arithmetic and default-visible diagram checks passed. No model recovery implementation or browser test claimed.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（t=1,2,\\ldots、i=1,\\ldots,t、k_i,v_i、i、S_t\\in\\mathbb R^{d_v\\times、t），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：外积、衰减/delta、Mamba/SSD、混合层、分支恢复与对照全部审阅。原理与算例：状态外积；遗忘与定向覆盖反例；SSM标量状态。精简与证据：经验精炼，有限状态压缩边界保留，cache与恢复不自动等价。"
     },
@@ -590,7 +594,8 @@
     },
     {
       "source": "content/series/llm-research-map-2026/s03_base_architecture.html",
-      "sha256": "4af643395c201cf9c6918b2e8846274671e71523ff1b331e5a9121da274f5beb",
+      "sha256": "22b012eda6c11724c74c39ada6ba1a929ad4fa5f4cc60197bc85e8fee108af9a",
+      "architecture_heading_review_20261129": "Use direct section titles and define index and KV units before each calculation.",
       "reason": "逐页审阅：版本、CED、CSA2、FP4/890B、replay、Engram、mHC/MoE、家族与负载全部审阅。原理与算例：C/Z张量来源；百万历史首次扫描与16384候选；entry→2.5entry/token→890B逐项。精简与证据：重复memory分类/episode总时间式移出；原4SVG及放大保留；encoder/decoder replay近似、HBM/host不同口径不相乘；短轮成本列表。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：归入架构主题，明确drafter与异步对齐分别属于推理和后训练。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（H_{20}、N\\times5120、N、l、W_l^{KV},W_l^Z、C_l,Z_l），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：版本、CED、CSA2、FP4/890B、replay、Engram、mHC/MoE、家族与负载全部审阅。原理与算例：C/Z张量来源；百万历史首次扫描与16384候选；entry→2.5entry/token→890B逐项。精简与证据：重复memory分类/episode总时间式移出；原4SVG及放大保留；encoder/decoder replay近似、HBM/host不同口径不相乘；短轮成本列表。"
     },
@@ -608,7 +613,8 @@
     },
     {
       "source": "content/series/llm-research-map-2026/s06_architecture_landscape.html",
-      "sha256": "284aca9cdc0195e42c6499056324079081e3e4b2bffa0d642c5726bc46bb320f",
+      "sha256": "a84ad2b94334000b977795848362ad61edd8985517317dcdf57a89cc095fd0dd",
+      "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "reason": "逐页审阅：比较轴、九家族、状态、Qwen/Kimi/Nemotron/GLM/MiniMax/MiMo/Step/Gemma、闭源、实验全部审阅。原理与算例：GDN标量→KDA通道gate；AD≠DA矩阵例；实际层数与独立服务测量。精简与证据：大规格表/实验按需；模型要点分点；NVFP4失稳切BF16无效、Step迭代精度反例、GLM随机token负载及型号例外保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：补充经典骨架到高效模块、混合状态与前沿家族的学习链路图，以及全站四类目录入口；保留固定版本规格和全部来源，本轮未重新核验所有型号。 分类与课程复查：增补经典→前沿学习图和四类目录关系；Kimi连接新服务字节/TTFT证据，九家族固定版本规格保持。 完整算例与主题整合：家族比较接在架构机制后，修正前后节顺序及集中来源编号描述。 计算链路补充审阅：Muon链接直达训练主讲并修正本页措辞；家族节收束指向前面残差机制及后续DeepSeek缓存专例。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q_t,k_t\\in\\mathbb R^{d_k}、v_t,o_t\\in\\mathbb R^{d_v}、t、\\beta_t、A_t,I、d_k\\times d_k），公式、标题、锚点与引用未改。 窄屏表格：两张宽表改为表内横向滚动，并在表前各加一行滚动提示。",
       "prior_reason": "逐页审阅：比较轴、九家族、状态、Qwen/Kimi/Nemotron/GLM/MiniMax/MiMo/Step/Gemma、闭源、实验全部审阅。原理与算例：GDN标量→KDA通道gate；AD≠DA矩阵例；实际层数与独立服务测量。精简与证据：大规格表/实验按需；模型要点分点；NVFP4失稳切BF16无效、Step迭代精度反例、GLM随机token负载及型号例外保留。"
     },

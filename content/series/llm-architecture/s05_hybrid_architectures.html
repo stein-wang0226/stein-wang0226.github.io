@@ -9,7 +9,7 @@
 <li><b>SSM 层</b><small>当前输入 + 旧递归状态 → 选择性转移 → 读出；局部卷积等辅助状态另存。</small></li>
 <li><b>Attention 层</b><small>当前 Q + 历史/当前 KV → 聚合输出；全局或局部窗口决定可见历史与保留策略。</small></li>
 </ol><p class="mechanism-return">每条路线输出表示供后续模块/下一层使用，并保存本层的新状态；下一个 token 再读取这些状态。混合堆叠的层序取决于配置，不表示三类模块在同一层同时执行。</p><p class="mechanism-note">只画序列混合与持久状态，省略 Norm、FFN、门控和输出投影；不同递推机制不共享同一更新公式。</p></figure>
-<section id="purpose"><h2>固定大小状态怎样保留不断增长的历史</h2>
+<section id="purpose"><h2 id="reading-section-1">递归状态与历史压缩</h2>
 <p class="lead">完整 Attention 为历史保留可逐项访问的 KV；递归模型不断更新一个固定形状的状态，用它概括历史。后者可降低长序列 decode 的状态增长，但压缩与覆盖会影响精确召回。混合架构让不同层承担递推、局部访问与全局读取。</p>
 <p>先修：<a href="s02_attention_position_cache.html">Attention 与缓存</a>。本章公式采用 <code>S ∈ R^(dv×dk)</code>、列向量 q/k/v；与第01章的行向量约定转置等价，不能混用乘法方向。GDN 原论文 §2–3 明确讨论更新和硬件并行。<a href="index.html#ref-7">[7]</a></p></section>
 <section id="linear"><h2>外积状态把历史聚合为关联矩阵</h2>
@@ -81,7 +81,7 @@ h_t=\bar A_t h_{t-1}+\bar B_t x_t,\qquad y_t=C_t h_t+Dx_t.
 <p>Qwen、Kimi、Nemotron、MiniMax 等公开家族的 layer pattern、state 和专家路径由<a href="../llm-research-map-2026/s06_architecture_landscape.html#families">型号表</a>维护。配置里的 pattern、共享层与真实 block 数可能不同，计算预算按实际层执行，不按宣传比例独立推算。</p></section>
 <section id="agent-state"><h2>Agent 分支和换窗需要不同的恢复协议</h2>
 <p>树搜索/多采样要从同一 prefix 创建分支。Full KV 可在相容条件下共享前缀页，递归模型则要保存分支起点的状态快照，局部卷积状态也要一致。发生截断或摘要换窗后，重新 prefill 摘要得到的状态与继续完整历史的状态不同；两者不能声称无损等价。</p>
-<h3 id="state-branch-example">完整恢复算例：同一前缀怎样生成两个独立分支</h3>
+<h3 id="state-branch-example">前缀分支与状态恢复算例</h3>
 <p><strong>输入与简化：</strong>沿用标量SSM，\(h_t=0.5h_{t-1}+x_t,\ y_t=h_t\)，\(h_0=0\)，前缀输入[2,4]。先算 \(h_1=2,h_2=5\)，冻结分支起点 \(h_{\rm prefix}=5\)。A续写输入6，B续写输入−2；这里的输入是教学数值，输出是该SSM的读出，不是完整LLM的词表预测。</p>
 <table><thead><tr><th>执行路径</th><th>恢复的入状态</th><th>更新与当前输出</th></tr></thead><tbody>
 <tr><td>A：从前缀快照开始</td><td>5</td><td>\(0.5\times5+6=8.5\)</td></tr>

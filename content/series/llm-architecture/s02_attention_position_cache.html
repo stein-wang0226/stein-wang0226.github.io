@@ -4,14 +4,14 @@
 <link rel="stylesheet" href="../assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
 <!-- READING:FRAGMENT:START -->
 <figure class="mechanism-map"><figcaption>KV Cache：当前 Query 读取过去的 Key / Value</figcaption><ol class="mechanism-chain"><li><b>历史 prefix 的 KV</b><small>按层与 KV head 保存</small></li><li><b>新 token → Q/K/V</b><small>投影与位置变换</small></li><li><b>Q 读取历史与当前 KV</b><small>按 head 共享方式计算 Attention</small></li><li><b>输出并追加 Cache</b><small>保存新 K/V；旧 Q 通常不缓存</small></li></ol><p class="mechanism-return">↶ 序列增长增加 KV 容量；head 共享、窗口与量化各改变不同对象。</p></figure>
-<section id="purpose"><h2>历史保存、历史选择与计算实现分别优化什么</h2>
+<section id="purpose"><h2 id="reading-section-1">历史状态、读取范围与计算实现</h2>
 <section id="citation-sources-1" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.13245" title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints · Ainslie, Joshua, Lee-Thorp, James, de Jong, Michiel 等 · 2023/05/22 · 2305.13245">GQA</a>；<a href="https://arxiv.org/abs/1911.02150" title="Fast Transformer Decoding: One Write-Head is All You Need · Shazeer, Noam · 2019/11/06 · 1911.02150">MQA</a>；<a href="https://arxiv.org/abs/2205.14135" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness · Dao, Tri, Fu, Daniel Y., Ermon, Stefano 等 · 2022/05/27 · 2205.14135">FlashAttention</a>；<a href="https://arxiv.org/abs/2309.06180" title="Efficient Memory Management for Large Language Model Serving with PagedAttention · Kwon, Woosuk, Li, Zhuohan, Zhuang, Siyuan 等 · 2023/09/12 · 2309.06180">PagedAttention</a>。</p></section>
 
 <p class="lead">Attention 的查询仍是“当前位置读哪些历史表示”。MHA/MQA/GQA 改变 query 与 KV 的共享关系；MLA 压缩历史表示；SWA/稀疏检索限制读取集合；FlashAttention 改变精确计算的 IO；PagedAttention 改变状态分配。这些可以组合，但不产生同一种复杂度或质量保证。</p>
 <p><strong>一次解码的算法链：</strong>当前 token 的隐藏表示投影出 Q、K、V，位置方法作用于对应表示；新 K/V 与此前各层缓存组成可见历史，当前 Q 与允许读取的 K 计算分数，经缩放、mask 和 softmax 得到权重，再对 V 加权得到本层输出。新 K/V 留给后续 token，当前 Q 通常无需缓存。下文先解释分数与头的组织，再讨论缓存容量、访问范围和实现。</p>
 <p>先修：<a href="s01_transformer_foundations.html#attention-mask">QKV 与 causal mask</a>。本文 B 为并发序列数、T 为保存的历史 token 数、L 为采用该机制的层数、Hq/Hkv 为 query/KV heads、dh 为每个 K/V head 的宽度。K/V 宽度相同只是本节基础假设。</p>
 </section>
-<section id="attention-scaling"><h2>为什么点积要除以 \(\sqrt{d_h}\)</h2>
+<section id="attention-scaling"><h2 id="course-heading-1">缩放点积注意力</h2>
 <figure id="causal-attention"><img src="../assets/research/causal-attention.svg" width="420" height="280" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="Q 和 K 进入缩放点积，经因果掩码与 softmax 获得权重。V 在最后一步按权重聚合。">
 <figcaption><strong>单头因果自注意力。</strong>Q 与 K 决定读哪些位置、各读多少，V 提供被读取的内容。每一行对应一个 query，未来位置在 softmax 前被屏蔽。按 <a href="index.html#ref-1">原论文 §3.2</a> 自绘。</figcaption></figure>
 <p class="math-notation">本节 \(q,k\in\mathbb R^{d_h}\) 是单头 query/key 列向量，\(\ell=1,\ldots,d_h\) 索引分量，\(s\) 是内积 score，\({}^\top\) 为转置，Var 表示方差。随后 softmax 的 \(s_j,p_i\) 分别是候选 \(j\) 的 score 和候选 \(i\) 的概率，\(i,j\) 遍历同一候选 key 集合，归一轴是候选轴；Jacobian 是概率对这些 score 的偏导，\(\mathbf1[i=j]\) 是相等指示。</p>
@@ -99,7 +99,7 @@ q'_i&=R(i\omega)q_i,\quad k'_j=R(j\omega)k_j,\\
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2205.14135" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness · Dao, Tri, Fu, Daniel Y., Ermon, Stefano 等 · 2022/05/27 · 2205.14135">FlashAttention</a>；<a href="https://arxiv.org/abs/2309.06180" title="Efficient Memory Management for Large Language Model Serving with PagedAttention · Kwon, Woosuk, Li, Zhuohan, Zhuang, Siyuan 等 · 2023/09/12 · 2309.06180">PagedAttention</a>；<a href="https://arxiv.org/abs/2312.07104" title="SGLang: Efficient Execution of Structured Language Model Programs · Zheng, Lianmin, Yin, Liangsheng, Xie, Zhiqiang 等 · 2023/12/12 · 2312.07104">SGLang / RadixAttention</a>；<a href="https://docs.vllm.ai/en/latest/" title="vLLM official docs · 官方文档 / 原始出版页">vLLM official docs</a>。</p></section>
 
 <p>FlashAttention 通过分块和 online softmax 在 SRAM 中累积输出，避免将大规模 score/概率矩阵反复写入 HBM；原算法保留 dense softmax attention 的数学计算。它没有把 full attention 变成线性计算，也不能自动缩小所有 KV。不同融合顺序与浮点格式仍可能导致数值差异。<a href="index.html#ref-4">[4]</a></p>
-<h3 id="online-softmax-example">完整分块算例：不保存全部权重，怎样得到同一个输出</h3>
+<h3 id="online-softmax-example">分块 Softmax 算例</h3>
 <p><strong>输入：</strong>一个宽度1的query \(q=1\)，三个允许读取的key为 \((0,\log2,\log4)\)，value为 \((1,2,4)\)；\(\sqrt{d_h}=1\)，所以score就是key值。本例只演示单query的online softmax，未运行GPU kernel。</p>
 <p>整行计算的权重为 \((1,2,4)/7\)，输出 \((1+4+16)/7=3\)。现在把前两个候选放进第一块，最后一个放进第二块。维护三个累计量：最大score \(m\)、相对该最大值的指数和 \(\ell\)、加权value和 \(n\)，最终输出 \(n/\ell\)。这里 \(m\) 是数值稳定用的最大值，区别于loss mask。</p>
 <p>更新式中 \(J\) 是本次新块的候选索引集合，\(j\) 遍历其中的 key，\(s_j,v_j\) 是该候选的 score/value；撇号表示更新后的累计量。\(a\) 是旧基准到新最大值基准的指数缩放系数。多维 value 时 \(n,n'\) 是同维向量，本例是标量；至少一个有限可见 score 才能得到正的 \(\ell\) 并最终归一。</p>
