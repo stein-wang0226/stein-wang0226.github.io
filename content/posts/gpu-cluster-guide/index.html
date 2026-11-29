@@ -22,7 +22,16 @@
 <div class="arrow" aria-hidden="true">↓</div>
 <div class="layer l5"><b>物理基础设施与系统软件</b><div class="chips"><span class="chip">GPU / CPU / RAM</span><span class="chip">NVLink / InfiniBand / RoCE</span><span class="chip">Linux / CUDA / NCCL</span><span class="chip">Container Runtime / Storage</span></div></div>
 <div class="callout"><b>核心区别：</b>K8s / Slurm 分配机器资源；Ray 分配应用内部计算任务；Megatron / FSDP 实现分布式训练；vLLM / SGLang 实现高效推理。这些组件可按场景组合。科研批训练可以用 Slurm 启动 torchrun，Agentic RL 可以在 Kubernetes 或 Slurm 分配的资源上用 Ray 编排训练、rollout 和环境 worker。</div>
-<p>单次训练作业通常先提出 GPU 和拓扑需求，由调度器分配节点，再由启动器建立进程组，最后由训练框架执行状态切分和集合通信。可结合<a href="/llm-training-lifecycle/#training-methods-systems">训练方法与系统</a>与<a href="/distributed-training-guide.html">分布式训练实现参考</a>阅读。</p>
+<figure class="mechanism-map" id="gpu-job-handoff">
+<figcaption>训练作业从提交到执行的四个阶段</figcaption>
+<ol class="mechanism-chain">
+<li><b>提交资源申请</b><small>作业声明所需 GPU、节点和拓扑。示例可从 <a href="#slurm">Slurm</a> 或 <a href="#k8s">Kubernetes</a> 提交。</small></li>
+<li><b>分配节点与设备</b><small>调度器分配节点和 GPU 配额，运行时再把对应设备暴露给作业。</small></li>
+<li><b>建立进程组</b><small>启动器将进程编号对应到设备，并让各进程通过同一个 rendezvous 建立通信。</small></li>
+<li><b>执行训练更新</b><small>训练框架按进程组切分状态、交换张量并更新参数。配置实例见<a href="/distributed-training-guide.html">分布式训练指南</a>。</small></li>
+</ol>
+</figure>
+<p>状态分片与通信的计算见<a href="/llm-training-lifecycle/#training-methods-systems">训练方法与系统</a>。</p>
 </section>
 
 <section>
@@ -40,9 +49,18 @@
 <div class="layer l4"><b>K8s + KubeRay</b>GPU Operator / Kueue / Volcano</div>
 <div class="arrow" aria-hidden="true">↓</div>
 <div class="layer l5"><b>GPU 集群 · CPU 集群 · 共享存储</b></div>
-<h3>训练闭环与权重同步</h3>
-<p>Policy → Rollout → Environment / Verifier → Reward → Advantage → Trainer Update → 权重同步 → 下一轮 Rollout。训练与推理可以共置或分离；分离部署需要特别关注权重同步、策略滞后及训推一致性。</p>
-<h3>多层调度</h3>
+<h3 id="reading-topic-13">训练闭环与权重同步</h3>
+<figure class="mechanism-map" id="gpu-rollout-weight-cycle">
+<figcaption>采样轨迹、训练更新与权重交接</figcaption>
+<ol class="mechanism-chain">
+<li><b>固定策略快照，生成轨迹</b><small>Rollout worker 生成动作，环境返回观察。交互重复到任务结束或采样上限。</small></li>
+<li><b>评分并准备训练记录</b><small>Verifier 对任务产物评分，训练端用反馈计算优势。记录轨迹对应的策略版本。</small></li>
+<li><b>更新训练端策略</b><small>Trainer 读取轨迹、奖励和优势，更新参数并产出新策略版本。</small></li>
+<li><b>将新权重交给采样端</b><small>Rollout worker 加载新版本后用于后续采样。</small></li>
+</ol>
+<p class="mechanism-return">↶ 新快照回到采样。异步部署可能同时保有多个版本，需分别观察权重同步耗时、样本版本差和训推概率一致性。</p>
+</figure>
+<h3 id="reading-topic-14">多层调度</h3>
 <table>
 <thead><tr><th scope="col">层级</th><th scope="col">对象</th><th scope="col">框架</th></tr></thead>
 <tbody>
@@ -53,14 +71,14 @@
 <tr><td>L5</td><td>GPU Kernel 执行</td><td>CUDA Runtime / Driver</td></tr>
 </tbody>
 </table>
-<h3>性能瓶颈与观测指标</h3>
+<h3 id="reading-topic-15">性能瓶颈与观测指标</h3>
 <table>
 <thead><tr><th scope="col">瓶颈</th><th scope="col">观察指标 / 排查方向</th></tr></thead>
 <tbody>
 <tr><td>资源碎片与排队</td><td>Pending 时间、空闲 GPU、拓扑与配额</td></tr>
 <tr><td>进程组初始化卡住</td><td>已启动的 rank 数、rendezvous 地址和网络连通性，再核对 NCCL 初始化日志</td></tr>
 <tr><td>Rollout 长尾</td><td>P95/P99 延迟、环境耗时、生成吞吐</td></tr>
-<tr><td>Trainer 等待</td><td>GPU 利用率、MFU、流水线空闲时间</td></tr>
+<tr><td>Trainer 等待</td><td>GPU 利用率、模型算力利用率（MFU）、流水线空闲时间</td></tr>
 <tr><td>通信与权重同步</td><td>NCCL 带宽、同步耗时、策略版本差</td></tr>
 <tr><td>环境故障</td><td>任务成功率、重试率、恢复率、轨迹冗余</td></tr>
 </tbody>
@@ -84,7 +102,7 @@
 <tr><td>KubeRay</td><td>K8s Operator</td><td>RayCluster / RayJob / RayService</td></tr>
 </tbody>
 </table>
-<h3>K8s vs Slurm vs Ray</h3>
+<h3 id="reading-topic-16">K8s vs Slurm vs Ray</h3>
 <table>
 <thead><tr><th scope="col">维度</th><th scope="col">K8s</th><th scope="col">Slurm</th><th scope="col">Ray</th></tr></thead>
 <tbody>
@@ -131,7 +149,7 @@
 </div>
 </div>
 <p class="muted">示例：4 台 Worker Node，每台 8 张 GPU，共 32 卡。</p>
-<h3>核心组件与术语</h3>
+<h3 id="reading-topic-17">核心组件与术语</h3>
 <table>
 <thead><tr><th scope="col">组件 / 对象</th><th scope="col">职责</th></tr></thead>
 <tbody>
@@ -145,7 +163,7 @@
 <tr><td>PVC / CRD</td><td>持久化存储申请 / 自定义资源定义</td></tr>
 </tbody>
 </table>
-<h3>申请 8 张 GPU 的 Job</h3>
+<h3 id="reading-topic-18">申请 8 张 GPU 的 Job</h3>
 <details><summary>单节点 Kubernetes Job 示例</summary>
 <pre><code>apiVersion: batch/v1
 kind: Job
@@ -185,7 +203,7 @@ kubectl describe pod &lt;pod-name&gt;</code></pre>
 <div class="layer l4"><b>slurmctld · 资源管理与调度</b></div>
 <div class="arrow" aria-hidden="true">↓</div>
 <div class="grid"><div class="tile">Compute Node · slurmd · 8 GPU</div><div class="tile">Compute Node · slurmd · 8 GPU</div></div>
-<h3>32 卡训练示例</h3>
+<h3 id="reading-topic-19">32 卡训练示例</h3>
 <details><summary>32 卡 sbatch / torchrun 脚本</summary>
 <pre><code>#!/bin/bash
 #SBATCH --job-name=llm-training
@@ -259,7 +277,7 @@ results = ray.get([w.generate.remote(p)
 <section>
 <h2 id="scheduler">GPU 专用调度机制</h2>
 <p>先区分队列准入、Pod 放置与进程组初始化。总空闲量等于请求量时，单节点容量与网络拓扑仍可能限制放置。例如 8 台节点各空闲 4 卡，可以凑出 32 张空闲卡，但没有一台能容纳一个要求 8 卡的 Pod。</p>
-<h3>Volcano · Gang Scheduling</h3>
+<h3 id="reading-topic-20">Volcano · Gang Scheduling</h3>
 <p>32 卡训练要求 4 个 8 卡 Pod。普通调度可能导致部分 Pod 占用资源而其余 Pod 无法启动；成组调度可按最小成员或资源条件协调准入与放置。</p>
 <div class="nodes"><div class="node l3">Pod 1<br>8 GPU</div><div class="node l3">Pod 2<br>8 GPU</div><div class="node l3">Pod 3<br>8 GPU</div><div class="node pending">Pod 4<br>Pending</div></div>
 <div class="arrow">↓ Gang Scheduling</div>
@@ -271,7 +289,7 @@ results = ray.get([w.generate.remote(p)
 <li>4 台各剩 8 卡并且都满足拓扑约束，才具备同时放下 4 个 Pod 的条件。成组调度可以避免前三个 Pod 长期空等，资源碎片仍需调整节点分配。</li>
 </ul>
 </details>
-<h3>Kueue · 队列、配额和准入</h3>
+<h3 id="reading-topic-21">Kueue · 队列、配额和准入</h3>
 <p>Kueue 决定任务何时获得配额并被准入，实际 Pod 放置仍可由 K8s Scheduler 执行。支持队列、配额借用、公平共享、抢占及拓扑感知等能力。</p>
 <div class="bar quota-bar"><span>预训练 64</span><span>后训练 32</span><span>评测 32</span></div>
 <p class="muted">128 GPU 多租户配额示例，借用取决于策略。</p>
@@ -289,7 +307,7 @@ results = ray.get([w.generate.remote(p)
 <tr><td>Run:ai Fractioning</td><td>GPU 共享及资源边界控制</td></tr>
 </tbody>
 </table>
-<h3>Run:ai / KAI Scheduler</h3>
+<h3 id="reading-topic-22">Run:ai / KAI Scheduler</h3>
 <p>Run:ai 是基于 Kubernetes 的 GPU 资源编排平台；KAI Scheduler 是 GPU 感知调度器，关注队列、公平共享、优先级、成组调度等。GPU 共享、资源管理与监控通常还需要其他组件配合。</p>
 <div class="callout">整卡独占通常适合大模型训练；共享适合小型推理、评测等场景。显存额度不等同于硬件级隔离，也不保证计算性能。</div>
 </section>
@@ -335,7 +353,7 @@ results = ray.get([w.generate.remote(p)
 <tr><td>P2</td><td>监控与容错</td><td>MFU、吞吐、Checkpoint、资源池化</td></tr>
 </tbody>
 </table>
-<h3>按场景选型</h3>
+<h3 id="reading-topic-23">按场景选型</h3>
 <table>
 <thead><tr><th scope="col">业务场景</th><th scope="col">常见组合</th></tr></thead>
 <tbody>
