@@ -405,7 +405,8 @@
     },
     {
       "source": "content/series/llm-serving/s02_parallel_quantization.html",
-      "sha256": "7df7801fbf5fcc13644e95727729b173eafe243224caac1ab5da76db0d3c7c4e",
+      "sha256": "639815fde2132224808fe55742503b252a1569ed9b15424f2714feb06a43b219",
+      "speculative_readability_update": "Use a diagram for the verification and cache recovery example, preserve heading anchors, and average duration and committed tokens across the same cycles.",
       "reason": "逐页审阅：并行、PD、量化、投机、规划、来源全部审阅。原理与算例：GiB/GB传输下界；舍入/饱和误差；接受min(p,q)→残差→p；三词表质量；提交长度/真实加速例。精简与证据：工业规划按需；MTP、贪心/采样和量化target边界保留；原论文收益不当本地测量。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：由三词表接受/残差概率推进到一轮B/B/C提议、首token接受、次token拒绝补A、丢弃后缀与KV恢复，区分输出提交和缓存计算。 计算链路补充审阅：补权重整数编码、饱和、恢复、点积输出误差和含scale存储账本；低精度链接直达架构precision主讲。 图示补充审阅：Added two genuinely missing layouts: nonsequential parallel domains and cross-service state transfer. Static preservation, unique/default-visible four-node structure, TP arithmetic, and transfer units checked. No framework compatibility, GPU service, full build, or browser test claimed.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（t_{\\rm transfer}、M_{\\rm state}、B_{\\rm effective}&gt;0、B、\\ge、x），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：并行、PD、量化、投机、规划、来源全部审阅。原理与算例：GiB/GB传输下界；舍入/饱和误差；接受min(p,q)→残差→p；三词表质量；提交长度/真实加速例。精简与证据：工业规划按需；MTP、贪心/采样和量化target边界保留；原论文收益不当本地测量。"
     },
