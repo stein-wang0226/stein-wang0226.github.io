@@ -6,6 +6,8 @@
 <title>LLM 训练全链路：Pretraining → CPT / Midtraining → Post-training</title>
 <meta name="description" content="从通用预训练到 Agent midtraining、SFT、两种 RFT、RL 和蒸馏，结合公开工业配方与可验证实验设计。">
 <link rel="stylesheet" href="../assets/site/training-lifecycle.css">
+<link rel="stylesheet" href="../assets/site/mechanism-demos.css">
+<script defer src="../assets/site/mechanism-demos.js"></script>
 </head>
 <body>
 <main class="training-lifecycle">
@@ -39,6 +41,7 @@
 <p><strong>横向技术的主讲位置：</strong><a href="s01_pretraining.html#scaling-law">Scaling Law → 实验阶梯 → μP / WSD</a>；<a href="s05_training_methods_systems.html#adamw-derivation">SGD → AdamW → Muon及成本对照</a>；<a href="s05_training_methods_systems.html#training-stack">训练框架、并行、状态分片与性能瓶颈</a>。具体RL与OPD推导在后训练主题集中展开，本页保留阶段交接和适用判断。</p>
 <p class="note">学习组织参考 <a href="https://cs336.stanford.edu/">Stanford CS336（2026）</a> 的基础→系统→Scaling→数据→对齐顺序，以及 <a href="https://huggingfacetb-smol-training-playbook.hf.space/">Smol Training Playbook</a> 的小实验、配方选择和训练诊断流程；下文的论断与数字仍引用对应原论文。</p>
 </section>
+<p class="mechanism-demo-entry"><a href="#training-methods-systems--lora-first-step-demo">试算 LoRA 首步梯度</a></p>
 <!-- READING:COURSE -->
 <section id="artifacts">
 <h2>沿途究竟交付什么</h2>

@@ -76,6 +76,16 @@
 \operatorname{RRF}(d)=\sum_{j:\,d\in L_j}\frac{1}{c+r_j(d)}.
 \]</div>
 <p>教学取\(c=60\)：A在两表排1、3，得\(1/61+1/63\approx0.03227\)；B排2、1，得\(1/62+1/61\approx0.03252\)，B略优。这样避开原始分数尺度，但高度相关的两路仍可能重复放大同一偏差。</p>
+<div class="mechanism-demo" id="rrf-depth-demo" data-demo="rrf">
+<h3>语义召回只保留前几名，谁会排在前面？</h3>
+<p>关键词榜固定为 A 第 1、B 第 2。语义榜上 B 第 1、A 第 3。取 c = 60，未进入截断结果的文档在该路贡献为 0。</p>
+<label hidden>语义榜保留深度 <output>前 3 名</output><input type="range" min="0" max="3" step="1" value="3"></label>
+<div aria-live="polite" data-result>
+<div class="demo-grid"><div><b>文档 A</b><p>关键词 0.016393 + 语义 0.015873 = 0.032266</p></div><div><b>文档 B</b><p>关键词 0.016129 + 语义 0.016393 = 0.032522</p></div></div>
+<p><strong>两篇文档中 B 排在前面。</strong> 分项独立四舍五入。</p>
+</div>
+<p>把深度从 0 调到 1，看看语义榜首怎样改变 A 和 B 的相对顺序。</p>
+</div>
 <p><strong>rerank的作用：</strong>cross-encoder联合读query与chunk，在较小候选集做昂贵判断。之后按来源、版本和span去重、补原文上下文，保留必要的冲突证据；局部相关仍不等于完整答案充分。</p>
 <table><thead><tr><th>步骤</th><th>优化对象</th><th>容易遗漏的失败</th></tr></thead><tbody>
 <tr><td>BM25 / dense</td><td>在可见语料中取得相关候选</td><td>tokenization、版本错误、ANN漏召回、查询分布偏移</td></tr>

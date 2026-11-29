@@ -37,6 +37,16 @@ def mean(values):
 <tr><td>4 · 独立终评</td><td>干净镜像应用 patch，隐藏测试与变更限制通过</td><td>独立 outcome reward；不以最终回复为分数</td></tr>
 </tbody>
 </table>
+<div class="posttraining-demo" id="verifier-demo">
+<h3>补丁说自己修好了，独立测试会给几分？</h3>
+<p>教学 verifier 在干净环境应用补丁。空输入行为、非空回归和变更限制全部通过才给 1 分。</p>
+<label hidden>候选补丁 <select><option>函数入口抛出 ValueError</option><option>只在调用方捕获异常</option><option>空输入返回 ValueError 对象</option></select></label>
+<div class="posttraining-result" aria-live="polite">
+<div data-example><div class="posttraining-track"><strong>空输入 · 通过</strong><strong>非空回归 · 通过</strong><strong>变更限制 · 通过</strong></div><p><b>Reward = 1。</b> 函数按约定抛异常，非空路径仍返回平均值。</p></div>
+<div data-example><div class="posttraining-track"><strong class="posttraining-negative">空输入 · 失败</strong><strong>非空回归 · 通过</strong><strong>变更限制 · 通过</strong></div><p><b>Reward = 0。</b> 直接调用函数仍会触发 ZeroDivisionError。</p></div>
+<div data-example><div class="posttraining-track"><strong class="posttraining-negative">空输入 · 失败</strong><strong>非空回归 · 通过</strong><strong>变更限制 · 通过</strong></div><p><b>Reward = 0。</b> 返回异常对象和抛出异常是两个不同的函数行为。</p></div>
+</div>
+</div>
 <h3>同任务怎样进入不同训练方法</h3>
 <section id="citation-sources-3" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.18290" title="Direct Preference Optimization: Your Language Model is Secretly a Reward Model · Rafailov, Rafael, Sharma, Archit, Mitchell, Eric 等 · 2023/05/29 · 2305.18290">DPO</a>；<a href="https://arxiv.org/abs/2402.03300" title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · Shao, Zhihong, Wang, Peiyi, Zhu, Qihao 等 · 2024/02/05 · 2402.03300">GRPO / DeepSeekMath</a>。</p></section>
 

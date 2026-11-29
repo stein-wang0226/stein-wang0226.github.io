@@ -62,6 +62,18 @@ D_{\rm forward}=\sum_v q_v(\log q_v-\log p_v).
 <tr><td>\(D_{\rm reverse}=0.192745\)，logits梯度</td><td>0.221807</td><td>−0.221807</td></tr>
 <tr><td>forward-KL logits梯度</td><td>0.3</td><td>−0.3</td></tr></tbody></table>
 <p>梯度下降会降低学生过度偏好的候选1，并提高候选2；梯度和为零符合softmax对所有logits同时平移不变。教师对学生有概率的动作若给零支持，会使reverse-KL发散；温度、数值精度和尾部近似必须明确。</p>
+<div class="posttraining-demo" id="opd-kl-demo">
+<h3>拖动学生概率，比较两个 KL 方向的梯度</h3>
+<p>教师始终给两个候选各 0.50。面板显示固定 prefix 下候选 1 的 logit 梯度，候选 2 的梯度与它大小相同、符号相反。</p>
+<label hidden>学生给候选 1 的概率 <output>0.80</output> <input type="range" min="0.01" max="0.99" step="0.01" value="0.80"></label>
+<div class="posttraining-result" aria-live="polite">
+<div class="posttraining-track">
+<div><b>Reverse KL</b><strong data-gradient>+0.2218</strong><meter aria-label="Reverse KL 梯度绝对值" min="0" max="0.5" value="0.2218"></meter></div>
+<div><b>Forward KL</b><strong data-gradient>+0.3000</strong><meter aria-label="Forward KL 梯度绝对值" min="0" max="0.5" value="0.3"></meter></div>
+</div>
+</div>
+<p>试试 <b>0.50</b> 和 <b>0.99</b>。前者让两个梯度归零，后者让候选 1 在 reverse KL 下的局部梯度反而变小，因为 softmax 的导数在接近饱和时减小。条长表示梯度绝对值，数字保留符号。</p>
+</div>
 <p>最后一式既包含“这个候选相对教师是否过多”，也包含对学生分布求导产生的基线项。它解释了为什么把采样 token 的 <code>log p−log q</code> 直接当普通 loss 反传，不自动得到完整 reverse-KL 梯度。</p>
 <pre><code># 固定学生 prefix 上的完整词表教学伪代码
 student_logp = log_softmax(student(prefix_ids).logits, dim=-1)

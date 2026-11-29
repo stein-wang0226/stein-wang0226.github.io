@@ -8,7 +8,10 @@ body{margin:0;background:#fff;color:#1a1a2e;font:16px/1.85 system-ui,-apple-syst
 .reading-course th,.reading-course td{text-align:left;vertical-align:top;border-bottom:1px solid #d6d3cd;padding:12px}
 .reading-course summary{cursor:pointer;font-weight:600}.reading-course details{margin:20px 0}
 @media(max-width:600px){.reading-course{padding:0 22px}.reading-course th,.reading-course td{padding:9px}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="../assets/site/mechanism-demos.css">
+<script defer src="../assets/site/mechanism-demos.js"></script>
+</head><body>
 <section id="foundations">
 <p><strong>先记住一条链：</strong>选择扰动过程 → 预测干净信息 → 按采样规则更新状态 → 返回文本。DLM 的关键不是“把 token 同时输出”，而是让模型在不同完整度的上下文中学习重建，并定义从噪声到文本的生成过程。</p>
 <figure id="dlm-training-generation-map" class="mechanism-map"><figcaption>训练与生成是两条路径，共享去噪器；不是把训练输入接成生成先验</figcaption>
@@ -18,6 +21,7 @@ body{margin:0;background:#fff;color:#1a1a2e;font:16px/1.85 system-ui,-apple-syst
 <p>本页按<strong>概览与目标 → 离散与块 → 连续接口 → ELBO/RL → 算力与解码 → 综合判断</strong>连续展开。DDPM、连续时间和 VAE 的先修推导，以及循环模型与商业材料，可在后部页内展开；不要求先穿过所有先修才能开始学语言扩散。</p>
 <p>先修仅需条件概率、交叉熵、矩阵与反向传播。每节先给可复述结论，再展开必要公式、算例与追问。所有算例都是教学计算；本页没有本地模型训练或速度实测。</p>
 </section>
+<p class="mechanism-demo-entry"><a href="#dlm-discrete--absorbing-draw-demo">试算吸收扩散的一次反向抽样</a></p>
 <!-- READING:COURSE -->
 <section class="course-review" id="mastery"><h2>掌握检查</h2><ul>
 <li><strong>写得出：</strong>吸收核、贝叶斯后验、线性 mask 日程的加权 CE，并说明为什么是 1/t。</li>

@@ -50,6 +50,16 @@ N_{\mathrm{base}}&amp;=d_{\mathrm{in}}d_{\mathrm{out}}.
 \nabla_x L=(W_0+sBA)^\top g.
 \]</div>
 <p><strong>初始化算例：</strong>常见 vanilla LoRA 令 B=0、A 非零，则初始增量为0，首步 A 梯度为0，但 B 梯度通常非零；B 更新后 A 才开始学习。取 x=(1,2)、A=(1,0)、B=(0,0)ᵀ、s=1、g=(3,4)，则 Ax=1、∇B=(3,4)ᵀ、∇A=(0,0)。冻结 W₀ 不会让 ∇x 消失。</p>
+<div class="mechanism-demo" id="lora-first-step-demo" data-demo="lora">
+<h3>B 更新之后，A 的梯度何时出现？</h3>
+<p>沿用上面的 x、A、B 和 g。用 SGD 走一步，学习率为 η，得到 B′ = (−3η, −4η)ᵀ。随后固定 x 与上游梯度 g，单独看 B′ 对 A 梯度的影响。</p>
+<label hidden>首步学习率 η <output>0.10</output><input type="range" min="0" max="0.2" step="0.01" value="0.10"></label>
+<div aria-live="polite" data-result>
+<div class="demo-grid"><div><b>初始化 ∇A</b><p>(0, 0)</p></div><div><b>首步后 B′</b><p>(−0.30, −0.40)ᵀ</p></div><div><b>更新 B 后重算 ∇A</b><p>(−2.50, −5.00)</p></div></div>
+<p><strong>B′ᵀg = −2.50，乘上 xᵀ 得到 A 的梯度。</strong></p>
+</div>
+<p>把 η 调到 0，B 留在零点，A 的梯度也保持为零。实际训练中的下一步还会重新计算上游梯度。</p>
+</div>
 <div class="reading-table"><table><thead><tr><th>方法</th><th>改变什么</th><th>主要收益对象</th><th>不可省略的条件</th></tr></thead><tbody>
 <tr><td>全参数更新</td><td>全部或明确选择的底座参数</td><td>适应空间大</td><td>权重、梯度、master、optimizer；遗忘与恢复</td></tr>
 <tr><td>LoRA</td><td>低秩增量；底座冻结</td><td>可训练状态、多任务 adapter 交付</td><td>目标矩阵、r/α/dropout、保存激活、服务端 adapter 支持</td></tr>

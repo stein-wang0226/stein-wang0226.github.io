@@ -152,7 +152,8 @@
     },
     {
       "source": "content/series/dlm-survey/index.html",
-      "sha256": "33ae91f6efec9edf3378cb59bcff5b60613bba060110de41a84f80964d56ed01",
+      "sha256": "66bf4c47a19bb083733d40372549bac42adcd45886c1d62066481db97e72280f",
+      "mechanism_demo_20261129": {"sha256_before":"33ae91f6efec9edf3378cb59bcff5b60613bba060110de41a84f80964d56ed01","reason":"Link the absorbing diffusion teaching demo."},
       "blog_readability_update_20261119": {
         "sha256_before": "12fe7488fcaaf81da0f8d5e300c2c4339afc089d34639605c5205c8b0610f7b1",
         "reason": "Point the source-policy reading direction directly to the assembled serving chapter for diffusion-assisted speculative decoding, using its current chapter title and fixed-version scope. Preserve chapter content, formulas, figures and historical entrance."
@@ -243,7 +244,8 @@
     },
     {
       "source": "content/series/dlm-survey/s02_discrete.html",
-      "sha256": "870507896d51b2f84ba8a9976cb778c5107ccfa4873e9ee7e478b0a67faf1d1d",
+      "sha256": "e8bbfab137299fb5e2f1069433abc28fa0b23ed001bd1458bc9a7f066fa4c6da",
+      "mechanism_demo_20261129": {"sha256_before":"870507896d51b2f84ba8a9976cb778c5107ccfa4873e9ee7e478b0a67faf1d1d","reason":"Visualize draws from the existing A/B/mask reverse-state example."},
       "visual_revision_reason": "2026-11-15: diagram absorbing mask corruption and iterative fill; distinguish method-specific remasking and kernels.",
       "reason": "逐页审阅：D3PM、贝叶斯、VLB、MDLM、LLaDA、Dream/Seed/适配、SEDD、对偶全部审阅。原理与算例：行向量Bayes；吸收揭示0.6/0.4；SUBS后验KL→CE→连续权重；t0.25/0.75；对称argmax边际。精简与证据：线性weight修正1/t；可见token梯度、remasking/carry-over与GQA/cache分开；LLaDA原论文配方保留；无条件历史数字与错误CART/CTMC公式移出当前正文。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：确证缺口是一般后验的支持域及预测分布如何接到一次反向抽样，其他已有推导和图保留。 变量前置定义：补K、x_0,x_t,i,j,v、\\operatorname{Cat}、\\mathbf1(i=j)、\\beta_t、M等首次使用前的说明，公式未改。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
@@ -362,13 +364,15 @@
     },
     {
       "source": "content/series/agent-systems/index.html",
-      "sha256": "8af00bc356db3aa12449fba0f69b9ee1dfc52da648852add0c0247c2c888cbd5",
+      "sha256": "94c8d5ffa50a94d1505e4d82d385265a8af269bebfd87b39223223b57b7b88a5",
+      "mechanism_demo_20261129": {"sha256_before":"8af00bc356db3aa12449fba0f69b9ee1dfc52da648852add0c0247c2c888cbd5","reason":"Link and load the RRF teaching demo."},
       "reason": "逐页审阅：三职责引入、科学关联、掌握清单。原理与算例：证据/决策/执行约束关系。精简与证据：去旧目录与重复路线；父页只装配不复制正文。 完整算例与主题整合：在检索、规划、权限后接入GUI、科学Agent、Skills与持续学习场景，避免另一个跨主题研究入口。",
       "prior_reason": "逐页审阅：三职责引入、科学关联、掌握清单。原理与算例：证据/决策/执行约束关系。精简与证据：去旧目录与重复路线；父页只装配不复制正文。"
     },
     {
       "source": "content/series/agent-systems/s01_rag_retrieval.html",
-      "sha256": "eb9f8dc5a5c187d0f384855d22b75b654b701b8631fbcec5da32313df3a3396e",
+      "sha256": "6584f55f68d626360e440ac9dcb834ef6833984c4916cc8a011c7aedab4e91f6",
+      "mechanism_demo_20261129": {"sha256_before":"eb9f8dc5a5c187d0f384855d22b75b654b701b8631fbcec5da32313df3a3396e","reason":"Add an interactive semantic retrieval cutoff to the existing RRF example."},
       "readability_update_20261129": "Add a linked chapter reading route and parallel retrieval diagram; place BM25 and RRF notation before the equations and remove repeated definitions.",
       "reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing overview taught evidence sufficiency but did not visualize the policy-action versus external-observation interface used by the nearby SFT/RL mask explanation. All original outside-figure content is preserved.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q、d、t、|d|、\\ell_d、k_1&gt;0），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。"
@@ -386,14 +390,16 @@
     },
     {
       "source": "content/series/llm-serving/index.html",
-      "sha256": "fd8e1dc7073660d41763fdacb0b74f55994691a627f00d5f2533a07a62d1da11",
+      "sha256": "df45d10e780709df6f8492c5f2106d249f61e62e1457060b5d486c8414efe415",
+      "mechanism_demo_20261129": {"sha256_before":"fd8e1dc7073660d41763fdacb0b74f55994691a627f00d5f2533a07a62d1da11","reason":"Link and load the KV page teaching demo."},
       "overview_update_20261129": {"sha256_before": "2a8867bf43fbb7e9ac21647807098b221736cee230212a3e4fd1f3ba0c41804d", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：调度/加速/成本三问题、装配、掌握清单、固定实现。原理与算例：请求计算与状态交接。精简与证据：去旧三章目录与重复研究路线；实现版本说明保留。 完整算例与主题整合：把前沿diffusion投机章接在运行机制、精度与容量后，来源入口改为架构主讲与固定引用。 讲解连贯性续轮审阅：保留。系列入口已把输入状态、正确性、服务指标和章节职责接清，不增加重复主讲或第二张入口图。",
       "prior_reason": "逐页审阅：调度/加速/成本三问题、装配、掌握清单、固定实现。原理与算例：请求计算与状态交接。精简与证据：去旧三章目录与重复研究路线；实现版本说明保留。"
     },
     {
       "source": "content/series/llm-serving/s01_runtime_scheduling.html",
-      "sha256": "90baf24c869c53b86f098e9ea8ddcd96b42e0af6f492ed471c010168d4d31d53",
+      "sha256": "028927f66a4bcaf4cf08485fd4765f591f579c2af84972dba76ce3ad8761bff6",
+      "mechanism_demo_20261129": {"sha256_before":"8b79355cc45c9415c8e8ef14f9c49f782bea527b1124e174988caf62e3a157fc","reason":"Add the full-page sharing calculator beside the existing page mapping and diagram."},
       "reason": "逐页审阅：阶段、分页、prefix、实现、混合状态、对照、来源全部审阅。原理与算例：连续批处理三轮；35token/16槽分页；逻辑→物理映射；两请求共享32prefix例。精简与证据：去第二同义总图；prefix条件分点、瓶颈诊断表；固定vLLM/SGLang源码与未运行范围保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：增补Kimi K3.1索引→候选→潜在KV读取图、每层流量公式及GB300单请求TTFT；区别读取与容量。 图示补充审阅：Added only the missing shared physical-state ownership diagram. Static checks preserved all old IDs, links, comments/markers, tables, code, formulas, scripts/styles, research objects, and all non-diagram content; numerical page checks executed. Build and browser checks deferred to integration.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（T、B、n_{\\rm block}、w、\\lceil\\cdot\\rceil），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：阶段、分页、prefix、实现、混合状态、对照、来源全部审阅。原理与算例：连续批处理三轮；35token/16槽分页；逻辑→物理映射；两请求共享32prefix例。精简与证据：去第二同义总图；prefix条件分点、瓶颈诊断表；固定vLLM/SGLang源码与未运行范围保留。"
     },
@@ -412,7 +418,9 @@
     },
     {
       "source": "content/series/llm-posttraining/index.html",
-      "sha256": "b682894cd7bb2c2035bf8c6f5fc8c9c80b48739ed19ca97b6eb9b11a1259a2b1",
+      "sha256": "18b07b5191fc74bd97eeb19a084b1572180128d003fb02d4a720c51ba0378ca3",
+      "chapter_examples_20261129": {"sha256_before":"1f213870cb34ea130b55c62d3e1aa617e4808fdacdbd7f2c7c6edf9098c0abed","reason":"Load the chapter examples and link directly to all six teaching demos."},
+      "clipping_example_20261129": {"sha256_before":"b682894cd7bb2c2035bf8c6f5fc8c9c80b48739ed19ca97b6eb9b11a1259a2b1","reason":"Load the RL clipping example assets on the assembled post-training page."},
       "gpu_cluster_guide_20261129": {
         "sha256_before": "05181a8b9f1cb760974b5e54ba105543c1ab5396c5c6a046f29e263f03761686",
         "reason": "Link the reading guide to the Agentic RL deployment section of the GPU cluster guide."
@@ -422,13 +430,15 @@
     },
     {
       "source": "content/series/llm-posttraining/s01_supervision_preference.html",
-      "sha256": "1b6236c4a2f43c7fd4dc7f7d7e9edf6790ecf2cfb40d26e6065b184bd11657c3",
+      "sha256": "838e0c989d79104e42986e9d7a4d03045d017dca9384bb467ac18fde7b219233",
+      "chapter_examples_20261129": {"sha256_before":"1b6236c4a2f43c7fd4dc7f7d7e9edf6790ecf2cfb40d26e6065b184bd11657c3","reason":"Compare assistant-only and tool-observation SFT masks using the existing example."},
       "reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：补DPO从回答token条件概率、似然求和、reference差值到loss/梯度；以共享首位置的三参数模型复算一步SGD。 讲解连贯性续轮审阅：仅消除有效轨迹集合与N分母的局部歧义；完整DPO、mask、恢复和拒绝采样算例已充分。 变量前置定义：补n=1,\\ldots,N、i、a_{ni}、h_{ni}、\\pi_\\theta、\\theta等首次使用前的说明，公式未改。",
       "prior_reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。"
     },
     {
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
-      "sha256": "bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e",
+      "sha256": "139882e801eee3ca9c5d15c87fbb5f640b35423ecbe4e23030cf09f25ffd98e4",
+      "clipping_example_20261129": {"sha256_before":"bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e","reason":"Insert an interactive fixed-advantage comparison of token and sequence clipping, with a static example and original-paper links. Preserve the existing sections, formulas and anchors."},
       "readability_update_20261129": {"sha256_before": "b6564ceb14519bc5562c5939b0989555c51f6f9788a5a7b30f0f2a46e569a5cb", "reason": "Organize the existing interaction definitions by policy input, environment feedback and decision unit."},
       "blog_readability_update_20261119": {
         "sha256_before": "d292a40b7742342aee83f42e538845144cc85425d1ceee4e64febcf9e5ff4fbb",
@@ -439,7 +449,8 @@
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
-      "sha256": "2b21e47539d6a0e65309f379901c30bd2dd2eb9c85ea7737a30ef629bf4c2bcb",
+      "sha256": "c5700db0c00c174df610f022ecd191a2cd8160cd6f162a259db30fbb6bb06e95",
+      "chapter_examples_20261129": {"sha256_before":"2b21e47539d6a0e65309f379901c30bd2dd2eb9c85ea7737a30ef629bf4c2bcb","reason":"Visualize how reverse and forward KL logit gradients change with student probability."},
       "readability_update_20261129": {"sha256_before": "46e0ac789cd32ce2ef6a7ab7c2f53031c61bfa396745e6451486c5c49f9d9f66", "reason": "Group sampling, comparison and update definitions before the objective and remove their duplicate."},
       "overview_update_20261129": {"sha256_before": "a2ef88b0b41f3d0dc9446a6b27a8cd14d86c212145168320d097cc31896a8814", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：在多教师/自蒸馏原节加入Agentic-OPD与ECOS；核对top-k、验证切分、命令监督、遗忘与额外成本。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta,\\bar\\theta、h、d_{\\bar\\theta}、\\pi_\\theta,\\pi_T、T、D），公式、标题、锚点与引用未改。",
@@ -447,25 +458,29 @@
     },
     {
       "source": "content/series/llm-posttraining/s04_environment_reward_credit.html",
-      "sha256": "5cff9d5cd1a216259780d8ba2cb93649c3fcc34baa371f25f776df8b39706b5d",
+      "sha256": "9bc3cfd1cd8e940918ae8b9f362a97120ce5cce23b1712f6945c83cc58506651",
+      "chapter_examples_20261129": {"sha256_before":"5cff9d5cd1a216259780d8ba2cb93649c3fcc34baa371f25f776df8b39706b5d","reason":"Compare trajectory-level and step-level credit on the existing repair example."},
       "reason": "逐页审阅：状态机、反馈、过程监督、PURE/Cliff、多步信用、MiMo/RLDS与案例全部审阅。原理与算例：重复正确步骤漏洞；局部优势与credit粒度。精简与证据：保GraphGPO/ReBel/EFCA/MileGPO等区别与因果边界；经验、奖励漏洞与追问分点。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（j、\\gamma、R、A、Q,V、f_i），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：状态机、反馈、过程监督、PURE/Cliff、多步信用、MiMo/RLDS与案例全部审阅。原理与算例：重复正确步骤漏洞；局部优势与credit粒度。精简与证据：保GraphGPO/ReBel/EFCA/MileGPO等区别与因果边界；经验、奖励漏洞与追问分点。"
     },
     {
       "source": "content/series/llm-posttraining/s05_frameworks_async.html",
-      "sha256": "62460376a4eebc720d02493f9e93e21b7a074afe6f7d83c5c54c9067d5602b1e",
+      "sha256": "0fff05e19aa02ff629db18002fe5001d38722b2d4a1511b2aff9c649046e8146",
+      "chapter_examples_20261129": {"sha256_before":"62460376a4eebc720d02493f9e93e21b7a074afe6f7d83c5c54c9067d5602b1e","reason":"Compare the two behavior denominators in the existing asynchronous handoff example."},
       "reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用跨v7/v8采样与v8/v9训练的两段轨迹复算两类ratio、乘积/几何平均与clip顺序；说明逐段behavior分母和状态访问边界。 图示补充审阅：Add a layered handoff beside the existing ratio table. Keep numerical calculations, framework configurations, reference role and cache caveats unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、C_i、B_i、t_i、a_i\\in(0,1]、\\propto），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。"
     },
     {
       "source": "content/series/llm-posttraining/s06_task_cases_experiments.html",
-      "sha256": "c559b975703548a44fc2278f58b6702d3028c26ef245eeb213f90f33e25a0ee1",
+      "sha256": "89d5a9fe53621842624ae281abe05c1d837cbb72da9af25538fb6b24858e142c",
+      "chapter_examples_20261129": {"sha256_before":"c559b975703548a44fc2278f58b6702d3028c26ef245eeb213f90f33e25a0ee1","reason":"Compare independent verifier decisions for three illustrative patch behaviors."},
       "reason": "逐页审阅：代码、科学、GUI三任务、反馈、轨迹、实验、诊断与交付全部审阅。原理与算例：输入→动作→产物→反馈→训练目标。精简与证据：GRPO/OPD重复全文归主讲；保独立验收、环境状态、特权信息和未执行实验边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（h、y、a、\\pi(\\cdot\\mid h)、q(\\cdot\\mid h)、\\log），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：代码、科学、GUI三任务、反馈、轨迹、实验、诊断与交付全部审阅。原理与算例：输入→动作→产物→反馈→训练目标。精简与证据：GRPO/OPD重复全文归主讲；保独立验收、环境状态、特权信息和未执行实验边界。"
     },
     {
       "source": "content/series/llm-training-lifecycle/s05_training_methods_systems.html",
-      "sha256": "838cc3cc19bdfa55fc9cd719b34d5a899e84e4f005d24d739808ad53fcc56447",
+      "sha256": "3005c029c7f9e78b7a5ee69d956fb0c5d3590cc5c334ba8846156f308a29129b",
+      "mechanism_demo_20261129": {"sha256_before":"838cc3cc19bdfa55fc9cd719b34d5a899e84e4f005d24d739808ad53fcc56447","reason":"Visualize the effect of the first B update on the local A gradient."},
       "reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：新增训练系统四层职责图，区分模型结构、优化器、并行状态布局与后训练编排；复用原有实现和固定版本框架地图。 分类与课程复查：完整保留AdamW/Muon推导；补四层训练架构、TorchTitan/MaxText固定源码、框架验收、roofline和nGPT整套配方证据。 完整算例与主题整合：Muon工业配方六项对照与逻辑矩阵、分布式切片、状态恢复接到polar推导后；保留原固定引用和适用边界。 计算链路补充审阅：把Muon摘要中的旧跨主题跳转改为本章工业配方，避免来回跳转。 图示补充审阅：Correct one misleading existing topology and add an ownership comparison. Keep LoRA formulas/examples, optimizer derivations, capacity numbers and process-group code unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y、d_{\\rm in},d_{\\rm out}、W_0、A,B、r&gt;0、\\alpha），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。"
     },
@@ -483,7 +498,8 @@
     },
     {
       "source": "content/series/llm-architecture/index.html",
-      "sha256": "face19cab5cef563eb3c29ad8062fb1a65499ee59d5fbdf50bcf7f6c08c2a14d",
+      "sha256": "28f739ae65aa458b7da5d26f848157e11c7a91e783aecea9c8ddcdbaa27842d8",
+      "mechanism_demo_20261129": {"sha256_before":"face19cab5cef563eb3c29ad8062fb1a65499ee59d5fbdf50bcf7f6c08c2a14d","reason":"Link and load the MoE capacity teaching demo."},
       "heading_update_20261129": "Make overview headings and the diagram caption direct topic labels.",
       "architecture_reading_update_20261129": {"sha256_before": "d8ee60f341a89d0d8f7a7aef04d46154fa9e27affb0e8882088b0159009ee627", "prior_recorded_sha256": "2db0164659fbb9d7e19e57ad4643ea430afdc8610829c778e53b01f5b6769dcb", "reason": "Reorganize the introduction around the decoder data flow and three reading levels, preserving both historical diagrams and their anchors. The prior receipt hash differed from the actual pre-edit source."},
       "reason": "逐页审阅：架构入口、六章装配、状态/计算关系与掌握清单。原理与算例：表示→选择→更新→恢复。精简与证据：删除旧重复目录；源稿分章维护，正文连续阅读。 完整算例与主题整合：按基础、完整forward、模块、前沿机制、家族、缓存案例装配10节；显式入口直达完整算例，核心计算默认展开，代码按需展开。 讲解连贯性续轮审阅：保留。入口职责、完整forward定位及证据边界已清楚，新增内容会重复子章主讲。",
@@ -510,7 +526,8 @@
     },
     {
       "source": "content/series/llm-architecture/s03_ffn_moe_routing.html",
-      "sha256": "0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb",
+      "sha256": "7423ca2627b0e3cc171f2934168a1244810b5e417ac56ed03f2e75ff8eadfd95",
+      "mechanism_demo_20261129": {"sha256_before":"0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb","reason":"Add a capacity slider to the four-token top-2 dispatch example."},
       "readability_update_20261129": {"sha256_before": "af7ef2fa8f0b25543edb8bc23184bf9c453fd11f0152c83e766727b0b3881b72", "prior_recorded_sha256": "5dc6a0d0fa68f6020741fc6b202a02dfeef2fea94f15786d1451f539d12d53ac", "reason": "Organize the existing four-token example into input, routing and capacity steps, and diagram its three cross-rank paths. The prior recorded hash already differed from the source before this edit."},
       "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。"
@@ -603,7 +620,8 @@
     },
     {
       "source": "content/series/llm-training-lifecycle/index.html",
-      "sha256": "2d39d0c720b7d077f7e8d69f2b647e1b97fd251ddfcb9222298c8efcb25966e8",
+      "sha256": "53bec88c8fc91d0d2edda195ba8f5a11a94c6c86a181a4ac67909aa34fd80db5",
+      "mechanism_demo_20261129": {"sha256_before":"2d39d0c720b7d077f7e8d69f2b647e1b97fd251ddfcb9222298c8efcb25966e8","reason":"Link the LoRA first-step demo."},
       "gpu_cluster_guide_20261129": {
         "sha256_before": "9920c3845c9217c5ebb8c2aa79e1d88dbd193b92f37ffea85ca508d610285a6e",
         "reason": "Link the training map to the 32-GPU scheduling example in the GPU cluster guide."

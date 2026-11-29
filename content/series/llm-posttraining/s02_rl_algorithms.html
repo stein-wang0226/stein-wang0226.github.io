@@ -636,6 +636,38 @@ J=\operatorname{mean}[f(\rho)A],\quad
 <p class="math-notation">\(\sigma\) 是 sigmoid，\(u\in(0,1)\) 是门控值；此处 \(\tau&gt;0\) 是门控斜率参数，区别于前面的轨迹 \(\tau\) 和生成 temperature。\(f(\rho)\) 是代理目标中的 ratio 变换，\(A\) 是固定优势。\(\rho=1\) 时 \(df/d\rho=1\)；\(\tau\) 越大，导数在远离 1 时衰减越快。正负优势可以选择不同的 \(\tau\)。</p>
 <p>Soft Adaptive Policy Optimization 在远离 1 的 ratio 上平滑减弱梯度，而不是硬截断；正负优势可使用不同温度。原报告偏向对负优势采用更强抑制，但这是实验设置，不能宣称“soft”消除了所有偏差。缺失 A 或把 <code>f</code> 直接说成 log-prob loss 都会改变目标。<a href="index.html#ref-9">[9]</a></p>
 </section>
+<section id="ppo-to-gspo">
+<h2>从 PPO 到 GSPO：一个 token 越界，谁会被裁剪？</h2>
+<p>固定一条由三个 token 组成的回答，初始概率比为 <strong>1.25、0.96、1.00</strong>。概率比是新策略的条件概率除以采样策略的条件概率。三枚 token 共用同一个优势符号，便于单独比较裁剪规则。</p>
+<div class="rl-clipping" hidden>
+  <div class="rl-clipping-controls">
+    <label for="rl-first-ratio">Token 1 的概率比 <output for="rl-first-ratio">1.25</output>
+      <input id="rl-first-ratio" type="range" min="0.45" max="2" step="0.01" value="1.25">
+    </label>
+    <label for="rl-advantage">固定优势
+      <select id="rl-advantage"><option value="1">A = +1</option><option value="-1">A = −1</option></select>
+    </label>
+  </div>
+  <ul class="rl-clipping-results" aria-label="裁剪结果" aria-live="polite">
+    <li data-low="0.8" data-high="1.2">
+      <div><strong>PPO</strong><small>逐 token · [0.80, 1.20]</small></div><div class="rl-clipping-cells"></div>
+    </li>
+    <li data-low="0.8" data-high="1.2">
+      <div><strong>GRPO</strong><small>逐 token · [0.80, 1.20]</small></div><div class="rl-clipping-cells"></div>
+    </li>
+    <li data-low="0.8" data-high="1.28">
+      <div><strong>DAPO</strong><small>逐 token · [0.80, 1.28]</small></div><div class="rl-clipping-cells"></div>
+    </li>
+    <li data-low="0.8" data-high="1.2" data-sequence>
+      <div><strong>GSPO</strong><small>整条序列 · [0.80, 1.20]</small></div><div class="rl-clipping-cells"></div>
+    </li>
+  </ul>
+  <p class="rl-clipping-note">试试把第一个比率拉到 <strong>1.90</strong>，再切换到负优势，观察同一组比率如何走到代理目标的另一条分支。</p>
+</div>
+<p><strong>起始算例。</strong>优势为 +1 时，PPO 和 GRPO 的第一个 token 进入平坦区，另两个仍有更新信号。DAPO 的上界是 1.28，第一个 token 仍可上调。GSPO 先计算几何平均比率 ∛(1.25 × 0.96 × 1.00) ≈ 1.063，整条回答仍有更新信号。</p>
+<p><strong>读图方法。</strong>这里最大化 <code>min(rA, clip(r)A)</code>，并固定 <code>A</code>。正优势时超过上界才进入平坦区，负优势时低于下界才进入平坦区。平坦区表示该样本此项代理目标的局部梯度为零。GSPO 使用与 GRPO 相同的教学区间，以便观察裁剪粒度的影响。此处省略 KL、批次聚合和 DAPO 的动态采样与过长奖励塑形。</p>
+<p><strong>回到完整算法。</strong>常见 PPO 用 critic 和 GAE 得到逐步优势，GRPO 的结果监督用同题候选的相对奖励得到序列优势，所以图中的 PPO 与 GRPO 在固定优势后显示相同的裁剪结果。DAPO 还改变了批次的 token 聚合和采样。GSPO 把比率与裁剪放在整条回答上。<a href="index.html#ref-1">PPO</a> · <a href="index.html#ref-3">DeepSeekMath</a> · <a href="index.html#ref-5">DAPO</a> · <a href="index.html#ref-7">GSPO</a></p>
+</section>
 <section id="single-rollout">
 <h2>单轨迹长程训练：另外一种 SAPO，以及 SAO</h2>
 <section id="citation-sources-7" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1506.02438" title="High-Dimensional Continuous Control Using Generalized Advantage Estimation · Schulman, John, Moritz, Philipp, Levine, Sergey 等 · 2015/06/08 · 1506.02438">GAE</a>。</p></section>

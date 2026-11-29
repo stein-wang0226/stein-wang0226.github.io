@@ -537,7 +537,7 @@
       "id": "posttraining-algorithms",
       "kind": "chapter",
       "title": "02 · RLVR 目标、主流算法、配置与训练诊断",
-      "summary": "先定义RL问题、分层符号与交互和训练架构图，再逐步推导REINFORCE、baseline、critic MSE、GAE、PPO与RLOO/GRPO；图示bootstrap和优势续接，保留终止/暂停边界、完整组算例、论文配方、诊断与追问。",
+      "summary": "推导 REINFORCE、baseline、critic MSE、GAE、PPO 与 RLOO/GRPO；图解 bootstrap 和优势续接，交互比较 PPO、GRPO、DAPO 与 GSPO 的裁剪，并结合完整组算例、论文配方和训练诊断。",
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
       "url": "/llm-posttraining/s02_rl_algorithms.html",
       "topic": "training",

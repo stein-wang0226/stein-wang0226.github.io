@@ -1,0 +1,33 @@
+.mechanism-demo-entry { margin: 1rem 0; }
+.mechanism-demo {
+  margin: 1.25rem 0;
+  padding: clamp(.85rem, 3vw, 1.4rem);
+  border: 1px solid #d6d3cd;
+  border-top: 3px solid #0f766e;
+  border-radius: .5rem;
+  background: #f7f5f0;
+  color: #1a1a2e;
+}
+.mechanism-demo h3 { margin-top: 0; }
+.mechanism-demo label { font-weight: 600; }
+.mechanism-demo output { color: #0f766e; font-variant-numeric: tabular-nums; }
+.mechanism-demo input { display: block; width: 100%; min-height: 36px; accent-color: #0f766e; }
+.mechanism-demo input:focus-visible { outline: 2px solid #0f766e; outline-offset: 3px; }
+.mechanism-demo .demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .4rem;
+}
+.mechanism-demo .demo-grid > div {
+  padding: .5rem .65rem;
+  border-radius: .25rem;
+  background: #dceee7;
+  color: #17574d;
+  font-variant-numeric: tabular-nums;
+}
+.mechanism-demo .demo-grid .demo-overflow { background: #f5ded5; color: #833d27; }
+.mechanism-demo .demo-grid .demo-selected { box-shadow: inset 0 0 0 2px #0f766e; }
+.mechanism-demo .demo-grid p { margin: .2rem 0 0; }
+.mechanism-demo .demo-grid meter { display: block; width: 100%; height: .9rem; margin-top: .3rem; }
+.mechanism-demo .demo-summary { font-weight: 600; }
+.mechanism-demo > p:last-child { margin-bottom: 0; }

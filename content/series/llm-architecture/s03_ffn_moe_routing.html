@@ -66,6 +66,16 @@ W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 <p><strong>容量检查：</strong>四个 token 产生 8 条 assignment，三个专家的负载为 [3,4,1]。令 \(N=4\)、\(k=2\)、\(E=3\)，容量系数 \(c=1\)，每专家槽数为 \(C_{\rm slot}=\lceil cNk/E\rceil=\lceil8/3\rceil=3\)。向上取整后，专家 2 仍溢出一条。</p>
 <ul><li><strong>丢弃：</strong>若按 A→D 顺序丢掉 D→专家 2，且不重新归一，D 的输出为 \((4/5)x_D=(8/5,0)\)，不同于 dropless 的 \((12/5,0)\)。</li>
 <li><strong>其他处理：</strong>重新归一或转路由会得到另一种结果。空闲专家的槽位也不会自动补给忙碌专家。</li></ul>
+<div class="mechanism-demo" id="moe-capacity-demo" data-demo="moe">
+<h3>只有最忙的专家溢出，会影响哪个 token？</h3>
+<p>沿用上面的 top-2 派发，四个 token 按 A→D 入槽。每位专家拥有独立容量，溢出路径丢弃且 gate 权重保持原值。</p>
+<label hidden>每个专家的容量 <output>3 槽</output><input type="range" min="2" max="4" step="1" value="3"></label>
+<div aria-live="polite" data-result>
+<div class="demo-grid"><div><b>专家 1</b><p>A、C、D</p></div><div><b>专家 2</b><p>A、B、C；丢弃 D</p></div><div><b>专家 3</b><p>B；空 2 槽</p></div></div>
+<p><strong>D 的输出为 (1.6, 0)。</strong> 专家 3 有空槽，专家 2 仍然溢出。</p>
+</div>
+<p>试着把容量调到 4。D 恢复来自专家 2 的那一路，输出回到 (2.4, 0)。</p>
+</div>
 <figure class="mechanism-map"><figcaption>跨 rank 的三条派发路径与返回</figcaption><ol class="mechanism-chain">
 <li><b>Rank 1 的输入</b><small>token B、D；本机持有专家 3</small></li>
 <li><b>发往 Rank 0</b><small>B→专家 2；D→专家 1 和专家 2</small></li>

@@ -102,6 +102,15 @@ w_i=\frac{\exp(-r_i/T)}{\sum_j\exp(-r_j/T)},\qquad r_i^*=w_i r_i.
 </table>
 <p>GiGPO 的 anchor 要求与决策相关状态等价：相同页面可能有不同隐藏数据库、权限或先前动作；同一 shell 路径可能有不同文件内容。错误判等会将不可比较的动作混成一组。</p>
 <p><strong>信用算例：</strong>一条成功轨迹先作错误补丁，再作恢复，终局仍为1。若估计器给两步同一个episode优势，错误动作也会被强化。假设可信续写估计分别给错误动作 \(Q=0.2,V=0.6\)、恢复动作 \(Q=0.9,V=0.3\)，两步优势变成−0.4/+0.6。这里的Q/V是教学假设，<strong>不能由一条成功轨迹直接读出</strong>，必须来自多次续写、critic或额外过程证据。</p>
+<div class="posttraining-demo" id="credit-demo">
+<h3>一次成功，给错误补丁和恢复动作各多少信用？</h3>
+<p>两种估计共用同一条最终成功的轨迹。广播模式假定整条轨迹的优势为 +1，逐步模式沿用上面的教学 Q 和 V。</p>
+<label hidden>优势估计 <select><option>整轨迹广播</option><option>逐步估计 Q − V</option></select></label>
+<div class="posttraining-result" aria-live="polite">
+<div data-example><div class="posttraining-track"><strong>错误补丁 · +1</strong><span>失败观察 · 条件</span><strong>恢复动作 · +1</strong></div><p>两步都获得正优势，错误补丁也会收到增强信号。</p></div>
+<div data-example><div class="posttraining-track"><strong class="posttraining-negative">错误补丁 · −0.4</strong><span>失败观察 · 条件</span><strong>恢复动作 · +0.6</strong></div><p>错误补丁低于该状态的基线，恢复动作高于基线。方向取决于额外的续写或价值估计。</p></div>
+</div>
+</div>
 <p>子任务粒度太细，定位成本与噪声增加；太粗又退回 episode 广播。RLDS 的收益随任务不同而变化，支持在自己任务族做 taxonomy、reward share 和定位器的独立消融，不支持承诺通用提升。</p>
 </section>
 <section id="credit-frontier">

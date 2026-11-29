@@ -2,7 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent 系统：检索、规划与安全</title>
 <meta name="description" content="RAG与Agentic检索、规划搜索与推理预算、信任边界与安全评测；连接Codex Harness、科学合同、训练和部署。">
-<link rel="stylesheet" href="../assets/site/training-lifecycle.css"></head>
+<link rel="stylesheet" href="../assets/site/training-lifecycle.css">
+<link rel="stylesheet" href="../assets/site/mechanism-demos.css">
+<script defer src="../assets/site/mechanism-demos.js"></script>
+</head>
 <body><main class="training-lifecycle">
 <section id="purpose"><p class="eyebrow">Agent systems · 2026-11-14</p><h2>让行动有证据、有预算、有权限</h2>
 <p class="lead">Harness负责运行和保存状态；本章解释三项决策：查什么证据、把计算花在哪条路径、允许执行什么动作。核心学习在本页完成。</p>
@@ -10,6 +13,7 @@
 <ul><li><strong>检索：</strong>从可见语料得到候选，再核对原文是否支持结论；相似度不是事实概率。</li><li><strong>规划：</strong>根据观察更新计划，比较候选、选择器和搜索成本；多采样不等于能选对。</li><li><strong>权限：</strong>外部内容提供数据，可信策略层控制真实操作；模型承诺不能代替执行约束。</li></ul>
 <figure><div class="flow"><div class="stage"><b>证据</b><small>来源、版本、权限<br>检索、引用和冲突</small></div><div class="stage"><b>决策</b><small>计划、搜索、验证<br>预算与停止规则</small></div><div class="stage"><b>执行约束</b><small>工具、文件与网络<br>可用能力和隔离</small></div><div class="stage"><b>验收与学习</b><small>合同、轨迹、失败<br>SFT / RL准入</small></div></div><figcaption>概念流程。权限控制贯穿每次读取和行动，不只在最终输出时检查。</figcaption></figure>
 </section>
+<p class="mechanism-demo-entry"><a href="#agent-rag--rrf-depth-demo">试算 RRF 融合排名</a></p>
 <!-- READING:COURSE -->
 <section id="case"><h2>贯穿案例：RNA-seq分析怎样形成可靠交付</h2>
 <p>科学分析需要先确认输入、配对与处理，再规划计算和输出，最后独立验收。下面是教学方案，未执行分析或训练。</p>

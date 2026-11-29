@@ -6,6 +6,10 @@
 <title>LLM 后训练：SFT、RL、OPD 与 Agent 训练系统</title>
 <meta name="description" content="从监督、偏好和策略梯度深入OPD、信用分配、异步系统与Agentic RL前沿对照；包含完整算例、论文配方和代码、科学、GUI任务。">
 <link rel="stylesheet" href="../assets/site/training-lifecycle.css">
+<link rel="stylesheet" href="../assets/site/rl-clipping.css">
+<script defer src="../assets/site/rl-clipping.js"></script>
+<link rel="stylesheet" href="../assets/site/posttraining-examples.css">
+<script defer src="../assets/site/posttraining-examples.js"></script>
 </head>
 <body>
 <main class="training-lifecycle">
@@ -25,6 +29,7 @@
 <div class="callout"><strong>阅读时抓住五个变量：</strong>状态从谁来，目标 token 是什么，反馈由谁提供，advantage 与 loss 如何聚合，最终如何独立验收。相同算法名不保证相同实验；不同模型报告也不能直接组成性能排行榜。</div>
 </section>
 <section class="integration-overview" id="read"><h2>本页怎样学、怎样复习</h2>
+<p><strong>动手算一遍</strong> · <a href="#posttraining-supervision--sft-mask-demo">SFT 掩码</a> · <a href="#posttraining-algorithms--ppo-to-gspo">RL 裁剪</a> · <a href="#posttraining-opd--opd-kl-demo">OPD 梯度</a> · <a href="#posttraining-rewards--credit-demo">步骤信用</a> · <a href="#posttraining-frameworks--async-ratio-demo">异步概率比</a> · <a href="#posttraining-cases--verifier-demo">独立验收</a></p>
 <p>规划 rollout、训练和环境 worker 的部署时，可参考<a href="/gpu-cluster-guide.html#rl">GPU 集群指南中的 Agentic RL 资源与数据流</a>。</p>
 <p>先修只需条件概率、softmax与反向传播。本页从示范损失开始，在 RL 主讲章先建立问题、符号与架构图，再逐步推导策略梯度、GAE、PPO、GRPO与蒸馏，接回任务、系统和诊断；无需打开另一本手册补齐原理。</p>
 <p><strong>先定位学习对象：</strong>读<a href="#posttraining-algorithms--rl-problem-definition">RL 问题定义</a>与<a href="#posttraining-algorithms--rl-symbols">分层符号表</a>，再对照<a href="#posttraining-algorithms--rl-interaction-loop">交互闭环</a>和<a href="#posttraining-algorithms--rl-training-branches">actor / critic 训练分支</a>，分清可控动作、环境反馈与固定标签。</p>
