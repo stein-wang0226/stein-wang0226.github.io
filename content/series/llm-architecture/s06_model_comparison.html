@@ -5,31 +5,34 @@
 <!-- READING:FRAGMENT:START -->
 <figure class="mechanism-map"><figcaption>模型比较：固定版本，比较完整运行账本</figcaption><ol class="mechanism-chain"><li><b>版本与公开规格</b><small>报告、配置、代码与权重</small></li><li><b>计算与状态结构</b><small>Attention、MoE、residual 与 KV</small></li><li><b>同预算任务实验</b><small>固定长度、精度、数据与采样</small></li><li><b>质量 / 时间 / 显存</b><small>解释收益来源及适用条件</small></li></ol><p class="mechanism-note">闭源模型未公开的结构保持未知，不能从性能倒推内部机制。</p></figure>
 <section id="purpose"><h2>按机制比较模型，按预算比较收益</h2>
-<p class="lead">前面的基础、完整forward与模块推导说明了架构中的张量对象。本章把它们放到一张共同的设计表：保存什么历史、计算哪些参数、混合哪些深度、采用什么数值格式，以及需要怎样的训练和服务系统。型号的具体规格在本主题后面的家族对照中维护，这里先建立比较方法与分析。</p>
-<p>截止日 2026-11-14。公开报告/config 描述的是已披露实现，不自动证明独立复现；闭源模型未披露的结构写“未披露”。不能从产品上下文长度、响应行为或 Agent memory 推断 MoE、SSM、recurrent depth 或内部训练配方。</p></section>
+<p class="lead">先把两个模型放在同一组维度上比较，再选能回答问题的实验。前几章讲模块如何计算，本章用这些模块分析质量、资源和服务成本的取舍。</p>
+<ol>
+<li><a href="#axes">六条比较轴</a>。记录模型保存的状态、执行的计算及数值格式。</li>
+<li><a href="#co-design">结构与系统取舍</a>。把规格变化接到训练和服务的瓶颈。</li>
+<li><a href="#experiments">三类受控比较</a>。分别验证模块贡献、服务收益和任务成功成本。</li>
+</ol>
+<p>规格快照截至 2026-11-14。公开报告与固定配置用于确认已披露的实现；缺少的结构或训练细节记为未披露。</p></section>
 <section id="axes"><h2>六条比较轴</h2>
 <section id="citation-sources-2" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.13245" title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints · Ainslie, Joshua, Lee-Thorp, James, de Jong, Michiel 等 · 2023/05/22 · 2305.13245">GQA</a>；<a href="https://arxiv.org/abs/2302.01318" title="Accelerating Large Language Model Decoding with Speculative Sampling · Chen, Charlie, Borgeaud, Sebastian, Irving, Geoffrey 等 · 2023/02/02 · 2302.01318">Speculative Sampling</a>；<a href="https://arxiv.org/abs/2211.17192" title="Fast Inference from Transformers via Speculative Decoding · Leviathan, Yaniv, Kalman, Matan, Matias, Yossi · 2022/11/30 · 2211.17192">Speculative Decoding</a>；<a href="https://arxiv.org/abs/2404.19737" title="Better &amp; Faster Large Language Models via Multi-token Prediction · 2024/04/30 · 2404.19737">Multi-Token Prediction</a>。</p></section>
 
+<p>专家配置中，\(E\) 是可路由的专家数，\(k\) 是每个 token 选中的专家数。共享专家单独登记。</p>
 <table><thead><tr><th>轴</th><th>必须记录</th><th>影响</th></tr></thead><tbody>
-<tr><td>序列信息</td><td>Full/GQA/MLA/SWA/sparse/state；实际 layer pattern</td><td>召回、缓存、prefill/decode</td></tr>
-<tr><td>通道容量</td><td>Dense/MoE/latent、E/k/shared、hidden/intermediate</td><td>激活计算、权重、派发与负载</td></tr>
-<tr><td>深度传递</td><td>Norm、普通残差、AttnRes/mHC、共享深度</td><td>稳定性、激活保存、重计算</td></tr>
+<tr><td><a href="s02_attention_position_cache.html">序列信息</a></td><td>Full/GQA/MLA/SWA/sparse/state；实际 layer pattern</td><td>召回、缓存、prefill/decode</td></tr>
+<tr><td><a href="s03_ffn_moe_routing.html#routing">通道容量</a></td><td>Dense/MoE/latent、专家数 \(E\)、Top-\(k\)、共享专家数、隐藏宽度与中间宽度</td><td>激活计算、权重、派发与负载</td></tr>
+<tr><td><a href="s04_residual_norm_stability.html#new-residual">深度传递</a></td><td>Norm、普通残差、AttnRes/mHC、共享深度</td><td>稳定性、激活保存、重计算</td></tr>
 <tr><td>数值对象</td><td>权重/激活/梯度/KV/state/optimizer 分别的格式与 scales</td><td>容量、kernel 支持、概率偏差</td></tr>
 <tr><td>预测方式</td><td>AR/MTP/drafter/block/diffusion；采样/验证规则</td><td>接受率、精确性、输出与吞吐</td></tr>
 <tr><td>系统与数据</td><td>目标、阶段、并行、rollout、环境、版本</td><td>训练投入、任务质量与成功成本</td></tr>
 </tbody></table>
 <p>总参数与激活参数属于容量轴；“1M context”是可配置长度，不能代替召回质量；某个 FP4 对象也不能代表整个模型都是 4bit。比较应记录模型卡、config revision、原报告页码和源码，并注明缺少哪些项。</p></section>
-<section id="families"><details><summary>公开路线与具体型号证据</summary>
-<table><thead><tr><th>路线/家族</th><th>值得拆解的机制</th><th>本地主要证据页</th><th>分析问题</th></tr></thead><tbody>
-<tr><td>DeepSeek V4.1</td><td>CED/CSA2、压缩共享缓存、FP4、mHC、Engram</td><td><a href="../llm-research-map-2026/s03_base_architecture.html">报告与字节推导</a></td><td>压缩信息、检索、重放和训练/服务如何一致</td></tr>
-<tr><td>Qwen 系列</td><td>混合状态/Attention、门控与专家路线</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#families">固定型号表</a></td><td>层计划/多模态变化是否影响全局召回</td></tr>
-<tr><td>Kimi 系列</td><td>delta state、全局选择、AttnRes、latent experts</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#families">型号配置</a> / <a href="../llm-research-map-2026/s07_architecture_training.html#latent-moe">训练机制</a></td><td>state、专家和深度成本怎样共同控制</td></tr>
-<tr><td>Nemotron 系列</td><td>Mamba/Attention 混合、LatentMoE、低精度训练</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#families">报告/config</a></td><td>硬件收益和后期失稳能否独立解释</td></tr>
-<tr><td>GLM / MiniMax / MiMo / Step</td><td>不同稀疏/局部计划、专家和优化配方</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#families">同维度型号比较</a></td><td>索引、全局层、共享和量化边界是什么</td></tr>
-<tr><td>Gemma 与多模态模型</td><td>局部/全局、多模态输入与不同模型尺寸</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#families">固定模型卡/config</a></td><td>同一家族是否采用不同层与输入机制</td></tr>
-<tr><td>闭源 GPT / Claude / Gemini</td><td>仅列官方已披露能力与接口条件</td><td><a href="../llm-research-map-2026/s06_architecture_landscape.html#closed">披露边界</a></td><td>无法披露的结构不纳入数值推导</td></tr>
-</tbody></table>
-<p>各家族的Base、Instruct、量化与推理预算可能不同，先固定对象，再比较证据。</p></details></section>
+<section id="families"><details><summary>公开型号的配置与报告入口</summary>
+<ul>
+<li><strong>DeepSeek</strong>。查看<a href="../llm-research-map-2026/s03_base_architecture.html">CED 与缓存字节推导</a>及<a href="../llm-research-map-2026/s06_architecture_landscape.html#deepseek-series">版本差异</a>。</li>
+<li><strong>混合状态与专家</strong>。按固定版本核对<a href="../llm-research-map-2026/s06_architecture_landscape.html#qwen">Qwen</a>、<a href="../llm-research-map-2026/s06_architecture_landscape.html#kimi">Kimi</a>与<a href="../llm-research-map-2026/s06_architecture_landscape.html#nemotron">Nemotron</a>，专家机制见<a href="../llm-research-map-2026/s07_architecture_training.html#latent-moe">LatentMoE 专节</a>。</li>
+<li><strong>其他公开家族</strong>。在<a href="../llm-research-map-2026/s06_architecture_landscape.html#families">型号总表</a>按需查阅 GLM、MiniMax、MiMo、Step 与 Gemma 的层表和配置。</li>
+<li><strong>闭源型号</strong>。以<a href="../llm-research-map-2026/s06_architecture_landscape.html#closed">公开能力与接口条件</a>作为比较依据。</li>
+</ul>
+</details></section>
 <section id="co-design"><h2>架构、训练和服务共同约束</h2>
 <figure><div class="flow">
 <div class="stage"><b>任务需求</b><small>代码/科学/多模态<br>长度、召回、工具与预算</small></div>
@@ -37,13 +40,21 @@
 <div class="stage"><b>训练配方</b><small>数据/目标/optimizer<br>并行、回放和验证</small></div>
 <div class="stage"><b>服务反馈</b><small>调度/缓存/rollout<br>质量、延迟、成功成本</small></div>
 </div><figcaption>设计关系图；反馈需通过可控实验建立，不能从模型排行榜反推单一结构贡献。</figcaption></figure>
-<p>训练小 batch/长序列与服务高并发/decode 的瓶颈不同。MoE 的小专家在训练大 token 数时利用率较好，decode 的小 GEMM 和跨节点派发可能更难；递归状态减小持久历史，但树搜索要快照和分支；稀疏 indexer 减少读取，训练与服务的选择差异又可能影响 RL ratio。</p>
+<ul>
+<li><strong>专家计算</strong>。小专家在训练时可以由较多 token 聚成大批计算；解码的较小批次和跨节点派发可能削弱吞吐收益。</li>
+<li><strong>递归状态</strong>。减少随序列增长的持久状态。树搜索或并行候选仍需计入快照和分支恢复成本。</li>
+<li><strong>稀疏检索</strong>。减少读取的历史位置。后训练还需核对训练端和采样端采用的候选集合及相应 log-prob。</li>
+</ul>
 <p>Muon、mHC 或 FP4 都不独立定义整套方案。optimizer 分组、训练精度、checkpoint、rollout backend 和环境协议需要版本化。工业规模资源分配见<a href="../llm-training-lifecycle/s05_training_methods_systems.html#cluster">训练集群设计</a>；科学任务对照见<a href="../agent-data-benchmarks/s04_cluster_training_evaluation.html">SFT/RL 方案</a>。</p></section>
 <section id="mtp"><h2>MTP、投机与 diffusion drafter 的收益边界</h2>
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2404.19737" title="Better &amp; Faster Large Language Models via Multi-token Prediction · 2024/04/30 · 2404.19737">Multi-Token Prediction</a>。</p></section>
 
-<p>MTP 可以增加辅助预测/训练信号，投机服务则需要候选与目标验证；多预测头不自动让所有生成并行且无损。扩散 drafter 提出候选块，目标模型按规定验证，其质量和接受率影响实际收益。方法详细证据在<a href="../llm-research-map-2026/s04_inference_diffusion.html">DFlash → DSpark → AdaFlash</a>维护。</p>
-<p>精确采样需要对应 proposal/target 和接受/修正规则；greedy 一致性与随机采样分布一致性是不同条件。模型 forward 更少不一定减小请求延迟，drafter、验证、KV 和调度的成本都要计入。并发下 drafter 还可能占用原本可以服务目标模型的资源。</p></section>
+<ul>
+<li><strong>MTP 的训练信号</strong>。额外的预测位置提供辅助监督。部署时若将预测用于候选，还需要规定验证与提交规则。</li>
+<li><strong>投机解码与扩散候选</strong>。扩散 drafter 可以提出候选块，由目标模型按协议验证。候选质量决定接受情况，精确采样还依赖提议分布、目标分布和接受与修正规则。</li>
+<li><strong>服务成本</strong>。比较完整请求延迟时，计入 drafter、验证、缓存和调度。并发时，候选模型也占用计算资源。</li>
+</ul>
+<p>采样推导见<a href="../llm-serving/s02_parallel_quantization.html#speculation">投机解码专题</a>，版本与实现证据见<a href="../llm-research-map-2026/s04_inference_diffusion.html">扩散 drafter 演进</a>。</p></section>
 <section id="analysis"><h2>面向科学 Agent 的设计分析</h2>
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.20050" title="Let&#x27;s Verify Step by Step · Lightman, Hunter, Kosaraju, Vineet, Burda, Yura 等 · 2023/05/31 · 2305.20050">Process supervision</a>；<a href="https://arxiv.org/abs/2005.11401" title="Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks · Lewis, Patrick, Perez, Ethan, Piktus, Aleksandra 等 · 2020/05/22 · 2005.11401">RAG</a>。</p></section>
 
@@ -56,7 +67,16 @@
 </tbody></table>
 <p>这些是基于机制的设计判断，不是新性能结论。公开 RNA-seq 子集只承担科学合同示例；足量训练数据要经过多研究来源审计、独立切分和验证，不能把一个小数据包当成大模型训练规模。</p></section>
 <section id="experiments"><h2>可解释的比较协议</h2>
-<p>把问题分成三层：机制消融固定主干、数据和参数/算力预算；同 checkpoint 服务比较固定精度、长度、并发与输出策略；端到端 Agent 比较固定任务、工具权限、verifier 和总执行预算。任何一层改多个因素，都需另列联合方案，避免声称单机制因果。</p>
+<figure class="mechanism-map" id="architecture-comparison-protocol">
+<figcaption>三类架构比较及其控制条件</figcaption>
+<ol class="mechanism-chain mechanism-options">
+<li><b>先确定要验证的收益</b><small>模块贡献、服务效率与任务成功成本各有自己的对照。</small></li>
+<li><b>模块消融</b><small>固定数据和共同主干，明确等参数或等算力口径。改变一个机制，比较质量和计算量。</small></li>
+<li><b>服务测量</b><small>固定同一权重、精度、长度、并发和采样。比较端到端延迟、吞吐和显存。</small></li>
+<li><b>端到端 Agent 评测</b><small>固定任务、工具权限、verifier 和总执行预算。计入失败尝试后比较成功率与单次成功成本。</small></li>
+</ol>
+<p class="mechanism-note">需要同时替换多个模块时，单独登记联合方案，以便解释收益能归因到哪一级。</p>
+</figure>
 <table><thead><tr><th>对照</th><th>主要指标</th><th>证据缺口</th></tr></thead><tbody>
 <tr><td>状态/full attention</td><td>多项召回、loss、KV/state、训练计算</td><td>不同团队报告不能代替同主干消融</td></tr>
 <tr><td>专家/latent</td><td>任务质量、负载、payload、GEMM 与网络时间</td><td>维度比不能代替时间比例</td></tr>
