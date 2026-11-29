@@ -330,8 +330,12 @@
 
 <!-- HARBOR:SUPPLEMENT:20261120:READING:START -->
 <aside class="document-note harbor-supplement" aria-label="方法补充导读">
-  <p><strong>2026-11-20 方法补充：</strong>结合《GEO-Harbor-Bench Method Report》补充从候选研究到交付证据的关键接口。原稿主体、历史数字、案例、公式和图表继续保留；新增规则按固定版本解释，不代表新增实验结果。</p>
-  <p>按需阅读：<a href="#author-contract">作者输入</a> · <a href="#geo-recall">召回与初筛</a> · <a href="#geo-readiness">就绪与领取</a> · <a href="#information-budget">信息预算</a> · <a href="#executable-calibration">可执行校准</a> · <a href="#delivery-evidence">交付证据</a> · <a href="#supplement-sources">补充来源</a>。</p>
+  <p><strong>方法报告的阅读路线</strong>。2026-11-20 的补充按固定版本记录接口与工件，结果见后文的历史口径。</p>
+<ol>
+<li><strong>先理解分工</strong>。从<a href="#roles">角色隔离</a>进入<a href="#author-contract">作者输入和产物</a>。</li>
+<li><strong>再看任务形成</strong>。顺读<a href="#geo-recall">候选召回</a>、<a href="#gse-evidence-dossier">证据档案</a>和<a href="#geo-readiness">输入就绪</a>，再看<a href="#information-budget">题面信息边界</a>与<a href="#executable-calibration">判分校准</a>。</li>
+<li><strong>最后核对交付</strong>。在<a href="#delivery-evidence">交付证据</a>辨认回执、Oracle 和盲测，再看<a href="#historical-results">历史结果</a>及<a href="#cost">成本分母</a>。工件和版本索引见<a href="#supplement-sources">补充来源</a>。</li>
+</ol>
 </aside>
 <!-- HARBOR:SUPPLEMENT:20261120:READING:END -->
 <h2 id="problem">1. 研究问题：科学任务的规模化构建</h2>
@@ -837,8 +841,16 @@ V(y)&=\mathbf 1\{y\in\mathcal A\}.
 <!-- HARBOR:SUPPLEMENT:20261120:DELIVERY:START -->
 <section class="harbor-supplement" aria-labelledby="delivery-evidence">
 <h3 id="delivery-evidence">交付验收：回执、Oracle 与盲测分别留证</h3>
-<p>上面的目录保留原稿布局；新增契约字段和校准工件位置应按实际包版本核对。交付时同时记录<strong>平台回执、Oracle 自检、所需模型的真实 rollout</strong>，并核对各自绑定的题面、环境、fixture、tests 与包摘要。生产状态 <code>done</code>、Oracle 通过、模型通过率回答不同问题，不能相互替代。</p>
-<p>报告模型表现时给出原生 reward、有效轨迹数和评测分母，单列 pending、retry 与运行故障。旧包轨迹不能作为修订包的评测结果；导出包可精简临时材料，编排留档仍须支持版本复核。本节补充证据口径，不重算后文历史库存、成功率或成本。</p>
+<p>按任务包版本核对契约和校准工件。三项证据均需绑定同一版题面、环境、fixture、测试与包摘要。</p>
+<table><caption>交付验收的三项证据</caption>
+<thead><tr><th scope="col">证据</th><th scope="col">能回答的问题</th><th scope="col">核对项</th></tr></thead>
+<tbody>
+<tr><th scope="row">平台回执</th><td>提交的包是否被平台接收，执行处在哪一步</td><td>任务包版本、提交和执行状态</td></tr>
+<tr><th scope="row">Oracle 自检</th><td>指定参考解法在这版环境中是否通过判分</td><td>参考解法、判分结果、对应测试版本</td></tr>
+<tr><th scope="row">独立盲测</th><td>指定模型在这版任务上的实测表现</td><td>原生 reward、有效轨迹数、评测分母，另列待运行、重试与执行故障</td></tr>
+</tbody>
+</table>
+<p>导出包可精简临时材料，编排留档须支持版本复核。历史库存、通过率和成本集中在后文。</p>
 </section>
 <!-- HARBOR:SUPPLEMENT:20261120:DELIVERY:END -->
 <!-- HARBOR:LATEST:20261120:MULTISOURCE:START -->
@@ -1077,15 +1089,24 @@ p_{\rm task}=
 </table>
 
 <h2 id="cost">7. 单位成功成本：真实账本与假设估算</h2>
-<p class="math-notation">cᵢ 为第 i 次尝试的同单位成本，N_done 为同一 cohort 的完成任务数；C_measured 计入该池全部尝试。几何估算另假设每次独立、固定成功率 p、固定单次成本 c，此时 E[C]=c/p；p 必须非零，不能用不同 cohort 的成功率混算。</p>
-<p>真实单位成功成本以<strong>全部尝试资源除以最终成功数</strong>，包含重试、失败、校准和 adjudication。若每次尝试成本固定为 c、成功概率为 p，且每次独立同分布，则尝试次数的期望为 1/p：</p>
-<div class="reading-math">\[
+<ul>
+<li><strong>实测账本</strong>。\(i\) 索引同一批次内的全部尝试，\(c_i\) 是第 \(i\) 次的同单位成本，\(N_{\rm done}>0\) 是最终完成数。\(C_{\rm measured}\) 表示每个完成任务分摊的成本，计入失败、重试、校准和裁决。</li>
+<li><strong>教学估算</strong>。假设每次成本固定为 \(c\)，各次尝试独立且成功率同为 \(p>0\)。等到首个成功的平均尝试次数为 \(1/p\)，\(C_{\rm geometric}\) 表示该过程的随机总成本，\(\mathbb E\) 表示期望。</li>
+</ul>
+<div class="reading-math" role="math" aria-label="实测单位成功成本和几何估算">\[
 \begin{aligned}
 C_{\rm measured}&=\frac{\sum_i c_i}{N_{\rm done}},\\
 \mathbb E[C_{\rm geometric}]&=\frac{c}{p}.
 \end{aligned}
 \]</div>
-<p>教学例：每次 100 tokens，p 从 0.1 变为 0.7，则单位成功期望从 1000 降到 142.86 tokens，下降约 <strong>85.7%</strong>。这只说明固定成本假设下的算术关系；实际每次成本和任务难度可能一起变化。</p>
+<table><caption>固定每次尝试为 100 token 的教学估算</caption>
+<thead><tr><th scope="col">单次成功率</th><th scope="col">平均尝试次数</th><th scope="col">每次成功的期望成本</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>10</td><td>1,000 token</td></tr>
+<tr><td>70%</td><td>约 1.4286</td><td>约 142.86 token</td></tr>
+</tbody>
+</table>
+<p>在固定单次成本的设定下，期望成本下降约 85.7%。真实运行还需按实际尝试成本、任务难度与分母计算。</p>
 
 <details><summary>展开原稿 usage、tokens 与费用估算（分母及价格待核）</summary>
 <p>成本按本地 <strong>4,601</strong> 条 usage 记录粗估；下表采用偏低估的典型主链路口径，不把所有重试和 adjudication 全额摊入。</p>
