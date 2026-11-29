@@ -401,7 +401,8 @@
     },
     {
       "source": "content/series/llm-serving/s03_capacity_cost.html",
-      "sha256": "dd58a01ffd81dc7eedad90613dd457dc836731c5936671e3ac8dffb0ab0e7bb4",
+      "sha256": "e8303fc3424f620c38c81c95a81fb56fabdf09544a23e5b44ac1a599f8c1a017",
+      "readability_update_20261129": {"sha256_before": "dd58a01ffd81dc7eedad90613dd457dc836731c5936671e3ac8dffb0ab0e7bb4", "reason": "Group capacity-ledger and numerical-example definitions into labeled lists and remove repeated definitions."},
       "reason": "逐页审阅：账本、70B例、指标、rollout、成本、协议、来源全部审阅。原理与算例：唯一物理槽/本地head账本；70B/TP4/32K逐维；TTFT/ITL/TPOT时间例；Little稳定条件；全部尝试资源/成功。精简与证据：去第二总图；资源不能跨单位直接相加、费用避免重复；CSV/JSON规划不冒充实测。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（M_{\\rm peak}、l、T_l、h_l、d_l、b_{K,l},b_{V,l}），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：账本、70B例、指标、rollout、成本、协议、来源全部审阅。原理与算例：唯一物理槽/本地head账本；70B/TP4/32K逐维；TTFT/ITL/TPOT时间例；Little稳定条件；全部尝试资源/成功。精简与证据：去第二总图；资源不能跨单位直接相加、费用避免重复；CSV/JSON规划不冒充实测。"
     },
@@ -423,7 +424,8 @@
     },
     {
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
-      "sha256": "b6564ceb14519bc5562c5939b0989555c51f6f9788a5a7b30f0f2a46e569a5cb",
+      "sha256": "bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e",
+      "readability_update_20261129": {"sha256_before": "b6564ceb14519bc5562c5939b0989555c51f6f9788a5a7b30f0f2a46e569a5cb", "reason": "Organize the existing interaction definitions by policy input, environment feedback and decision unit."},
       "blog_readability_update_20261119": {
         "sha256_before": "d292a40b7742342aee83f42e538845144cc85425d1ceee4e64febcf9e5ff4fbb",
         "reason": "Split the GSPO/CISPO notation paragraph by candidate indices and algorithm roles, retaining every word and mathematical substring. Replace only the old fixed-width 825px outer baseline canvas with a fluid canvas so the generated per-figure scroll area owns enlargement and keeps the caption/button in the text column. Preserve baseline-diagram-scroll, all six diagram markers, formulas, derivations, numerical examples and citations."
@@ -433,7 +435,8 @@
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
-      "sha256": "46e0ac789cd32ce2ef6a7ab7c2f53031c61bfa396745e6451486c5c49f9d9f66",
+      "sha256": "2b21e47539d6a0e65309f379901c30bd2dd2eb9c85ea7737a30ef629bf4c2bcb",
+      "readability_update_20261129": {"sha256_before": "46e0ac789cd32ce2ef6a7ab7c2f53031c61bfa396745e6451486c5c49f9d9f66", "reason": "Group sampling, comparison and update definitions before the objective and remove their duplicate."},
       "overview_update_20261129": {"sha256_before": "a2ef88b0b41f3d0dc9446a6b27a8cd14d86c212145168320d097cc31896a8814", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：在多教师/自蒸馏原节加入Agentic-OPD与ECOS；核对top-k、验证切分、命令监督、遗忘与额外成本。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta,\\bar\\theta、h、d_{\\bar\\theta}、\\pi_\\theta,\\pi_T、T、D），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。"
@@ -499,7 +502,8 @@
     },
     {
       "source": "content/series/llm-architecture/s03_ffn_moe_routing.html",
-      "sha256": "5dc6a0d0fa68f6020741fc6b202a02dfeef2fea94f15786d1451f539d12d53ac",
+      "sha256": "0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb",
+      "readability_update_20261129": {"sha256_before": "af7ef2fa8f0b25543edb8bc23184bf9c453fd11f0152c83e766727b0b3881b72", "prior_recorded_sha256": "5dc6a0d0fa68f6020741fc6b202a02dfeef2fea94f15786d1451f539d12d53ac", "reason": "Organize the existing four-token example into input, routing and capacity steps, and diagram its three cross-rank paths. The prior recorded hash already differed from the source before this edit."},
       "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。"
     },

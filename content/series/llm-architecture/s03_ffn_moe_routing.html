@@ -45,7 +45,12 @@ y=\sum_{e\in I}g_e(x)E_e(x)+E_{\rm shared}(x).
 <h3 id="moe-full-example">完整路由算例：四个 token 怎样派发并恢复输出</h3>
 <figure id="moe-topk"><img src="../assets/research/moe-topk.svg" width="420" height="335" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="token A 经过路由器进入专家 1 和 2，两路结果分别乘以三分之二和三分之一，再加总写回 A。专家 3 不处理 A。">
 <figcaption><strong>跟踪算例里的 token A。</strong>两个选中的专家都收到 A 的原始隐藏向量。权重乘在专家输出上，合并后的结果回到 A 的位置。灰色分支表示 A 跳过专家 3，专家 3 仍可处理本批的其他 token。按下文 top-2 算例自绘，稀疏门控机制见 <a href="https://arxiv.org/abs/1701.06538">Shazeer 等的 MoE 论文</a>。</figcaption></figure>
-<p><strong>输入与简化：</strong>四个二维行向量 \(x_A=(1,0),x_B=(0,1),x_C=(1,1),x_D=(2,0)\)，A–D 是 token 身份标签，不是矩阵或维度；三个专家、top-2，专家编号为1–3。\(W_r\in\mathbb R^{2\times3}\) 是本例路由权重，log 是自然对数；router 先沿三个专家做 softmax，再将选中权重重新归一化。为看清派发与加权，专家简化为 \(E_1(x)=x,E_2(x)=2x,E_3(x)=3x\)，共享输出取0；真实专家的 SwiGLU 已在上一节展开。本例先执行 dropless 路径，不是任何模型的训练配置。</p>
+<p><strong>输入与简化：</strong>下例跟踪同一批 token 的路由、输出和通信。</p>
+<ul>
+<li><strong>输入：</strong>四个二维行向量 \(x_A=(1,0),x_B=(0,1),x_C=(1,1),x_D=(2,0)\)。A–D 是 token 标签。</li>
+<li><strong>选择：</strong>3 个专家、每 token 选 top-2。路由矩阵 \(W_r\in\mathbb R^{2\times3}\)；先对专家分数做 softmax，再把选中权重重新归一化，log 使用自然对数。</li>
+<li><strong>专家：</strong>为了看清加权，令 \(E_1(x)=x,E_2(x)=2x,E_3(x)=3x\)，共享输出为 0。先按 dropless 计算；这是一组教学假设。</li>
+</ul>
 <div class="reading-math" role="math">\[
 W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 \qquad s=xW_r.
@@ -58,8 +63,17 @@ W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 <tr><td>D：(2,0)</td><td>(16,4,1)</td><td>1：4/5；2：1/5</td><td>\((4/5)x_D+(1/5)2x_D=(12/5,0)\)</td></tr>
 </tbody></table>
 <figure class="mechanism-map"><figcaption>同一批 token 在派发前后保留身份和 gate 权重</figcaption><ol class="mechanism-chain"><li><b>原顺序 A、B、C、D</b><small>记录各自的两个 assignment</small></li><li><b>按专家重排</b><small>E₁：A,C,D；E₂：A,B,C,D；E₃：B</small></li><li><b>各专家计算</b><small>返回二维输出，保留 token ID</small></li><li><b>按 token 回收</b><small>加权后恢复 A、B、C、D 顺序</small></li></ol></figure>
-<p><strong>容量检查：</strong>四个 token 产生八条 assignment，专家负载为[3,4,1]。这里 \(N=4\) 是本批 token 数、\(k=2\) 是每 token 的选中数、\(E=3\) 是专家数，\(c\) 是无单位容量系数，\(C_{\rm slot}\) 是每专家 assignment 槽位数，\(\lceil\cdot\rceil\) 表示向上取整。若另采用 \(c=1\)，则 \(C_{\rm slot}=\lceil cNk/E\rceil=\lceil8/3\rceil=3\)，专家2溢出一条。假设按A→D顺序丢掉D到专家2的路径且不重新归一，D输出变成 \((4/5)x_D=(8/5,0)\)，与 dropless 的 \((12/5,0)\) 不同。若重新归一或转路由，又是另一种结果。空闲专家的槽位不会自动补给忙碌专家。</p>
-<p><strong>通信检查：</strong>设rank 0持有token A,C和专家1、2，rank 1持有token B,D和专家3。dropless时，B→专家2、D→专家1、D→专家2三条路径跨rank；每条发送二维BF16向量，纯dispatch payload为 \(3\times2\times2=12\) B，combine同形状另12 B。24 B仅为两个方向的表示数据，排除gate/索引元数据、对齐、协议与反向通信；本地assignment不计网络传输。这也说明通信量取决于token和专家的放置。</p>
+<p><strong>容量检查：</strong>四个 token 产生 8 条 assignment，三个专家的负载为 [3,4,1]。令 \(N=4\)、\(k=2\)、\(E=3\)，容量系数 \(c=1\)，每专家槽数为 \(C_{\rm slot}=\lceil cNk/E\rceil=\lceil8/3\rceil=3\)。向上取整后，专家 2 仍溢出一条。</p>
+<ul><li><strong>丢弃：</strong>若按 A→D 顺序丢掉 D→专家 2，且不重新归一，D 的输出为 \((4/5)x_D=(8/5,0)\)，不同于 dropless 的 \((12/5,0)\)。</li>
+<li><strong>其他处理：</strong>重新归一或转路由会得到另一种结果。空闲专家的槽位也不会自动补给忙碌专家。</li></ul>
+<figure class="mechanism-map"><figcaption>跨 rank 的三条派发路径与返回</figcaption><ol class="mechanism-chain">
+<li><b>Rank 1 的输入</b><small>token B、D；本机持有专家 3</small></li>
+<li><b>发往 Rank 0</b><small>B→专家 2；D→专家 1 和专家 2</small></li>
+<li><b>本地专家计算</b><small>Rank 0 持有专家 1、2；每条路径处理一个二维向量</small></li>
+<li><b>返回并合并</b><small>结果返回 token 所在 rank，按 gate 权重合并</small></li>
+</ol><p class="mechanism-note">图只画跨 rank 的三条前向路径。Rank 0 还持有 token A、C；它们的本地 assignment 不计入网络传输。</p></figure>
+<ul><li><strong>Dispatch：</strong>三条路径各发一个二维 BF16 向量，payload 为 \(3\times2\times2=12\) B。</li>
+<li><strong>Combine：</strong>同形状返回另计 12 B。合计 24 B 仅为前向表示数据，排除 gate/索引元数据、对齐、协议与反向通信。</li></ul>
 </section>
 <section id="balance"><h2>负载与容量既影响效率，也影响学习机会</h2>
 <table><thead><tr><th>机制</th><th>主要目的</th><th>需记录的副作用</th></tr></thead><tbody>
