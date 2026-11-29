@@ -9,19 +9,28 @@
 <h2>先理解模型怎样计算，再理解新结构改变什么</h2>
 <section id="citation-sources-1" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1706.03762" title="Attention Is All You Need · Vaswani, Ashish, Shazeer, Noam, Parmar, Niki 等 · 2017/06/12 · 1706.03762">Transformer</a>。</p></section>
 
-<p class="lead">LLM 架构可以拆成六个问题：token 怎样成为表示，位置之间怎样交换信息，每个位置怎样做非线性变换，信息怎样穿过深度，历史怎样保存，以及这些选择怎样影响训练和服务。本系列从可追踪的张量出发，逐步连接最新公开机制。</p>
-<ul><li><strong>先完整算一遍：</strong><a href="#transformer-decoder-flow">Transformer 前向推导</a>按 embedding → Norm → Attention → FFN → logits / loss 展开，再对照 prefill 与缓存解码。</li><li><strong>再拆开理解：</strong>Attention缩放/RoPE→FFN/MoE→残差梯度→递归状态。</li><li><strong>最后比较前沿：</strong>残差流与LatentMoE→DeepSeek/Qwen/Kimi等家族→DeepSeek缓存账本，都在本页继续阅读。</li><li><strong>先修：</strong>矩阵乘法、概率与反向传播；每个算例先列输入和假设，再展示中间量、输出及检查。</li></ul>
+<p class="lead">先抓住一条主线：token 变成向量，反复经过解码层，最后预测下一个 token。架构变化可以定位到层内的历史读取、每个位置的计算、跨层信息传递，以及推理时保存的状态。</p>
+<figure class="mechanism-map"><figcaption>统一框架：一次预测经过什么，每一层又做什么</figcaption><ol class="mechanism-chain"><li><b>输入 → 表示</b><small>token ID → embedding；训练时对齐预测目标</small></li><li><b>读取历史</b><small>Attention 或递归状态，让当前位置利用上下文</small></li><li><b>更新表示</b><small>FFN / MoE 处理通道；残差与 Norm 连接各子层</small></li><li><b>输出 → 下一步</b><small>logits → 概率；解码时复用兼容的历史状态</small></li></ol><p class="mechanism-return">中间两个步骤组成解码层的核心工作，逐层重复；残差和 Norm 穿过子层，而不是仅在最后执行。</p></figure>
+<p><strong>按三个层次阅读：</strong></p>
+<ol><li><strong>先走通一遍：</strong><a href="#architecture-transformer">基础结构</a>说明输入、因果关系和训练目标；<a href="#transformer-decoder-flow">完整前向算例</a>追踪张量、loss 与缓存解码。</li>
+<li><strong>再拆解模块：</strong><a href="#architecture-attention">Attention、位置和 KV</a>回答如何读取历史；<a href="#architecture-moe">FFN 与 MoE</a>回答如何变换表示；<a href="#architecture-residual">残差与归一化</a>回答如何跨层传递。<a href="#architecture-hybrid">递归和混合架构</a>再介绍另一类历史状态。</li>
+<li><strong>最后比较设计：</strong>先用<a href="#architecture-comparison">比较框架</a>确定对照轴，再读新机制、模型家族与具体模型案例。规格、训练结果和部署成本要分别比较。</li></ol>
+<p><strong>先修：</strong>矩阵乘法、概率与反向传播。首次阅读可先看图和每节开头，再按需要展开推导与代码。</p>
+<details><summary>背景：2017 年的 Encoder–Decoder 原图</summary>
 <figure id="original-transformer"><a href="../assets/research/transformer-2017-figure-1.png"><img src="../assets/research/transformer-2017-figure-1.png" width="1520" height="2239" style="display:block;width:100%;max-width:480px;height:auto;margin:auto" alt="原版 Transformer 架构。左侧是编码器，右侧是解码器，均从下向上读。编码器输出连入解码器中间的多头注意力层。解码器顶部经线性层和 softmax 输出概率。"></a>
 <figcaption><strong>2017 年原版 Transformer · Encoder–Decoder。</strong>从底部往上看，左侧编码源序列，右侧接收右移后的目标序列。两边各堆叠 N 层。右侧每层先做带因果遮罩的自注意力，再做交叉注意力。沿着中间跨过去的箭头看，K/V 来自编码器的最终输出，Q 来自当前解码层。点击图片可放大。图源为 Vaswani 等（Google Brain），<a href="https://arxiv.org/html/1706.03762v7#S3.F1">《Attention Is All You Need》图 1</a>，按原论文的学术用途转载许可使用。</figcaption></figure>
+</details>
 <p>接下来对照 Llama 风格的 decoder-only 模型。它将提示和生成历史放在同一序列中，由因果自注意力读取，也将归一化移到注意力和 FFN 之前。</p>
 <figure id="decoder-network"><img src="../assets/research/decoder-transformer.svg" width="420" height="574" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="从上到下，token 经 embedding 进入 L 个解码层。每层的注意力和 FFN 各有一条绕过归一化与计算的残差支路，在加号处汇合。最后归一化并投影到词表。">
 <figcaption><strong>一张图读懂 decoder-only Transformer。</strong>沿中央箭头看一次前向计算。绿色框重复 L 次，每层有自己的参数。注意力让当前位置读取自身及之前的位置，FFN 单独处理每个位置。沿左侧支路看两个加号：每次都把子层学到的更新量加回该子层的输入。图按本章的 <a href="#ref-8">Llama 实现</a>绘制，省略了注意力内部的投影与位置编码。</figcaption></figure>
+<details><summary>延伸：从模型计算连接训练与服务</summary>
 <figure><div class="flow">
 <div class="stage"><b>输入与目标</b><small>token → embedding → logits<br>因果关系、标签位移</small></div>
 <div class="stage"><b>序列与通道</b><small>Attention / 递归状态<br>FFN / 专家路由</small></div>
 <div class="stage"><b>深度与更新</b><small>残差、Norm、数值稳定<br>梯度与优化器</small></div>
 <div class="stage"><b>系统与验收</b><small>训练并行、KV、服务<br>固定预算下的任务表现</small></div>
 </div><figcaption>概念关系图，不表示四部分耗时相等。各机制的实测依据、配置推导与待执行对照分开标注。</figcaption></figure>
+</details>
 </section>
 <!-- READING:COURSE -->
 <section id="connections"><h2>读完应能做到</h2><ul>
