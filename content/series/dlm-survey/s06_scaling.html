@@ -6,7 +6,7 @@
 <div class="reading-math">\[D=UE,\qquad C\approx\kappa ND.\]</div>
 <p>κ 是当前训练实现的近似常数；dense 的 6NT 估计只适用于相应假设，不能用于所有 MoE、长 attention 与 codec。示意 U=1B、E=100，则处理 100B tokens，并不等于见过 100B 不同 tokens。</p>
 <figure class="mechanism-map"><figcaption>Scaling 对照：先分清约束，再拟合趋势</figcaption><ol class="mechanism-chain"><li><b>固定独立数据</b><small>去重、tokenizer、任务切分</small></li><li><b>改变参数与复用</b><small>N、E、kernel、目标分开扫</small></li><li><b>实测训练计算</b><small>FLOPs、设备小时、有效目标</small></li><li><b>固定生成预算验收</b><small>质量与延迟共同报告</small></li></ol></figure>
-<h3 id="compute-optimal">幂律的最优配比怎样求？</h3>
+<h3 id="compute-optimal">幂律下参数量与训练 token 的最优配比</h3>
 <p class="math-notation">拟合式中 \(L\) 为验证损失，\(A,B\) 为正幅度，\(\alpha,\beta&gt;0\) 为幂律指数，\(L_\infty\) 为不可约项；它们不是扩散噪声日程。\(\kappa\) 是每参数、每 token 的近似计算系数，\(C\) 为固定 FLOPs 预算；opt 表示该拟合假设下的最优点，\(\propto\) 只表示幂次关系，不给出绝对配方。</p>
 <p>用常见经验形式 \(L=A N^{-\alpha}+B D^{-\beta}+L_\infty\)。在 C≈κND 下，把 \(D=C/(\kappa N)\) 代入，对 N 求导令零：</p>
 <div class="reading-math">\[\begin{aligned}
@@ -18,7 +18,7 @@ N_{\rm opt}&\propto C^{\beta/(\alpha+\beta)},\\
 D_{\rm opt}&\propto C^{\alpha/(\alpha+\beta)}.
 \end{aligned}\]</div>
 <p>若 α=β，则 N、D 都随 \(\sqrt C\) 增长；<strong>这不是 N 随 \(\sqrt D\) 增长</strong>。指数、系数与不可约损失均要拟合；数据复用有收益饱和时，还需把 U 与 E 纳入模型，不能用 D 一项无限外推。</p>
-<h3 id="crossover">数据受限的 crossover 怎样解释？</h3>
+<h3 id="crossover">数据受限时的性能交叉与机制假说</h3>
 <ul><li><strong>现象：</strong>某个固定 U 的实验中，AR 可能早期收敛更快，而扩散在更多复用/计算后取得更好的留出结果。</li>
 <li><strong>机制假说：</strong>随机上下文改变条件重建任务；需对 mask、dropout、weight decay 与可见性分别消融。</li>
 <li><strong>比较条件：</strong>isoFLOP、iso-data 与 iso-time 是不同约束；固定数据但多用计算的优势不能称“计算更便宜”。</li>

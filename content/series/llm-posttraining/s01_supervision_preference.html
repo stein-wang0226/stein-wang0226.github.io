@@ -63,7 +63,7 @@ p_v=\operatorname{softmax}(z)_v,\qquad
 </div><figcaption>mask=0 屏蔽该位置的预测损失，工具观察仍通过 attention 影响后续动作；不等于删除观察或切断全部梯度。</figcaption></figure>
 <p>离线训练使用示范前缀，即 teacher forcing；推理使用学生自己的动作历史。学生一个错误工具参数就可能进入示范没有覆盖的状态，随后持续偏离。这是补恢复数据、在线 RL 和 OPD 的共同动机，但三者提供的目标不同。</p>
 <div class="posttraining-demo" id="sft-mask-demo">
-<h3>同一段轨迹，哪些位置会进入 SFT loss？</h3>
+<h3>SFT 中助手输出与工具观察的损失掩码</h3>
 <p>沿用上面的四个位置。为演示误把工具观察计入 loss 的情况，假设模型给观察 token 的概率是 0.125。</p>
 <label hidden>监督范围 <select><option>只监督 assistant</option><option>也监督工具观察</option></select></label>
 <div class="posttraining-result" aria-live="polite">

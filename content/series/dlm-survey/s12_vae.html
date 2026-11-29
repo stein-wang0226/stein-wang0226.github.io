@@ -20,7 +20,7 @@
 &=\operatorname{KL}(q_\phi\|p_\theta(z\mid x)).
 \end{aligned}\]</div>
 <p>最大化重建项、减小 KL；两者有取舍。改 KL 权重 β、添加感知/对抗损失后，是新的优化目标，不能仍无条件称原 likelihood 下界。</p>
-<h3 id="reparameterization">为什么重参数化能传梯度？</h3>
+<h3 id="reparameterization">重参数化的梯度传播</h3>
 <p class="math-notation">\(\mu_\phi,\sigma_\phi\) 为 \(d\) 维均值和标准差向量，\(\sigma_j^2\) 才是方差；\(\epsilon\sim\mathcal N(0,I)\) 为标准高斯，\(I\) 为单位矩阵，\(\odot\) 为逐元素乘法，diag 把向量放到对角线。高斯 KL 式的 \(j\) 索引 latent 坐标。</p>
 <div class="reading-math">\[z=\mu_\phi(x)+\sigma_\phi(x)\odot\epsilon,\qquad
 \epsilon\sim\mathcal N(0,I).\]</div>

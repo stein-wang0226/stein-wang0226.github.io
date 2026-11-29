@@ -22,7 +22,7 @@ z_t&=(1-t)\epsilon+t z_1,\qquad
 &=\mathbb E\|u_\theta(z_t,t)-(z_1-\epsilon)\|^2.
 \end{aligned}\]</div>
 <p>取噪声 −1、编码值 3、t=0.25：\(z_t=0\)，条件速度为 4。Euler 教学步长 0.25 若使用此条件速度，下一状态为 1。真实推理不知道 z₁，网络学的是<strong>给定当前状态的平均条件速度</strong>；直线条件路径不保证实际边际流也是直线。</p>
-<h3 id="rounding">为什么 MSE 不能直接当 CE？</h3>
+<h3 id="rounding">连续 MSE 与离散交叉熵的预测对照</h3>
 <p>假设两个等可能 token 的 embedding 为 −1、1。平方误差最优预测是均值 0，它不对应任一原 token。离散 CE 的最优预测则为 (0.5,0.5)。两者都反映不确定性，但接口与采样行为不同。</p>
 <div class="reading-math">\[\begin{aligned}
 \hat z_{\rm MSE}(c)&=\mathbb E[z\mid c],\\

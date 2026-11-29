@@ -52,7 +52,7 @@ w=B\left\lceil\frac TB\right\rceil-T,\qquad 0\le w\lt B.
 <figure id="paged-kv-layout"><img src="../assets/research/paged-kv-layout.svg" width="420" height="254" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="A 和 B 都指向物理页 7 和 2。A 的第三个逻辑页指向物理页 11，B 的第三个逻辑页指向物理页 13。">
 <figcaption><strong>两张 block table 指向同一物理页池。</strong>沿箭头跟踪 A 和 B 的前三项。两条请求共用前两个满页，各自保留一个私有尾页，因此池中只占四页。按本节编号自绘，分页和共享机制见 <a href="#ref-paged">PagedAttention 原论文</a>。</figcaption></figure>
 <div class="mechanism-demo" id="kv-prefix-demo" data-demo="kv">
-<h3>共同前缀多一枚 token，什么时候能少分配一页？</h3>
+<h3>共享前缀长度与满页复用</h3>
 <p>两请求各 35 token，每页 16 槽。这里只共享可复用的满页，尾页分别分配。</p>
 <label hidden>共同前缀长度 <output>32 token</output><input type="range" min="0" max="34" step="1" value="32"></label>
 <div aria-live="polite" data-result>

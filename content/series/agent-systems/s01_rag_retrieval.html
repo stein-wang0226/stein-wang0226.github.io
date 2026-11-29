@@ -77,7 +77,7 @@
 \]</div>
 <p>教学取\(c=60\)：A在两表排1、3，得\(1/61+1/63\approx0.03227\)；B排2、1，得\(1/62+1/61\approx0.03252\)，B略优。这样避开原始分数尺度，但高度相关的两路仍可能重复放大同一偏差。</p>
 <div class="mechanism-demo" id="rrf-depth-demo" data-demo="rrf">
-<h3>语义召回只保留前几名，谁会排在前面？</h3>
+<h3>语义召回截断对融合排名的影响</h3>
 <p>关键词榜固定为 A 第 1、B 第 2。语义榜上 B 第 1、A 第 3。取 c = 60，未进入截断结果的文档在该路贡献为 0。</p>
 <label hidden>语义榜保留深度 <output>前 3 名</output><input type="range" min="0" max="3" step="1" value="3"></label>
 <div aria-live="polite" data-result>

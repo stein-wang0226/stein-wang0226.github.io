@@ -20,7 +20,7 @@ p_t(x)&=\int p_t(x\mid y)p_{\rm data}(y)\,dy,\\
 u_t(x)&=\mathbb E[u_t(x\mid y)\mid x_t=x].
 \end{aligned}\]</div>
 <figure class="mechanism-map"><figcaption>易采样的条件监督，训练出推理所需的边际场</figcaption><ol class="mechanism-chain"><li><b>噪声 ε 与真实 y</b><small>选端点耦合</small></li><li><b>路径点 xₜ</b><small>计算对应条件速度</small></li><li><b>网络 uθ(xₜ,t)</b><small>对条件监督回归</small></li><li><b>ODE 积分</b><small>推理只需当前 x，不需真实 y</small></li></ol></figure>
-<h3 id="variance-proof">为什么条件回归能学到边际速度？</h3>
+<h3 id="variance-proof">条件回归与边际速度的推导</h3>
 <p>令随机监督 U 为条件速度，\(\bar U=\mathbb E[U\mid x_t,t]\)。展开平方：</p>
 <div class="reading-math">\[\begin{aligned}
 \|u_\theta-U\|^2

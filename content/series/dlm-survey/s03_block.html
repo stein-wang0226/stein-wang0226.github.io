@@ -9,7 +9,7 @@ p_\theta(x)&=\prod_{j=1}^{B}p_\theta(x^{(j)}\mid x^{(\lt j)}),\\
 -\log p_\theta(x)&\leq\sum_{j=1}^{B}\mathcal L_{\rm NELBO}^{(j)}.
 \end{aligned}\]</div>
 <p>第一行是精确的概率因子化；第二行说明<strong>每个块的扩散边际仍可能只能用界计算</strong>。块长为 1 时，BD3-LM 的目标在期望上可等价于 AR NLL，但随机 mask 估计仍有梯度方差。块长为 L 时，退化成全序列扩散；这两个端点不证明不同训练模型的似然随块长单调降低。</p>
-<h3 id="attention-mask">为什么训练不能看到干净的未来块？</h3>
+<h3 id="attention-mask">块扩散训练中的因果注意力掩码</h3>
 <p>对四 token、两块 [A B] [C D]，1 表示可见，block-causal attention 可写成：</p>
 <div class="reading-math">\[M=\begin{pmatrix}1&1&0&0\\1&1&0&0\\1&1&1&1\\1&1&1&1\end{pmatrix}.\]</div>
 <p>训练第二块时，[A B] 应为干净前缀，[C D] 是本轮扰动态；训练第一块时不能泄漏干净 [C D]。<strong>仅把所有块一起加噪再套这张矩阵，也不等于每个块都看到了干净前缀。</strong>并行训练常需 clean/noisy 两份序列与专用 mask；检查实际张量，不能只检查 mask 名称。</p>

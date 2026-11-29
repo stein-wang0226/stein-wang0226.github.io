@@ -51,7 +51,7 @@ N_{\mathrm{base}}&amp;=d_{\mathrm{in}}d_{\mathrm{out}}.
 \]</div>
 <p><strong>初始化算例：</strong>常见 vanilla LoRA 令 B=0、A 非零，则初始增量为0，首步 A 梯度为0，但 B 梯度通常非零；B 更新后 A 才开始学习。取 x=(1,2)、A=(1,0)、B=(0,0)ᵀ、s=1、g=(3,4)，则 Ax=1、∇B=(3,4)ᵀ、∇A=(0,0)。冻结 W₀ 不会让 ∇x 消失。</p>
 <div class="mechanism-demo" id="lora-first-step-demo" data-demo="lora">
-<h3>B 更新之后，A 的梯度何时出现？</h3>
+<h3>LoRA 首步更新后 A 的梯度</h3>
 <p>沿用上面的 x、A、B 和 g。用 SGD 走一步，学习率为 η，得到 B′ = (−3η, −4η)ᵀ。随后固定 x 与上游梯度 g，单独看 B′ 对 A 梯度的影响。</p>
 <label hidden>首步学习率 η <output>0.10</output><input type="range" min="0" max="0.2" step="0.01" value="0.10"></label>
 <div aria-live="polite" data-result>
@@ -268,7 +268,7 @@ M=\begin{bmatrix}3&amp;0\\0&amp;1\end{bmatrix}
 \]</div>
 <p>容量单位为bytes。\(M_{\rm one}\) 表示只存一份完整动量的方案；前两行按 BF16 权重/梯度、FP32 master 与状态计；第三行取 Muon 覆盖比例 ρ，其余 AdamW。<strong>一份动量使状态减半，整体静态容量只减25%</strong>；激活和临时峰值还未计入。</p>
 <p>MiB按2<sup>20</sup>bytes；上述理想式尚未做ZeRO/FSDP分片。MoE按可训练的总参数计状态，前向计算则取决于实际路由；不能用“每token激活参数量”替代全部优化器状态量。原集群<a href="#cluster">16N静态账本</a>可按真实分组替换state项。</p>
-<h4>Muon的矩阵乘法，怎样换算为FLOPs？</h4>
+<h4>Muon 单次迭代的矩阵乘法与 FLOPs</h4>
 <p>一种五次多项式实现先规范化 X，转置使 \(a=\min(p,q),b=\max(p,q)\)。多项式系数 \(a_0,b_0,c_0\) 依配方确定；一次迭代含：</p>
 <p>这里 \(X\in\mathbb R^{a\times b}\) 是规范化后的动量工作矩阵，不是 token 输入激活；\(A,B\in\mathbb R^{a\times a}\) 分别是 Gram 矩阵和多项式中间矩阵，\(X'\) 是一轮后同形工作矩阵。\(F_{\rm round},F_k\) 是一轮/共 \(k\) 轮主矩阵乘法的 FLOPs，\(a,b\) 是边长、与前面梯度矩或块数无关。后文比较线性层的 \(B\) 专指一次逻辑更新处理的 token 总数，不是此中间矩阵。</p>
 <div class="reading-math">\[

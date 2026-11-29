@@ -212,11 +212,11 @@
     },
     {
       "source": "content/posts/vlm-knowledge-interview/index.html",
-      "sha256": "fc6b8fa28e3d3b8883826edd89e637b932b4f826a6a55b5bba191e3ae47200de",
+      "sha256": "cebcd236d1a93423ee00879d206d0c77bc2fed6a6dd850a907e8bdc4fdc7cce8",
       "formula_render_update_20261129": {"sha256_before": "cc95a8f001f73437b79ff05bae411c230688e552495110f72084a66de8cb0f0e", "reason": "Render the masked response-token notation in explanatory prose."},
       "visual_revision_reason": "2026-11-15: teaching chain, spatial transformation flow, worked examples, concise native interview cards and multiline local LaTeX.",
       "title_revision_reason": "2026-11-14 title audit: replace colloquial interview-experience wording with core knowledge and interview questions in title and h1; preserve questions, answers and sources.",
-      "reason": "逐页审阅：六部分全部审阅：核心表示与目标、前沿路线、11问、3组代码、来源、掌握清单。原理与算例：patch/MLP/query形状与参数；CLIP/SigLIP梯度和两对算例；视觉条件反传；tiling/merge/视频预算；crop坐标；VCD、ColPali MaxSim；完整patch/projector/resampler/mask/tiling。精简与证据：删除跨论文榜单/无出处倍数，代表路线按需；修正336/14=576、SigLIP负例通信/O(N)、MLP最优/统一四阶段、M-RoPE三等分、VCD无图对比、不同图像不可互看及max12却15tiles；精确原稿和全部原链接继续保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing common visual pipeline did not show the materially different fusion/state-storage paths of concatenation, independent cross-attention and encoder-decoder. Added one local architecture comparison without duplicating formulas or altering historical tables/code.。 讲解连贯性续轮审阅：主体原理、完整算例与接口图已充分；只补平均loss可定义条件、padding二维逆映射和返回总数三个确证复算/接口缺口。 变量前置定义：补N、X_{\\rm patch}、W_p、E_{\\rm pos}、Z_0、i,j,k=1,\\ldots,N等首次使用前的说明，公式未改。",
+      "reason": "逐页审阅：六部分全部审阅：核心表示与目标、前沿路线、11问、3组代码、来源、掌握清单。原理与算例：patch/MLP/query形状与参数；CLIP/SigLIP梯度和两对算例；视觉条件反传；tiling/merge/视频预算；crop坐标；VCD、ColPali MaxSim；完整patch/projector/resampler/mask/tiling。精简与证据：删除跨论文榜单/无出处倍数，代表路线按需；修正336/14=576、SigLIP负例通信/O(N)、MLP最优/统一四阶段、M-RoPE三等分、VCD无图对比、不同图像不可互看及max12却15tiles；精确原稿和全部原链接继续保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing common visual pipeline did not show the materially different fusion/state-storage paths of concatenation, independent cross-attention and encoder-decoder. Added one local architecture comparison without duplicating formulas or altering historical tables/code.。 讲解连贯性续轮审阅：主体原理、完整算例与接口图已充分；只补平均loss可定义条件、padding二维逆映射和返回总数三个确证复算/接口缺口。 变量前置定义：补N、X_{\\rm patch}、W_p、E_{\\rm pos}、Z_0、i,j,k=1,\\ldots,N等首次使用前的说明，公式未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Approved section-by-section VLM rewrite: expand patch/MLP/query shapes, CLIP/SigLIP score gradients, conditional language-loss visual backprop, resolution/video budget, grounding coordinates and ColPali example; keep 11 concise interview answers and complete teaching code. Correct patch count, sigmoid negative communication, universal-stage/MLP claims, M-RoPE equal splits, VCD and invalid tiling output. Archive exact prior source/citations/unverified rankings; preserve old public locations. CPU teaching-code and strict three-screen/no-JS/CDN-blocked checks passed; no model training/performance replication."
     },
     {
@@ -228,10 +228,10 @@
     },
     {
       "source": "content/series/dlm-survey/s00b_flow_sde.html",
-      "sha256": "d87c7043e5f2fc14b51fdbc4c17f79ecfc0f5d6c2cca2590b3b937fa47a97cd0",
+      "sha256": "ea4c4fff01c1f6089eb32f83a29f8942e867bc5156fd262dd3dc7e73290a8268",
       "readability_update_20261129": "Group path, velocity and distribution definitions before use; state the nonzero denominator condition and remove a repeated explanation.",
       "visual_revision_reason": "2026-11-15: add Flow Matching endpoint/path/velocity/integration diagram with explicit time convention; retain equations.",
-      "reason": "逐页审阅：时间、ODE/SDE、路径、条件/边际、score、PF、OT、DDPM连接、训练、求解器与原附录A–F全部审阅。原理与算例：条件速度；方差分解证明；test-function连续性；Ito/FP；score抵消；VP极限与逆SDE。精简与证据：删除独立配对自动OT、一/少步必然、所有loss/网络等价；明确生成/前向时间、理想边际vs路径、空间无关g条件。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补可解析高斯例的条件监督、端点后验、边际速度、条件方差、回归梯度与Euler/解析输出对照，区分配对直线与推理场。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（y,x_t,\\epsilon\\in\\mathbb R、a_t,b_t、u_t(x\\mid y)、u_t(x)、u_\\theta、\\mathbb E[\\cdot\\mid x_t=x]），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：时间、ODE/SDE、路径、条件/边际、score、PF、OT、DDPM连接、训练、求解器与原附录A–F全部审阅。原理与算例：条件速度；方差分解证明；test-function连续性；Ito/FP；score抵消；VP极限与逆SDE。精简与证据：删除独立配对自动OT、一/少步必然、所有loss/网络等价；明确生成/前向时间、理想边际vs路径、空间无关g条件。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补可解析高斯例的条件监督、端点后验、边际速度、条件方差、回归梯度与Euler/解析输出对照，区分配对直线与推理场。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（y,x_t,\\epsilon\\in\\mathbb R、a_t,b_t、u_t(x\\mid y)、u_t(x)、u_\\theta、\\mathbb E[\\cdot\\mid x_t=x]），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
@@ -244,24 +244,24 @@
     },
     {
       "source": "content/series/dlm-survey/s02_discrete.html",
-      "sha256": "e8bbfab137299fb5e2f1069433abc28fa0b23ed001bd1458bc9a7f066fa4c6da",
+      "sha256": "935e52ed3d3c8070fbc98dfc74267a942eaac2776a6d6aaa4ba7968b265daed4",
       "mechanism_demo_20261129": {"sha256_before":"870507896d51b2f84ba8a9976cb778c5107ccfa4873e9ee7e478b0a67faf1d1d","reason":"Visualize draws from the existing A/B/mask reverse-state example."},
       "visual_revision_reason": "2026-11-15: diagram absorbing mask corruption and iterative fill; distinguish method-specific remasking and kernels.",
-      "reason": "逐页审阅：D3PM、贝叶斯、VLB、MDLM、LLaDA、Dream/Seed/适配、SEDD、对偶全部审阅。原理与算例：行向量Bayes；吸收揭示0.6/0.4；SUBS后验KL→CE→连续权重；t0.25/0.75；对称argmax边际。精简与证据：线性weight修正1/t；可见token梯度、remasking/carry-over与GQA/cache分开；LLaDA原论文配方保留；无条件历史数字与错误CART/CTMC公式移出当前正文。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：确证缺口是一般后验的支持域及预测分布如何接到一次反向抽样，其他已有推导和图保留。 变量前置定义：补K、x_0,x_t,i,j,v、\\operatorname{Cat}、\\mathbf1(i=j)、\\beta_t、M等首次使用前的说明，公式未改。",
+      "reason": "逐页审阅：D3PM、贝叶斯、VLB、MDLM、LLaDA、Dream/Seed/适配、SEDD、对偶全部审阅。原理与算例：行向量Bayes；吸收揭示0.6/0.4；SUBS后验KL→CE→连续权重；t0.25/0.75；对称argmax边际。精简与证据：线性weight修正1/t；可见token梯度、remasking/carry-over与GQA/cache分开；LLaDA原论文配方保留；无条件历史数字与错误CART/CTMC公式移出当前正文。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：确证缺口是一般后验的支持域及预测分布如何接到一次反向抽样，其他已有推导和图保留。 变量前置定义：补K、x_0,x_t,i,j,v、\\operatorname{Cat}、\\mathbf1(i=j)、\\beta_t、M等首次使用前的说明，公式未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
       "source": "content/series/dlm-survey/s03_block.html",
-      "sha256": "04c5d73d16fa8cb7fdaef0ef478c3ec70e2bfa82fa50ec4a6e68d83f0f83df2f",
+      "sha256": "13a0d909b01d3a0e33620833617344f00c74a823c4cc4a4aa863cabb0286d013",
       "visual_revision_reason": "2026-11-15: diagram prefix/current-block/denoising/commit with inner and outer loops; retain original content.",
-      "reason": "逐页审阅：因子化、插值、训练、cache、SSD-LM、适配、SFT/BlockGen、drafter、混合模式、Fast-dLLM全部审阅。原理与算例：4token两块mask；clean/noisy泄漏；128token/16块/4轮与32块/8轮。精简与证据：删除伪单调定理、虚构simplex Gaussian、重复DFlash数值；精确因子化不等于块边际精确；保留现代路线与cache充分条件。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x^{(j)}、j、x^{(\\lt j)}、\\mathcal L_{\\rm NELBO}^{(j、M、p_\\theta(x)），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：因子化、插值、训练、cache、SSD-LM、适配、SFT/BlockGen、drafter、混合模式、Fast-dLLM全部审阅。原理与算例：4token两块mask；clean/noisy泄漏；128token/16块/4轮与32块/8轮。精简与证据：删除伪单调定理、虚构simplex Gaussian、重复DFlash数值；精确因子化不等于块边际精确；保留现代路线与cache充分条件。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x^{(j)}、j、x^{(\\lt j)}、\\mathcal L_{\\rm NELBO}^{(j、M、p_\\theta(x)），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
       "source": "content/series/dlm-survey/s04_continuous.html",
-      "sha256": "795004ed90a714be21580b08767abbe8a5c0a0f6567dd3d389c8cb1d14c7d573",
+      "sha256": "8acd5b75a08a8da9289f2b8efeac59670faf0730b7cdca22beb397cfaddeee9e",
       "visual_revision_reason": "2026-11-15: diagram continuous representation/noise/denoising/text decoding interfaces; preserve original formulas.",
-      "reason": "逐页审阅：三接口、Diffusion-LM、COLA、CADD、ELF、CCDD、LangFlow、TextLDM、Plaid全部审阅。原理与算例：−1→3路径t0.25；两token embedding均值与CE反例；重建/生成/任务三检查。精简与证据：删除一般MSE=CE、任意RAE稳定、全域20x；时间符号统一，型号仅保留研究接口/需核对字段。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：One revised diagram corrects an ambiguous training/generation handoff and makes independent reconstruction acceptance visible. All outside-figure prose, equations and examples retained.。",
+      "reason": "逐页审阅：三接口、Diffusion-LM、COLA、CADD、ELF、CCDD、LangFlow、TextLDM、Plaid全部审阅。原理与算例：−1→3路径t0.25；两token embedding均值与CE反例；重建/生成/任务三检查。精简与证据：删除一般MSE=CE、任意RAE稳定、全域20x；时间符号统一，型号仅保留研究接口/需核对字段。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：One revised diagram corrects an ambiguous training/generation handoff and makes independent reconstruction acceptance visible. All outside-figure prose, equations and examples retained.。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
@@ -274,10 +274,10 @@
     },
     {
       "source": "content/series/dlm-survey/s06_scaling.html",
-      "sha256": "0616ba6dfb05f269071f2d4588fd46979bc2beb7f2ea794cbf9beb78fe59929a",
+      "sha256": "287abc47d083c1e506947f579708b2d35a7937203f27de937755d16c4ffff2f9",
       "visual_revision_reason": "2026-11-15: add scaling experiment accounting diagram for data/training/inference budgets and trend boundaries.",
       "frontier_revision_reason": "2026-11-14: add an evidence-owner link for recent speculative comparisons; keep historical scaling figures marked unverified and preserve all original content.",
-      "reason": "逐页审阅：scaling、过拟合、熵调度、四数据研究、噪声核、Beyond、对照全部审阅。原理与算例：U/D/E/C独立变量；compute约束导数→最优幂；1B×100复用。精简与证据：修正N∝sqrt(D)、宽浅推断与过拟合有益；去513/32通用上限与无来源贡献百分比；原研究入口保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。",
+      "reason": "逐页审阅：scaling、过拟合、熵调度、四数据研究、噪声核、Beyond、对照全部审阅。原理与算例：U/D/E/C独立变量；compute约束导数→最优幂；1B×100复用。精简与证据：修正N∝sqrt(D)、宽浅推断与过拟合有益；去513/32通用上限与无来源贡献百分比；原研究入口保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
@@ -299,10 +299,10 @@
     },
     {
       "source": "content/series/dlm-survey/s09_commercial.html",
-      "sha256": "f9ca767c7e6c666033e5e20f379bbd0e3d4442dd7a5a3538a667fc56c32cd277",
+      "sha256": "9eeb1dfbf52161d03b76112584539ec9ef25789d31d991eb08506795f179575f",
       "visual_revision_reason": "2026-11-15: diagram vendor claim to matched workload, quality/latency and successful-task cost; preserve claim provenance.",
       "title_revision_reason": "2026-11-14 title audit: describe the DiffusionGemma subsection as mechanism and public measurements rather than industrial validation; leave original reported measurements and qualifications intact.",
-      "reason": "逐页审阅：厂商、Gemini/DiffusionGemma、Mercury、吞吐/成本、Pareto、部署指标全部审阅。原理与算例：200ms提交100token：500tok/s但首字200ms。精简与证据：产品研究/服务版本分开；去1008/1196/1479/2146跨设备排名、当前商业/授权全称保证与永久速度护城河。",
+      "reason": "逐页审阅：厂商、Gemini/DiffusionGemma、Mercury、吞吐/成本、Pareto、部署指标全部审阅。原理与算例：200ms提交100token：500tok/s但首字200ms。精简与证据：产品研究/服务版本分开；去1008/1196/1479/2146跨设备排名、当前商业/授权全称保证与永久速度护城河。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
@@ -324,10 +324,10 @@
     },
     {
       "source": "content/series/dlm-survey/s12_vae.html",
-      "sha256": "0f711ea3aa14a203afb16de9448a4d8947924bd29f6bf7dd6f85fef0495d076c",
+      "sha256": "8bef8e6969d75947930d0038951e26fd8549ed051a41c610817a1604b57ec0ab",
       "visual_revision_reason": "2026-11-15: add encoder/reparameterization/decoder/KL diagram with prior-generation branch and VQ boundary.",
       "title_revision_reason": "2026-11-14 title audit: remove repeated VAE wording by naming the chapter principles, development and main variants; preserve subsection details, formulas and sources.",
-      "reason": "逐页审阅：ELBO、三失败、发展/18变体、VQ/RQ/FSQ/LFQ、层级、现代系统、ACT、联合训练全部审阅。原理与算例：KL0.81815；重参数梯度；VQ0.8→1两职责；RQ1.3→1.25；25/2^d组合；512图像→latent1/48。精简与证据：修正VQ无法绕过、无码本无退化、RQ同token数、LlamaGen/RQ/Sora/Parti归属和ACT prior均值保证；连续/层级家族表与来源保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。",
+      "reason": "逐页审阅：ELBO、三失败、发展/18变体、VQ/RQ/FSQ/LFQ、层级、现代系统、ACT、联合训练全部审阅。原理与算例：KL0.81815；重参数梯度；VQ0.8→1两职责；RQ1.3→1.25；25/2^d组合；512图像→latent1/48。精简与证据：修正VQ无法绕过、无码本无退化、RQ同token数、LlamaGen/RQ/Sora/Parti归属和ACT prior均值保证；连续/层级家族表与来源保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
     },
     {
@@ -372,10 +372,10 @@
     },
     {
       "source": "content/series/agent-systems/s01_rag_retrieval.html",
-      "sha256": "6584f55f68d626360e440ac9dcb834ef6833984c4916cc8a011c7aedab4e91f6",
+      "sha256": "7cd3bfdb7bc749474e5d8d6a04fd66f501515aed80ad881f88ba8977f75980df",
       "mechanism_demo_20261129": {"sha256_before":"eb9f8dc5a5c187d0f384855d22b75b654b701b8631fbcec5da32313df3a3396e","reason":"Add an interactive semantic retrieval cutoff to the existing RRF example."},
       "readability_update_20261129": "Add a linked chapter reading route and parallel retrieval diagram; place BM25 and RRF notation before the equations and remove repeated definitions.",
-      "reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing overview taught evidence sufficiency but did not visualize the policy-action versus external-observation interface used by the nearby SFT/RL mask explanation. All original outside-figure content is preserved.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q、d、t、|d|、\\ell_d、k_1&gt;0），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing overview taught evidence sufficiency but did not visualize the policy-action versus external-observation interface used by the nearby SFT/RL mask explanation. All original outside-figure content is preserved.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q、d、t、|d|、\\ell_d、k_1&gt;0），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。"
     },
     {
@@ -399,9 +399,9 @@
     },
     {
       "source": "content/series/llm-serving/s01_runtime_scheduling.html",
-      "sha256": "028927f66a4bcaf4cf08485fd4765f591f579c2af84972dba76ce3ad8761bff6",
+      "sha256": "3ed949ea63f851c88fce1f032232e40b33ebedf4a2c8fe8773bbc72dd8d742c0",
       "mechanism_demo_20261129": {"sha256_before":"8b79355cc45c9415c8e8ef14f9c49f782bea527b1124e174988caf62e3a157fc","reason":"Add the full-page sharing calculator beside the existing page mapping and diagram."},
-      "reason": "逐页审阅：阶段、分页、prefix、实现、混合状态、对照、来源全部审阅。原理与算例：连续批处理三轮；35token/16槽分页；逻辑→物理映射；两请求共享32prefix例。精简与证据：去第二同义总图；prefix条件分点、瓶颈诊断表；固定vLLM/SGLang源码与未运行范围保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：增补Kimi K3.1索引→候选→潜在KV读取图、每层流量公式及GB300单请求TTFT；区别读取与容量。 图示补充审阅：Added only the missing shared physical-state ownership diagram. Static checks preserved all old IDs, links, comments/markers, tables, code, formulas, scripts/styles, research objects, and all non-diagram content; numerical page checks executed. Build and browser checks deferred to integration.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（T、B、n_{\\rm block}、w、\\lceil\\cdot\\rceil），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：阶段、分页、prefix、实现、混合状态、对照、来源全部审阅。原理与算例：连续批处理三轮；35token/16槽分页；逻辑→物理映射；两请求共享32prefix例。精简与证据：去第二同义总图；prefix条件分点、瓶颈诊断表；固定vLLM/SGLang源码与未运行范围保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：增补Kimi K3.1索引→候选→潜在KV读取图、每层流量公式及GB300单请求TTFT；区别读取与容量。 图示补充审阅：Added only the missing shared physical-state ownership diagram. Static checks preserved all old IDs, links, comments/markers, tables, code, formulas, scripts/styles, research objects, and all non-diagram content; numerical page checks executed. Build and browser checks deferred to integration.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（T、B、n_{\\rm block}、w、\\lceil\\cdot\\rceil），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：阶段、分页、prefix、实现、混合状态、对照、来源全部审阅。原理与算例：连续批处理三轮；35token/16槽分页；逻辑→物理映射；两请求共享32prefix例。精简与证据：去第二同义总图；prefix条件分点、瓶颈诊断表；固定vLLM/SGLang源码与未运行范围保留。"
     },
     {
@@ -432,21 +432,21 @@
     },
     {
       "source": "content/series/llm-posttraining/s01_supervision_preference.html",
-      "sha256": "838e0c989d79104e42986e9d7a4d03045d017dca9384bb467ac18fde7b219233",
+      "sha256": "5d3b60fe719b57c953a65b1cba7dd7990bd317e1fcbfe49aacf6668219f98b40",
       "chapter_examples_20261129": {"sha256_before":"1b6236c4a2f43c7fd4dc7f7d7e9edf6790ecf2cfb40d26e6065b184bd11657c3","reason":"Compare assistant-only and tool-observation SFT masks using the existing example."},
-      "reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：补DPO从回答token条件概率、似然求和、reference差值到loss/梯度；以共享首位置的三参数模型复算一步SGD。 讲解连贯性续轮审阅：仅消除有效轨迹集合与N分母的局部歧义；完整DPO、mask、恢复和拒绝采样算例已充分。 变量前置定义：补n=1,\\ldots,N、i、a_{ni}、h_{ni}、\\pi_\\theta、\\theta等首次使用前的说明，公式未改。",
+      "reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：补DPO从回答token条件概率、似然求和、reference差值到loss/梯度；以共享首位置的三参数模型复算一步SGD。 讲解连贯性续轮审阅：仅消除有效轨迹集合与N分母的局部歧义；完整DPO、mask、恢复和拒绝采样算例已充分。 变量前置定义：补n=1,\\ldots,N、i、a_{ni}、h_{ni}、\\pi_\\theta、\\theta等首次使用前的说明，公式未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。"
     },
     {
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
-      "sha256": "139882e801eee3ca9c5d15c87fbb5f640b35423ecbe4e23030cf09f25ffd98e4",
+      "sha256": "1815842f8d6a72f5b124293d8382449db3fe8052daf23eda01b51aeaa8348110",
       "clipping_example_20261129": {"sha256_before":"bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e","reason":"Insert an interactive fixed-advantage comparison of token and sequence clipping, with a static example and original-paper links. Preserve the existing sections, formulas and anchors."},
       "readability_update_20261129": {"sha256_before": "b6564ceb14519bc5562c5939b0989555c51f6f9788a5a7b30f0f2a46e569a5cb", "reason": "Organize the existing interaction definitions by policy input, environment feedback and decision unit."},
       "blog_readability_update_20261119": {
         "sha256_before": "d292a40b7742342aee83f42e538845144cc85425d1ceee4e64febcf9e5ff4fbb",
         "reason": "Split the GSPO/CISPO notation paragraph by candidate indices and algorithm roles, retaining every word and mathematical substring. Replace only the old fixed-width 825px outer baseline canvas with a fluid canvas so the generated per-figure scroll area owns enlargement and keeps the caption/button in the text column. Preserve baseline-diagram-scroll, all six diagram markers, formulas, derivations, numerical examples and citations."
       },
-      "reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：补齐同prompt四候选从reward/std、固定优势、current/old ratio、正负clip到loss与logit梯度的连续算例，注明单token、KL=0及条件。 更新与状态链路复查：展开GAE两决策的TD、优势、固定lambda-return目标、actor/critic损失；独立控制bootstrap和片段递推，比较误标terminal后的符号。 图示补充审阅：Make value bootstrap and next-advantage continuation visually independent without replacing any formula, table or numerical example.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta、\\tau、p(h_0)、p_\\theta(\\tau)、t=0,\\ldots,T-1、\\gamma\\in[0,1]），公式、标题、锚点与引用未改。 2026-11-18推导补充续接（T1/T2正文、T3凭据）：先给RL问题定义、分层符号与交互/训练分支图，再补REINFORCE、reward-to-go、baseline就地证明、critic MSE与梯度方差、有限片段GAE、PPO换测度/正负分段、RLOO独立性和有限组关系；保留旧锚点、教学图、完整算例、配方与诊断。T3不再编辑s02，按交付SHA接续，独立数学与当前构建/浏览器验收另做。 2026-11-18 T6独立复核索引修复：仅将#gae-boundary-example表头b_1,c_1的hidden label由“第一步的 b、c 标志”改为“第二步（t=1）的 b、c 标志”；所有公式、可见图、数值与数学推导不变；对照T6前四文件副本记录精确差异，新SHA的独立数学复验及T5构建/浏览器验收另做。 2026-11-18 T7界面修复T5-VIS-01：仅在#baseline-proof之后的READING:RL-DIAGRAM:1原marker外新增#baseline-diagram-scroll可聚焦滚动区、825px内层、局部直子级SVG样式和可见滚动提示；覆盖原SVG inline 660px上限，按660:260等比例显示825x325，最小10.5字号预期变为13.125px；原marker、figure/caption装配、全部数学正文、原ID、引用与其他图保持。对照T7前四文件副本撤去新增层后整source字节相等；本轮不构建或运行浏览器，390/768/1440实际图内滚动、可读性和页无溢出由独立T5复验。",
+      "reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：补齐同prompt四候选从reward/std、固定优势、current/old ratio、正负clip到loss与logit梯度的连续算例，注明单token、KL=0及条件。 更新与状态链路复查：展开GAE两决策的TD、优势、固定lambda-return目标、actor/critic损失；独立控制bootstrap和片段递推，比较误标terminal后的符号。 图示补充审阅：Make value bootstrap and next-advantage continuation visually independent without replacing any formula, table or numerical example.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta、\\tau、p(h_0)、p_\\theta(\\tau)、t=0,\\ldots,T-1、\\gamma\\in[0,1]），公式、标题、锚点与引用未改。 2026-11-18推导补充续接（T1/T2正文、T3凭据）：先给RL问题定义、分层符号与交互/训练分支图，再补REINFORCE、reward-to-go、baseline就地证明、critic MSE与梯度方差、有限片段GAE、PPO换测度/正负分段、RLOO独立性和有限组关系；保留旧锚点、教学图、完整算例、配方与诊断。T3不再编辑s02，按交付SHA接续，独立数学与当前构建/浏览器验收另做。 2026-11-18 T6独立复核索引修复：仅将#gae-boundary-example表头b_1,c_1的hidden label由“第一步的 b、c 标志”改为“第二步（t=1）的 b、c 标志”；所有公式、可见图、数值与数学推导不变；对照T6前四文件副本记录精确差异，新SHA的独立数学复验及T5构建/浏览器验收另做。 2026-11-18 T7界面修复T5-VIS-01：仅在#baseline-proof之后的READING:RL-DIAGRAM:1原marker外新增#baseline-diagram-scroll可聚焦滚动区、825px内层、局部直子级SVG样式和可见滚动提示；覆盖原SVG inline 660px上限，按660:260等比例显示825x325，最小10.5字号预期变为13.125px；原marker、figure/caption装配、全部数学正文、原ID、引用与其他图保持。对照T7前四文件副本撤去新增层后整source字节相等；本轮不构建或运行浏览器，390/768/1440实际图内滚动、可读性和页无溢出由独立T5复验。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。"
     },
     {
@@ -460,30 +460,30 @@
     },
     {
       "source": "content/series/llm-posttraining/s04_environment_reward_credit.html",
-      "sha256": "9bc3cfd1cd8e940918ae8b9f362a97120ce5cce23b1712f6945c83cc58506651",
+      "sha256": "84881b284a3031f1791fac47e23766a3da32c3a9332763ed185213d05012c0b4",
       "chapter_examples_20261129": {"sha256_before":"5cff9d5cd1a216259780d8ba2cb93649c3fcc34baa371f25f776df8b39706b5d","reason":"Compare trajectory-level and step-level credit on the existing repair example."},
-      "reason": "逐页审阅：状态机、反馈、过程监督、PURE/Cliff、多步信用、MiMo/RLDS与案例全部审阅。原理与算例：重复正确步骤漏洞；局部优势与credit粒度。精简与证据：保GraphGPO/ReBel/EFCA/MileGPO等区别与因果边界；经验、奖励漏洞与追问分点。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（j、\\gamma、R、A、Q,V、f_i），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：状态机、反馈、过程监督、PURE/Cliff、多步信用、MiMo/RLDS与案例全部审阅。原理与算例：重复正确步骤漏洞；局部优势与credit粒度。精简与证据：保GraphGPO/ReBel/EFCA/MileGPO等区别与因果边界；经验、奖励漏洞与追问分点。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（j、\\gamma、R、A、Q,V、f_i），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：状态机、反馈、过程监督、PURE/Cliff、多步信用、MiMo/RLDS与案例全部审阅。原理与算例：重复正确步骤漏洞；局部优势与credit粒度。精简与证据：保GraphGPO/ReBel/EFCA/MileGPO等区别与因果边界；经验、奖励漏洞与追问分点。"
     },
     {
       "source": "content/series/llm-posttraining/s05_frameworks_async.html",
-      "sha256": "0fff05e19aa02ff629db18002fe5001d38722b2d4a1511b2aff9c649046e8146",
+      "sha256": "568c983a54c62033aaced5c879b38e5d2856345c342afe7290a8af781e29eb2c",
       "chapter_examples_20261129": {"sha256_before":"62460376a4eebc720d02493f9e93e21b7a074afe6f7d83c5c54c9067d5602b1e","reason":"Compare the two behavior denominators in the existing asynchronous handoff example."},
-      "reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用跨v7/v8采样与v8/v9训练的两段轨迹复算两类ratio、乘积/几何平均与clip顺序；说明逐段behavior分母和状态访问边界。 图示补充审阅：Add a layered handoff beside the existing ratio table. Keep numerical calculations, framework configurations, reference role and cache caveats unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、C_i、B_i、t_i、a_i\\in(0,1]、\\propto），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用跨v7/v8采样与v8/v9训练的两段轨迹复算两类ratio、乘积/几何平均与clip顺序；说明逐段behavior分母和状态访问边界。 图示补充审阅：Add a layered handoff beside the existing ratio table. Keep numerical calculations, framework configurations, reference role and cache caveats unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、C_i、B_i、t_i、a_i\\in(0,1]、\\propto），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。"
     },
     {
       "source": "content/series/llm-posttraining/s06_task_cases_experiments.html",
-      "sha256": "89d5a9fe53621842624ae281abe05c1d837cbb72da9af25538fb6b24858e142c",
+      "sha256": "5d2776ed9d634b94f49168e2459c07263cec1678869fba317171ee61f9661183",
       "chapter_examples_20261129": {"sha256_before":"c559b975703548a44fc2278f58b6702d3028c26ef245eeb213f90f33e25a0ee1","reason":"Compare independent verifier decisions for three illustrative patch behaviors."},
-      "reason": "逐页审阅：代码、科学、GUI三任务、反馈、轨迹、实验、诊断与交付全部审阅。原理与算例：输入→动作→产物→反馈→训练目标。精简与证据：GRPO/OPD重复全文归主讲；保独立验收、环境状态、特权信息和未执行实验边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（h、y、a、\\pi(\\cdot\\mid h)、q(\\cdot\\mid h)、\\log），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：代码、科学、GUI三任务、反馈、轨迹、实验、诊断与交付全部审阅。原理与算例：输入→动作→产物→反馈→训练目标。精简与证据：GRPO/OPD重复全文归主讲；保独立验收、环境状态、特权信息和未执行实验边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（h、y、a、\\pi(\\cdot\\mid h)、q(\\cdot\\mid h)、\\log），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：代码、科学、GUI三任务、反馈、轨迹、实验、诊断与交付全部审阅。原理与算例：输入→动作→产物→反馈→训练目标。精简与证据：GRPO/OPD重复全文归主讲；保独立验收、环境状态、特权信息和未执行实验边界。"
     },
     {
       "source": "content/series/llm-training-lifecycle/s05_training_methods_systems.html",
-      "sha256": "3005c029c7f9e78b7a5ee69d956fb0c5d3590cc5c334ba8846156f308a29129b",
+      "sha256": "3c3a14b24a59dcc181a067cdaa01a4415b65f36ff4451800e84b7ef73e73a93e",
       "mechanism_demo_20261129": {"sha256_before":"838cc3cc19bdfa55fc9cd719b34d5a899e84e4f005d24d739808ad53fcc56447","reason":"Visualize the effect of the first B update on the local A gradient."},
-      "reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：新增训练系统四层职责图，区分模型结构、优化器、并行状态布局与后训练编排；复用原有实现和固定版本框架地图。 分类与课程复查：完整保留AdamW/Muon推导；补四层训练架构、TorchTitan/MaxText固定源码、框架验收、roofline和nGPT整套配方证据。 完整算例与主题整合：Muon工业配方六项对照与逻辑矩阵、分布式切片、状态恢复接到polar推导后；保留原固定引用和适用边界。 计算链路补充审阅：把Muon摘要中的旧跨主题跳转改为本章工业配方，避免来回跳转。 图示补充审阅：Correct one misleading existing topology and add an ownership comparison. Keep LoRA formulas/examples, optimizer derivations, capacity numbers and process-group code unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y、d_{\\rm in},d_{\\rm out}、W_0、A,B、r&gt;0、\\alpha），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：新增训练系统四层职责图，区分模型结构、优化器、并行状态布局与后训练编排；复用原有实现和固定版本框架地图。 分类与课程复查：完整保留AdamW/Muon推导；补四层训练架构、TorchTitan/MaxText固定源码、框架验收、roofline和nGPT整套配方证据。 完整算例与主题整合：Muon工业配方六项对照与逻辑矩阵、分布式切片、状态恢复接到polar推导后；保留原固定引用和适用边界。 计算链路补充审阅：把Muon摘要中的旧跨主题跳转改为本章工业配方，避免来回跳转。 图示补充审阅：Correct one misleading existing topology and add an ownership comparison. Keep LoRA formulas/examples, optimizer derivations, capacity numbers and process-group code unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y、d_{\\rm in},d_{\\rm out}、W_0、A,B、r&gt;0、\\alpha），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。",
       "prior_reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。"
     },
     {

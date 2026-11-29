@@ -19,7 +19,7 @@ W_p&\in\mathbb R^{CP^2\times d_v}.
 <div class="vlm-example"><strong>算例：</strong>224×224、P=14 得 16×16=256 patch；336×336 得 24×24=576。CLS 若存在再加 1；给 LLM 的 token 数还要扣掉被舍弃的 CLS，并应用 merge/resampler，不能直接把 encoder patch 数当最终长度。</div>
 <ul><li><strong>CLS / pooling：</strong>汇总全局表征适合分类/图文匹配；patch 级输出保留空间条件，具体取层和归一化由 checkpoint 决定。</li><li><strong>CNN / Swin：</strong>局部性与层级结构提供不同归纳偏置；全局 ViT 更灵活，但不是所有任务都更优。</li><li><strong>预训练目标：</strong>CLIP/SigLIP 对齐图文；MAE 重建 masked 图像；DINO 类自蒸馏学表示；SAM/SAM2 学可提示分割及视频记忆。它们不能用同一“视觉能力分数”代替。</li></ul>
 <p>来源：<a href="https://arxiv.org/abs/2010.11929">ViT</a>、<a href="https://arxiv.org/abs/2103.00020">CLIP</a>。</p>
-<h3 id="clip-siglip">1.2 CLIP：为什么匹配对的相似度会上升？</h3>
+<h3 id="clip-siglip">1.2 CLIP 匹配对的相似度梯度</h3>
 <p class="math-notation">\(i,j,k=1,\ldots,N\) 索引 batch 中配对图文；\(S,p,q\) 均为 \(N\times N\) 矩阵，\(S_{ik}\) 是第 \(i\) 张图与第 \(k\) 段文本的相似度，\(S_{kj}\) 是第 \(k\) 段文本与第 \(j\) 张图的相似度。\(p_{ij}\) 按行归一，\(q_{ij}\) 按列归一，\(p_{ii},q_{ii}\) 是各自方向的正确配对概率；\(\mathbf1[i=j]\) 为匹配对指示。\(\sigma(z)=1/(1+e^{-z})\) 为 sigmoid，SigLIP 的 \(b\) 是可训练 bias。</p>
 <p>batch 有 N 个配对 (Ii,Ti)。双塔输出向量分别 L2 归一为 vi/uj，learnable scale a=exp(t) 相当于逆温度。相似度 Sij=a·viᵀuj，<strong>这里已经缩放一次，loss 中不要再除温度。</strong></p>
 <div class="reading-math" role="math">\[

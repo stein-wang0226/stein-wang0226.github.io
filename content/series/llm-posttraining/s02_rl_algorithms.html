@@ -637,7 +637,7 @@ J=\operatorname{mean}[f(\rho)A],\quad
 <p>Soft Adaptive Policy Optimization 在远离 1 的 ratio 上平滑减弱梯度，而不是硬截断；正负优势可使用不同温度。原报告偏向对负优势采用更强抑制，但这是实验设置，不能宣称“soft”消除了所有偏差。缺失 A 或把 <code>f</code> 直接说成 log-prob loss 都会改变目标。<a href="index.html#ref-9">[9]</a></p>
 </section>
 <section id="ppo-to-gspo">
-<h2>从 PPO 到 GSPO：一个 token 越界，谁会被裁剪？</h2>
+<h2>PPO 与 GSPO 的裁剪粒度对照</h2>
 <p>固定一条由三个 token 组成的回答，初始概率比为 <strong>1.25、0.96、1.00</strong>。概率比是新策略的条件概率除以采样策略的条件概率。三枚 token 共用同一个优势符号，便于单独比较裁剪规则。</p>
 <div class="rl-clipping" hidden>
   <div class="rl-clipping-controls">
