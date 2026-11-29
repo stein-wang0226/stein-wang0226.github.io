@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU 集群与 AI 基础设施：从资源申请到训练执行</title>
+<link rel="stylesheet" href="gpu-cluster.css">
+</head>
+<body>
+<main class="gpu-handbook">
+<section>
+<h2 id="architecture">GPU 集群的整体技术架构</h2>
+<p>先明确应用要交付什么，再沿着模型执行、分布式运行时、资源调度一路到硬件。每一层接收的对象不同，排障时也应从相应层的证据入手。</p>
+<div class="layer l1"><b>应用层 · AI Workload</b><div class="chips"><span class="chip">Pre-training</span><span class="chip">SFT</span><span class="chip">RL / Agentic RL</span><span class="chip">Inference / Evaluation</span></div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l2"><b>模型训练与推理层</b><div class="chips"><span class="chip">Megatron-LM</span><span class="chip">DeepSpeed</span><span class="chip">FSDP</span><span class="chip">verl / OpenRLHF</span><span class="chip">vLLM / SGLang</span></div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l3"><b>分布式执行与工作流</b><div class="chips"><span class="chip">Ray</span><span class="chip">PyTorch Distributed</span><span class="chip">Kubeflow / Argo</span></div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l4"><b>集群资源管理与调度</b>
+<div class="grid"><div class="tile"><b>Kubernetes</b>Kueue / Volcano / KAI / GPU Operator</div><div class="tile"><b>Slurm</b>HPC / Batch Scheduling</div></div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l5"><b>物理基础设施与系统软件</b><div class="chips"><span class="chip">GPU / CPU / RAM</span><span class="chip">NVLink / InfiniBand / RoCE</span><span class="chip">Linux / CUDA / NCCL</span><span class="chip">Container Runtime / Storage</span></div></div>
+<div class="callout"><b>核心区别：</b>K8s / Slurm 分配机器资源；Ray 分配应用内部计算任务；Megatron / FSDP 实现分布式训练；vLLM / SGLang 实现高效推理。这些组件可按场景组合。科研批训练可以用 Slurm 启动 torchrun，Agentic RL 可以在 Kubernetes 或 Slurm 分配的资源上用 Ray 编排训练、rollout 和环境 worker。</div>
+<p>单次训练作业通常先提出 GPU 和拓扑需求，由调度器分配节点，再由启动器建立进程组，最后由训练框架执行状态切分和集合通信。可结合<a href="/llm-training-lifecycle/#training-methods-systems">训练方法与系统</a>与<a href="/distributed-training-guide.html">分布式训练实现参考</a>阅读。</p>
+</section>
+
+<section>
+<h2 id="rl">Agentic RL 与后训练架构</h2>
+<div class="layer l1"><b>RL Controller · verl / OpenRLHF</b>GRPO / PPO / Reward / Advantage</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l2"><b>Ray Runtime</b>Actor / Placement Group / Task Scheduling</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="grid">
+<div class="layer l2"><b>Training Workers</b>FSDP / Megatron<br>Policy Update</div>
+<div class="layer l3"><b>Rollout Workers</b>vLLM / SGLang<br>Trajectory Generation</div>
+<div class="layer l4"><b>Reward Workers</b>Verifier / Reward Model<br>Reward Calculation</div>
+<div class="layer l1"><b>Environment Workers</b>GUI / Browser / Sandbox<br>Tool Execution</div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l4"><b>K8s + KubeRay</b>GPU Operator / Kueue / Volcano</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l5"><b>GPU 集群 · CPU 集群 · 共享存储</b></div>
+<h3>训练闭环与权重同步</h3>
+<p>Policy → Rollout → Environment / Verifier → Reward → Advantage → Trainer Update → 权重同步 → 下一轮 Rollout。训练与推理可以共置或分离；分离部署需要特别关注权重同步、策略滞后及训推一致性。</p>
+<h3>多层调度</h3>
+<table>
+<thead><tr><th scope="col">层级</th><th scope="col">对象</th><th scope="col">框架</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td>集群资源准入、配额</td><td>Kueue 等</td></tr>
+<tr><td>L2</td><td>Pod → Node</td><td>K8s Scheduler / Volcano</td></tr>
+<tr><td>L3</td><td>Task / Actor → Worker</td><td>Ray Scheduler</td></tr>
+<tr><td>L4</td><td>请求与 Token Batch</td><td>vLLM / SGLang</td></tr>
+<tr><td>L5</td><td>GPU Kernel 执行</td><td>CUDA Runtime / Driver</td></tr>
+</tbody>
+</table>
+<h3>性能瓶颈与观测指标</h3>
+<table>
+<thead><tr><th scope="col">瓶颈</th><th scope="col">观察指标 / 排查方向</th></tr></thead>
+<tbody>
+<tr><td>资源碎片与排队</td><td>Pending 时间、空闲 GPU、拓扑与配额</td></tr>
+<tr><td>进程组初始化卡住</td><td>已启动的 rank 数、rendezvous 地址和网络连通性，再核对 NCCL 初始化日志</td></tr>
+<tr><td>Rollout 长尾</td><td>P95/P99 延迟、环境耗时、生成吞吐</td></tr>
+<tr><td>Trainer 等待</td><td>GPU 利用率、MFU、流水线空闲时间</td></tr>
+<tr><td>通信与权重同步</td><td>NCCL 带宽、同步耗时、策略版本差</td></tr>
+<tr><td>环境故障</td><td>任务成功率、重试率、恢复率、轨迹冗余</td></tr>
+</tbody>
+</table>
+<p>异步采样引入的版本差和训练偏差，可接着读<a href="/llm-posttraining/#posttraining-frameworks">后训练框架与异步更新</a>。</p>
+</section>
+
+<section>
+<h2 id="frameworks">常用 GPU 集群框架</h2>
+<table>
+<thead><tr><th scope="col">框架</th><th scope="col">定位</th><th scope="col">典型场景</th></tr></thead>
+<tbody>
+<tr><td>Kubernetes</td><td>容器编排</td><td>AI 云平台、训练、在线推理</td></tr>
+<tr><td>Slurm</td><td>HPC 批任务调度</td><td>超算、科研、预训练</td></tr>
+<tr><td>Ray</td><td>分布式计算运行时</td><td>RL、Rollout、数据处理</td></tr>
+<tr><td>Volcano</td><td>K8s 批任务调度</td><td>多机多卡、成组调度</td></tr>
+<tr><td>Kueue</td><td>队列与准入</td><td>多租户配额</td></tr>
+<tr><td>Run:ai / KAI Scheduler</td><td>GPU 编排平台 / 调度器</td><td>企业 GPU 资源池</td></tr>
+<tr><td>HAMi</td><td>异构设备共享</td><td>细粒度 GPU 分配</td></tr>
+<tr><td>Kubeflow</td><td>机器学习平台</td><td>训练与 ML 工作流</td></tr>
+<tr><td>KubeRay</td><td>K8s Operator</td><td>RayCluster / RayJob / RayService</td></tr>
+</tbody>
+</table>
+<h3>K8s vs Slurm vs Ray</h3>
+<table>
+<thead><tr><th scope="col">维度</th><th scope="col">K8s</th><th scope="col">Slurm</th><th scope="col">Ray</th></tr></thead>
+<tbody>
+<tr><td>调度对象</td><td>Pod</td><td>Job / Step</td><td>Task / Actor</td></tr>
+<tr><td>接口</td><td>YAML / API</td><td>Shell / CLI</td><td>Python API</td></tr>
+<tr><td>资源隔离</td><td>容器、配额</td><td>cgroups 等</td><td>逻辑资源，依赖底层隔离</td></tr>
+<tr><td>动态扩缩容</td><td>强，需组件</td><td>依部署配置</td><td>支持，依底层资源</td></tr>
+<tr><td>长期服务</td><td>强</td><td>非主要场景</td><td>Ray Serve</td></tr>
+<tr><td>批训练</td><td>结合扩展</td><td>强</td><td>支持</td></tr>
+<tr><td>原生执行环境</td><td>容器运行时</td><td>宿主机或容器</td><td>宿主机或容器</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="k8s">Kubernetes 集群</h2>
+<p>Kubernetes（K8s）是容器编排系统，将物理机或虚拟机抽象为统一资源池，通过声明式 API 管理容器的部署、调度、扩缩容和故障恢复。</p>
+<div class="layer l2"><b>Control Plane</b><div class="chips"><span class="chip">API Server</span><span class="chip">Scheduler</span><span class="chip">Controller Manager</span><span class="chip">etcd</span></div></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="nodes" id="nodes">
+<div class="node">
+  <strong>Worker 1</strong><br><small>kubelet · containerd</small>
+  <div class="gpus" aria-label="8 张 GPU">
+    <span>GPU 0</span><span>GPU 1</span><span>GPU 2</span><span>GPU 3</span><span>GPU 4</span><span>GPU 5</span><span>GPU 6</span><span>GPU 7</span>
+  </div>
+</div>
+<div class="node">
+  <strong>Worker 2</strong><br><small>kubelet · containerd</small>
+  <div class="gpus" aria-label="8 张 GPU">
+    <span>GPU 0</span><span>GPU 1</span><span>GPU 2</span><span>GPU 3</span><span>GPU 4</span><span>GPU 5</span><span>GPU 6</span><span>GPU 7</span>
+  </div>
+</div>
+<div class="node">
+  <strong>Worker 3</strong><br><small>kubelet · containerd</small>
+  <div class="gpus" aria-label="8 张 GPU">
+    <span>GPU 0</span><span>GPU 1</span><span>GPU 2</span><span>GPU 3</span><span>GPU 4</span><span>GPU 5</span><span>GPU 6</span><span>GPU 7</span>
+  </div>
+</div>
+<div class="node">
+  <strong>Worker 4</strong><br><small>kubelet · containerd</small>
+  <div class="gpus" aria-label="8 张 GPU">
+    <span>GPU 0</span><span>GPU 1</span><span>GPU 2</span><span>GPU 3</span><span>GPU 4</span><span>GPU 5</span><span>GPU 6</span><span>GPU 7</span>
+  </div>
+</div>
+</div>
+<p class="muted">示例：4 台 Worker Node，每台 8 张 GPU，共 32 卡。</p>
+<h3>核心组件与术语</h3>
+<table>
+<thead><tr><th scope="col">组件 / 对象</th><th scope="col">职责</th></tr></thead>
+<tbody>
+<tr><td>API Server / etcd</td><td>API 入口 / 集群状态存储</td></tr>
+<tr><td>Scheduler / Controller Manager</td><td>Pod 放置 / 期望状态协调</td></tr>
+<tr><td>kubelet / containerd</td><td>节点 Pod 管理 / 容器运行</td></tr>
+<tr><td>Device Plugin / GPU Operator</td><td>注册 GPU / 管理 GPU 软件栈与监控组件</td></tr>
+<tr><td>Node / Pod / Container</td><td>机器 / 最小调度单位 / 应用运行环境</td></tr>
+<tr><td>Namespace / Deployment</td><td>逻辑隔离 / 长期服务副本</td></tr>
+<tr><td>Job / Service</td><td>批任务 / 稳定网络入口</td></tr>
+<tr><td>PVC / CRD</td><td>持久化存储申请 / 自定义资源定义</td></tr>
+</tbody>
+</table>
+<h3>申请 8 张 GPU 的 Job</h3>
+<details><summary>单节点 Kubernetes Job 示例</summary>
+<pre><code>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: llm-training
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: trainer
+          image: llm-training:v1
+          command: ["torchrun"]
+          args: ["--standalone", "--nproc-per-node=8", "train.py"]
+          resources:
+            limits:
+              nvidia.com/gpu: 8</code></pre>
+</details>
+<p>设备插件使节点公布可分配的 GPU，调度器按 Pod 的请求筛选节点，容器运行时再按实际分配暴露设备。一个 Pod 只能落在一台节点，多机训练需要多个 Pod、跨节点 rendezvous 地址和网络配置。</p>
+<details><summary>常用 kubectl 排查命令</summary>
+<p>Pod Pending 时先看 <code>describe</code> 的事件和节点约束；Pod 已放置后再看镜像拉取、设备插件状态和容器日志。容器启动后可核对进程可见的 GPU 数与申请量。</p>
+<pre><code>kubectl apply -f train.yaml
+kubectl get nodes
+kubectl get pods -A
+kubectl get jobs
+kubectl logs -f &lt;pod-name&gt;
+kubectl exec -it &lt;pod-name&gt; -- bash
+kubectl describe pod &lt;pod-name&gt;</code></pre>
+</details>
+</section>
+
+<section>
+<h2 id="slurm">Slurm：HPC 批任务调度</h2>
+<p>Slurm 以 Job、Partition、Node 为核心，适合共享科研算力、大规模训练和批处理。可使用 GRES 管理 GPU，并结合 cgroups 进行资源约束。</p>
+<div class="layer l2"><b>Login Node · sbatch / salloc</b></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l4"><b>slurmctld · 资源管理与调度</b></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="grid"><div class="tile">Compute Node · slurmd · 8 GPU</div><div class="tile">Compute Node · slurmd · 8 GPU</div></div>
+<h3>32 卡训练示例</h3>
+<details><summary>32 卡 sbatch / torchrun 脚本</summary>
+<pre><code>#!/bin/bash
+#SBATCH --job-name=llm-training
+#SBATCH --nodes=4
+#SBATCH --ntasks-per-node=1
+#SBATCH --gpus-per-node=8
+#SBATCH --time=48:00:00
+
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+# Choose a reachable, unused port according to cluster policy.
+export MASTER_PORT=29500
+srun bash -c 'torchrun --nnodes=4 --nproc-per-node=8 \
+  --node-rank="$SLURM_NODEID" --master-addr="$MASTER_ADDR" \
+  --master-port="$MASTER_PORT" train.py'</code></pre>
+<p><code>srun</code> 每节点启动一个 <code>torchrun</code>，再由每个启动器创建 8 个本地进程。节点 rank 为 0–3，本地 rank 为 0–7，全局 <code>WORLD_SIZE=32</code>。所有节点使用同一个可达的主地址与端口；站点绑定策略还须让每个启动器看见该节点分配的 8 张卡。</p>
+</details>
+<p class="muted">示例需要根据集群的 partition、GPU 参数、网络及环境配置调整。</p>
+<table>
+<thead><tr><th scope="col">命令</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><td>sinfo</td><td>节点及分区状态</td></tr>
+<tr><td>squeue</td><td>排队与运行任务</td></tr>
+<tr><td>sbatch</td><td>提交批任务</td></tr>
+<tr><td>srun</td><td>启动计算任务</td></tr>
+<tr><td>salloc</td><td>交互式申请资源</td></tr>
+<tr><td>scancel</td><td>取消任务</td></tr>
+<tr><td>sacct</td><td>历史任务与资源消耗</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="ray">Ray：分布式计算运行时</h2>
+<p>Ray 提供 Python Task、Actor 和 Object Store 等抽象，在已加入集群的机器之间分配逻辑资源。Ray 可运行于裸机、Slurm 或 Kubernetes（通过 KubeRay）。</p>
+<div class="layer l2"><b>Driver Program</b>Python / RL Controller</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="layer l3"><b>Ray Head</b>GCS / Raylet / Cluster Management</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="grid"><div class="tile"><b>Rollout Actor</b> GPU</div><div class="tile"><b>Training Actor</b> GPU</div><div class="tile"><b>Reward Actor</b> CPU / GPU</div><div class="tile"><b>Environment Actor</b> CPU</div></div>
+<details><summary>Ray Rollout Actor 伪代码</summary>
+<pre><code>import ray
+ray.init(address="auto")
+
+@ray.remote(num_gpus=1)
+class RolloutWorker:
+    def generate(self, prompt):
+        return model_generate(prompt)
+
+workers = [RolloutWorker.remote() for _ in range(8)]
+results = ray.get([w.generate.remote(p)
+                   for w, p in zip(workers, prompts)])</code></pre>
+</details>
+<p class="muted">伪代码假设已连接 Ray 集群，应用提供 <code>model_generate</code> 和 8 条 <code>prompts</code>。</p>
+<table>
+<thead><tr><th scope="col">组件</th><th scope="col">作用</th></tr></thead>
+<tbody>
+<tr><td>Ray Core</td><td>Task / Actor / Object Store</td></tr>
+<tr><td>Ray Data</td><td>分布式数据处理</td></tr>
+<tr><td>Ray Train</td><td>分布式训练</td></tr>
+<tr><td>Ray Serve</td><td>推理服务</td></tr>
+<tr><td>Ray Tune</td><td>超参数搜索</td></tr>
+<tr><td>RLlib</td><td>强化学习</td></tr>
+<tr><td>KubeRay</td><td>Ray 集群生命周期管理</td></tr>
+</tbody>
+</table>
+<details><summary>为什么 Actor 有可用 GPU 仍无法启动</summary>
+<p>Ray 的 GPU 数量是应用层的逻辑调度资源，实际设备可见性由底层集群和运行环境提供。Placement Group 可以整组预留资源，每个 bundle 仍必须由单个 Ray 节点满足。两台各空闲 4 GPU 的节点无法容纳一个要求 8 GPU 的 bundle；可先核对 worker 的实际可见设备、bundle 形状以及放置策略。只有应用支持拆分时，才将单个 bundle 改为多个。</p>
+</details>
+</section>
+
+<section>
+<h2 id="scheduler">GPU 专用调度机制</h2>
+<p>先区分队列准入、Pod 放置与进程组初始化。总空闲量等于请求量时，单节点容量与网络拓扑仍可能限制放置。例如 8 台节点各空闲 4 卡，可以凑出 32 张空闲卡，但没有一台能容纳一个要求 8 卡的 Pod。</p>
+<h3>Volcano · Gang Scheduling</h3>
+<p>32 卡训练要求 4 个 8 卡 Pod。普通调度可能导致部分 Pod 占用资源而其余 Pod 无法启动；成组调度可按最小成员或资源条件协调准入与放置。</p>
+<div class="nodes"><div class="node l3">Pod 1<br>8 GPU</div><div class="node l3">Pod 2<br>8 GPU</div><div class="node l3">Pod 3<br>8 GPU</div><div class="node pending">Pod 4<br>Pending</div></div>
+<div class="arrow">↓ Gang Scheduling</div>
+<div class="nodes"><div class="node l3">Pod 1<br>8 GPU</div><div class="node l3">Pod 2<br>8 GPU</div><div class="node l3">Pod 3<br>8 GPU</div><div class="node l3">Pod 4<br>8 GPU</div></div>
+<details><summary>复算 32 卡资源碎片与成组放置</summary>
+<ul>
+<li>8 台各剩 4 卡，总计 32 卡，能放下 0 个 8 卡 Pod。</li>
+<li>3 台各剩 8 卡、2 台各剩 4 卡，总计也是 32 卡。逐个调度可能先占满 3 台，第四个 Pod 仍在 Pending。</li>
+<li>4 台各剩 8 卡并且都满足拓扑约束，才具备同时放下 4 个 Pod 的条件。成组调度可以避免前三个 Pod 长期空等，资源碎片仍需调整节点分配。</li>
+</ul>
+</details>
+<h3>Kueue · 队列、配额和准入</h3>
+<p>Kueue 决定任务何时获得配额并被准入，实际 Pod 放置仍可由 K8s Scheduler 执行。支持队列、配额借用、公平共享、抢占及拓扑感知等能力。</p>
+<div class="bar quota-bar"><span>预训练 64</span><span>后训练 32</span><span>评测 32</span></div>
+<p class="muted">128 GPU 多租户配额示例，借用取决于策略。</p>
+<h3 id="mig-gpu">HAMi / MIG / MPS · GPU 共享</h3>
+<div class="grid"><div class="tile"><b>整卡分配</b>
+<div class="bar gpu-share-bar"><span>20 GB</span><span class="unused">60 GB 未使用</span></div></div><div class="tile"><b>共享分配（概念示意）</b>
+<div class="bar gpu-share-bar"><span>A 20</span><span>B 20</span><span>C 20</span><span>D 20</span></div></div></div>
+<table>
+<thead><tr><th scope="col">机制</th><th scope="col">区别</th></tr></thead>
+<tbody>
+<tr><td>MIG</td><td>支持的 GPU 上进行硬件级计算和显存隔离</td></tr>
+<tr><td>MPS</td><td>多 CUDA 进程共享执行资源</td></tr>
+<tr><td>Time-Slicing</td><td>分时复用，不提供独立显存隔离</td></tr>
+<tr><td>HAMi</td><td>软件层设备虚拟化与细粒度调度</td></tr>
+<tr><td>Run:ai Fractioning</td><td>GPU 共享及资源边界控制</td></tr>
+</tbody>
+</table>
+<h3>Run:ai / KAI Scheduler</h3>
+<p>Run:ai 是基于 Kubernetes 的 GPU 资源编排平台；KAI Scheduler 是 GPU 感知调度器，关注队列、公平共享、优先级、成组调度等。GPU 共享、资源管理与监控通常还需要其他组件配合。</p>
+<div class="callout">整卡独占通常适合大模型训练；共享适合小型推理、评测等场景。显存额度不等同于硬件级隔离，也不保证计算性能。</div>
+</section>
+
+<section>
+<h2 id="ecosystem">配套技术生态</h2>
+<details><summary>从进程组到 GPU 通信的排查顺序</summary>
+<ol>
+<li><strong>放置与设备可见性。</strong>先确认节点和容器已启动，核对 GPU 型号、节点拓扑、容器可见设备和每节点进程数。</li>
+<li><strong>Rendezvous。</strong>核对全局 rank 是否唯一、进程数是否齐全、所有进程是否使用同一可达地址与端口。进程成员未到齐时先看启动器和作业事件。</li>
+<li><strong>集合通信。</strong>成员齐全后仍卡住，检查 NCCL 日志里的网络接口、传输方式和拓扑。用小规模集合通信测试区分通信路径异常与进入训练步骤后的瓶颈。</li>
+<li><strong>训练数据路径。</strong>如果通信正常，再分别测数据读取、每步耗时和 checkpoint 保存及恢复，避免把 I/O 等待都归因于 GPU 利用率。</li>
+</ol>
+</details>
+<table>
+<thead><tr><th scope="col">领域</th><th scope="col">技术</th></tr></thead>
+<tbody>
+<tr><td>容器化</td><td>Docker / containerd / Apptainer</td></tr>
+<tr><td>GPU 管理</td><td>NVIDIA GPU Operator</td></tr>
+<tr><td>GPU 通信</td><td>NCCL / NVLink / NVSwitch</td></tr>
+<tr><td>跨节点网络</td><td>InfiniBand / RoCE / RDMA</td></tr>
+<tr><td>分布式存储</td><td>Lustre / Ceph / BeeGFS / JuiceFS</td></tr>
+<tr><td>对象存储</td><td>S3 / MinIO</td></tr>
+<tr><td>数据访问</td><td>HDFS / Alluxio</td></tr>
+<tr><td>监控</td><td>Prometheus / Grafana / DCGM</td></tr>
+<tr><td>日志</td><td>Loki / ELK</td></tr>
+<tr><td>工作流</td><td>Argo Workflows / Airflow / Kubeflow</td></tr>
+<tr><td>云算力编排</td><td>SkyPilot</td></tr>
+<tr><td>推理服务</td><td>KServe / Ray Serve / NVIDIA Dynamo</td></tr>
+</tbody>
+</table>
+</section>
+
+<section>
+<h2 id="roadmap">学习路线与技术选型</h2>
+<table>
+<thead><tr><th scope="col">优先级</th><th scope="col">主题</th><th scope="col">核心知识</th></tr></thead>
+<tbody>
+<tr><td>P0</td><td>K8s / Docker</td><td>Pod、Job、Service、镜像、Volume、GPU 申请</td></tr>
+<tr><td>P0</td><td>Ray / Slurm</td><td>Actor、Task、Placement Group、多机任务提交</td></tr>
+<tr><td>P1</td><td>KubeRay / GPU 调度</td><td>Gang Scheduling、拓扑、共享与队列</td></tr>
+<tr><td>P1</td><td>NCCL / verl</td><td>AllReduce、AllGather、ReduceScatter、训推权重同步</td></tr>
+<tr><td>P2</td><td>监控与容错</td><td>MFU、吞吐、Checkpoint、资源池化</td></tr>
+</tbody>
+</table>
+<h3>按场景选型</h3>
+<table>
+<thead><tr><th scope="col">业务场景</th><th scope="col">常见组合</th></tr></thead>
+<tbody>
+<tr><td>科研 / HPC 训练</td><td>Slurm + torchrun + FSDP / Megatron</td></tr>
+<tr><td>企业共享训练平台</td><td>K8s + GPU Operator + Kueue 或 Volcano</td></tr>
+<tr><td>Agentic RL</td><td>K8s 或 Slurm + Ray + verl + vLLM / SGLang + Sandbox</td></tr>
+<tr><td>在线推理</td><td>K8s + vLLM / SGLang + KServe 或 Ray Serve</td></tr>
+<tr><td>小型评测 / 推理共享</td><td>K8s + MIG / HAMi（按隔离要求选型）</td></tr>
+</tbody>
+</table>
+<h3 id="sources">官方文档入口</h3>
+<p><a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/">Kubernetes</a> · <a href="https://slurm.schedmd.com/gres.html">Slurm</a> · <a href="https://docs.ray.io/">Ray / KubeRay</a> · <a href="https://kueue.sigs.k8s.io/">Kueue</a> · <a href="https://volcano.sh/docs/concepts/podgroup/">Volcano</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/">NVIDIA GPU Operator</a> · <a href="https://project-hami.io/">HAMi</a> · <a href="https://verl.readthedocs.io/">verl</a> · <a href="https://github.com/kai-scheduler/KAI-Scheduler">KAI Scheduler</a> · <a href="https://docs.pytorch.org/docs/stable/elastic/run.html">PyTorch torchrun</a> · <a href="https://docs.ray.io/en/latest/ray-core/scheduling/placement-group.html">Ray Placement Groups</a> · <a href="https://docs.nvidia.com/datacenter/tesla/mig-user-guide/">NVIDIA MIG</a> · <a href="https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-sharing.html">GPU Time-Slicing</a></p>
+</section>
+<p class="muted">架构、资源配额与启动配置均为教学示例，未在生产集群运行。</p>
+</main>
+</body>
+</html>
