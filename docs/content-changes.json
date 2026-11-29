@@ -546,8 +546,8 @@
     },
     {
       "source": "content/series/llm-architecture/s05_hybrid_architectures.html",
-      "sha256": "f2f3b05eb962478c81049705b36de6a9be47ea67b967b5c1572ba75bf6082a33",
-      "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
+      "sha256": "d58d8ba0270c9e07f9d81ddbd42b16c8e69cfd86ea0897cd37740c555385dea6",
+      "reason": "Use direct section titles and preserve the rendered anchors. 混合架构学习路线：用同一个外积状态串联写入、查询、遗忘和覆盖；新增流程与对照表，分点解释 SSM 的单步与分块执行。",
       "reason": "逐页审阅：外积、衰减/delta、Mamba/SSD、混合层、分支恢复与对照全部审阅。原理与算例：状态外积；遗忘与定向覆盖反例；SSM标量状态。精简与证据：经验精炼，有限状态压缩边界保留，cache与恢复不自动等价。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用SSM前缀、两分支、错误共享、重放、截窗和换参数的完整数值链说明状态恢复，链接partial rollout主讲。 图示补充审阅：Revised two misleading layouts, retaining all recursive derivations and restoration tables. Static preservation plus exact SSM arithmetic and default-visible diagram checks passed. No model recovery implementation or browser test claimed.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（t=1,2,\\ldots、i=1,\\ldots,t、k_i,v_i、i、S_t\\in\\mathbb R^{d_v\\times、t），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：外积、衰减/delta、Mamba/SSD、混合层、分支恢复与对照全部审阅。原理与算例：状态外积；遗忘与定向覆盖反例；SSM标量状态。精简与证据：经验精炼，有限状态压缩边界保留，cache与恢复不自动等价。"
     },
