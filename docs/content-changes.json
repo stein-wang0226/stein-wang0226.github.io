@@ -226,7 +226,8 @@
     },
     {
       "source": "content/series/dlm-survey/s00b_flow_sde.html",
-      "sha256": "1e624b9bafb9a5ef1ae1d4a1d7b5e53ce8fee043c3daa4550426b3250a58a7c8",
+      "sha256": "d87c7043e5f2fc14b51fdbc4c17f79ecfc0f5d6c2cca2590b3b937fa47a97cd0",
+      "readability_update_20261129": "Group path, velocity and distribution definitions before use; state the nonzero denominator condition and remove a repeated explanation.",
       "visual_revision_reason": "2026-11-15: add Flow Matching endpoint/path/velocity/integration diagram with explicit time convention; retain equations.",
       "reason": "逐页审阅：时间、ODE/SDE、路径、条件/边际、score、PF、OT、DDPM连接、训练、求解器与原附录A–F全部审阅。原理与算例：条件速度；方差分解证明；test-function连续性；Ito/FP；score抵消；VP极限与逆SDE。精简与证据：删除独立配对自动OT、一/少步必然、所有loss/网络等价；明确生成/前向时间、理想边际vs路径、空间无关g条件。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补可解析高斯例的条件监督、端点后验、边际速度、条件方差、回归梯度与Euler/解析输出对照，区分配对直线与推理场。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（y,x_t,\\epsilon\\in\\mathbb R、a_t,b_t、u_t(x\\mid y)、u_t(x)、u_\\theta、\\mathbb E[\\cdot\\mid x_t=x]），公式、标题、锚点与引用未改。",
       "prior_reason": "Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
@@ -610,7 +611,8 @@
     },
     {
       "source": "content/series/llm-training-lifecycle/s01_pretraining.html",
-      "sha256": "09043571c7605208eb31645dcd00828b4e5058de8a48c86241dd254323e92c85",
+      "sha256": "a9ed01dbe4876653cd34d4572a83619de48d8845b67c9e6fe167f08b3f0cdc2f",
+      "readability_update_20261129": "Replace repeated notation explanations with a packing boundary diagram while keeping definitions before the equation.",
       "reason": "逐页审阅：数据、CLM/FIM、预算、长上下文、恢复、阶段准入全部审阅。原理与算例：packing边界；6NT前向/反向来由。精简与证据：保真实token/重复/预算区别，工程结论分点、共同预算证据保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：补充Chinchilla损失模型、固定算力最优分配推导、符号与适用边界；增加scaling ladder流程、IsoFLOP与调度偏差解释及面试追问。依据Kaplan与Chinchilla原论文；实验流程为建议，未作训练复现。 分类与课程复查：补固定算力最优解、IsoFLOP/scaling ladder、μP/WSD机制与图；新增混合token、重复倍数与目标占比算例。 计算链路补充审阅：将打包概念例展开为四token可见矩阵、未shift目标mask、shift标签与有效分母；分别验attention隔离和跨文档目标屏蔽。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（k、j、U_j&gt;0、p_j,f_j、\\sum_kp_kf_k&gt;0、i=1,\\ldots,n），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：数据、CLM/FIM、预算、长上下文、恢复、阶段准入全部审阅。原理与算例：packing边界；6NT前向/反向来由。精简与证据：保真实token/重复/预算区别，工程结论分点、共同预算证据保留。"
     },

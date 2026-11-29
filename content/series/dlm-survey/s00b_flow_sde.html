@@ -4,8 +4,10 @@
 <h2 id="time">连续时间的核心：先定义概率路径</h2>
 <p><strong>FM 学所选路径的速度；score 模型学噪声分布的 log 密度梯度。</strong>二者可以在特定路径和动力学下连接，不代表任意损失、网络和采样器都一样。本节 FM 使用噪声 t=0、数据 t=1；DDPM/前向 SDE 使用数据到噪声，转换时显式反转时间。</p>
 <h3 id="conditional-path">条件路径 → 条件速度</h3>
-<p class="math-notation">\(y,x_t,\epsilon\in\mathbb R^d\) 分别为数据端点、路径状态和标准高斯噪声；\(a_t,b_t\) 是确定的标量路径系数，点号表示对连续时间求导。\(u_t(x\mid y)\) 是给定数据端点的速度，\(u_t(x)\) 是边际速度，\(u_\theta\) 是网络估计；速度与状态同维。\(\mathbb E[\cdot\mid x_t=x]\) 按与当前状态相容的端点后验平均，不是对所有端点等权平均。\(p_t(x)\) 是时刻 \(t\) 的边际密度，\(p_t(x\mid y)\) 是给定数据端点 \(y\) 的条件密度。</p>
-<p>取数据 y、噪声 ε，定义 \(x_t=a_ty+b_t\epsilon\)。路径条件分布为 \(\mathcal N(a_ty,b_t^2I)\)，沿同一噪声端点对时间求导：</p>
+<ul class="math-notation"><li><strong>路径：</strong>\(y,x_t,\epsilon\in\mathbb R^d\) 分别是数据端点、路径状态和标准高斯噪声；\(a_t,b_t\) 为确定的标量路径系数，点号表示对时间求导。</li>
+<li><strong>速度：</strong>\(u_t(x\mid y)\) 是条件速度，\(u_t(x)\) 是边际速度，\(u_\theta\) 是网络估计；它们与状态同维。</li>
+<li><strong>分布：</strong>\(p_t(x\mid y)\) 和 \(p_t(x)\) 分别是条件密度和边际密度。\(\mathbb E[\cdot\mid x_t=x]\) 按与当前状态相容的端点后验加权，而非对端点等权平均。</li></ul>
+<p>取数据 y、噪声 ε，定义 \(x_t=a_ty+b_t\epsilon\)。路径条件分布为 \(\mathcal N(a_ty,b_t^2I)\)；在 \(b_t\ne0\) 时，沿同一噪声端点对时间求导：</p>
 <div class="reading-math">\[\begin{aligned}
 \dot x_t&=\dot a_ty+\dot b_t\epsilon,\\
 u_t(x\mid y)&=
@@ -48,7 +50,7 @@ u_t(x)&amp;=2+\frac{2t-1}{t^2+(1-t)^2}(x-2t),\\
 x_t&amp;=2t+\sqrt{t^2+(1-t)^2}\,z,\qquad z\sim\mathcal N(0,1).
 \end{aligned}
 \]</div>
-<p>第一式由上面的高斯条件期望得到；第二式是该边际ODE的解析轨迹，沿轨迹 \(z\) 固定。从 \(x_{0.5}=0\) 得 \(z=-\sqrt2\)，因此精确的 \(x_{0.6}=1.2-\sqrt{1.04}\approx0.180196\)。Euler得到0.2，单步误差约0.019804：即使速度场正确，有限步求解仍有误差。这里的 \(z\) 是固定轨迹坐标，不是每一步重新抽取的SDE噪声。</p>
+<p>第一式由上面的高斯条件期望得到；第二式是该边际ODE的解析轨迹，沿轨迹 \(z\) 固定。从 \(x_{0.5}=0\) 得 \(z=-\sqrt2\)，因此精确的 \(x_{0.6}=1.2-\sqrt{1.04}\approx0.180196\)。Euler得到0.2，单步误差约0.019804：即使速度场正确，有限步求解仍有误差。</p>
 <figure class="mechanism-map"><figcaption>从可采样训练监督，到不需要真实端点的推理</figcaption><ol class="mechanism-chain"><li><b>端点配对</b><small>(2,−2) → 路径点0、监督4</small></li><li><b>后验平均</b><small>同点所有配对 → 边际速度2</small></li><li><b>回归目标</b><small>条件方差2不改变最优输出</small></li><li><b>积分与核对</b><small>Euler 0.2；解析输出0.180196</small></li></ol></figure>
 <h3 id="continuity">ODE 的概率守恒</h3>
 <p class="math-notation">\(p_t\) 为时刻 \(t\) 的密度，\(\phi:\mathbb R^d\to\mathbb R\) 为光滑测试函数；\(\nabla\phi\) 是空间梯度，\(\nabla\cdot\) 是散度，\(\Delta\) 是拉普拉斯算子（各坐标二阶导数之和），\(\partial_t\) 是时间偏导。SDE 中 \(f_t\) 为漂移向量，\(g_t\) 为标量扩散系数，\(W_t\) 为 \(d\) 维布朗运动；概率流速度 \(u_t\) 与 SDE 漂移不同。</p>
