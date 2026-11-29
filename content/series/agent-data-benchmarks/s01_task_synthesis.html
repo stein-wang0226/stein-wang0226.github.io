@@ -14,6 +14,12 @@
 <p class="eyebrow">01 · Executable task synthesis · 2026-11-14</p>
 <h2>从“生成问题”到“生产可学习任务”</h2>
 <p class="lead">Agent数据合成的关键产物是一个可重复执行、结果可独立检查的任务系统。问题文本、依赖环境、初始状态、可见资源、solver权限、verifier和轨迹必须形成一致的合同；否则“失败”无法区分能力不足、环境损坏与验收错误。</p>
+<ol>
+<li><a href="#routes">选择合成路线</a>。先判断缺的是可靠环境、任务覆盖还是独立验收。</li>
+<li><a href="#contract">约定任务包与交接</a>。明确解题端接收什么，验收端如何独立检查。</li>
+<li><a href="#science">校准验收规则</a>。用参考结果、数值容差和负例检查判分。</li>
+<li><a href="#admission">分流训练数据</a>。按训练目标验收轨迹，固定评测集单独留出。</li>
+</ol>
 <figure>
 <object class="research-chart layers" type="image/svg+xml" data="../assets/research/agent-data-benchmarks/task-synthesis-flow.svg" aria-label="任务资料到环境验证校准与训练数据的流程"><p>资料与专家协议 → 可执行环境及task → 独立检查 → 受控episodes → CPT / SFT / RL准入；固定benchmark始终留出。</p></object>
 <figcaption>综合SWE-Gym、R2E-Gym、ScienceIDE与Harbor的机制整理，属于编辑归纳；不是本次已执行的流水线。</figcaption>
@@ -58,6 +64,16 @@
 <section id="contract">
 <h2>Harbor任务合同：让solver与verifier看到不同资源</h2>
 <p>Harbor提供运行与交接约定；它本身不是benchmark。任务包至少包括说明、配置、environment、参考solution与tests。<a href="index.html#ref-20">[20]</a> 将独立verifier放入干净sandbox时，必须显式交接允许的产物；不能假设solver随手写入的任意文件或运行状态自动出现在验收环境。<a href="index.html#ref-21">[21]</a></p>
+<figure class="mechanism-map" id="task-package-handoff">
+<figcaption>任务包从解题环境移交到独立验收</figcaption>
+<ol class="mechanism-chain">
+<li><b>冻结题面与初始环境</b><small>固定依赖、输入、任务版本和交付要求。</small></li>
+<li><b>在解题环境生成产物</b><small>解题器使用允许的资源，按题面提交文件或状态差异。</small></li>
+<li><b>按合同移交产物</b><small>只移交允许的产物。验收端按固定环境重新载入。</small></li>
+<li><b>独立判定并记录结果</b><small>验收器按冻结规则检查产物，记录通过、失败或运行异常。</small></li>
+</ol>
+<p class="mechanism-note">发布前分别用参考解、已知错误解和其他合法解校准同一套规则。</p>
+</figure>
 <pre><code>task/
   instruction.md          # solver可见：目标、输入、交付约束
   task.toml               # 环境 / agent / verifier资源与deadline
@@ -90,13 +106,18 @@ audit/                    # 此处为建议的审计伴随产物，非Harbor必�
 <div class="stage"><b>正 / 坏 / 变体校准</b><small>跨build重复、替代解<br>检测漏洞和过窄约束</small></div>
 </div>
 <h3>数值接近不等于科学结论成立</h3>
-<p class="math-notation">\(\hat y\) 为待验收数值，\(y_{\rm ref}\) 为同方法/输入/单位的参考值；\(|\cdot|\) 为绝对值。绝对容差 \(a\) 与 \(y\) 同单位，相对容差 \(r\) 无单位。后面 repair reward 中的 \(r\) 改指修复后的测试通过率，需按该处定义理解。</p>
-
-
-<div class="reading-math">\[
+<p>\(\hat y\) 是待验收数值，\(y_{\rm ref}\) 是同方法、输入和单位下的参考值，\(|\cdot|\) 表示绝对值。绝对容差 \(a\) 与参考值同单位，相对容差 \(r\) 无量纲。</p>
+<div class="reading-math" role="math" aria-label="绝对容差和相对容差">\[
 |\hat y-y_{\rm ref}|\le a+r|y_{\rm ref}|.
 \]</div>
-<p>\(a\)为绝对容差、\(r\)为相对容差。教学取\(a=0.01,r=0.02\)：参考100允许误差2.01，候选101.5通过；参考0允许误差0.01，候选0.02不通过。<strong>近零值依靠绝对项，不能只看相对误差。</strong>这些数值不是科学任务的已校准容差。</p>
+<table id="numeric-tolerance-example"><caption>同一容差规则下的常规值与近零值</caption>
+<thead><tr><th scope="col">参考值</th><th scope="col">候选值</th><th scope="col">实际误差</th><th scope="col">允许误差</th><th scope="col">判定</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>101.5</td><td>1.50</td><td>\(0.01+0.02\times100=2.01\)</td><td>通过</td></tr>
+<tr><td>0</td><td>0.02</td><td>0.02</td><td>\(0.01+0.02\times0=0.01\)</td><td>不通过</td></tr>
+</tbody>
+</table>
+<p>教学参数为 \(a=0.01,r=0.02\)。参考值为零时，允许误差完全由绝对项给出。实际任务的阈值按数据与判分协议校准。</p>
 <ul><li><strong>数值：</strong>同方法、单位和输入下逐字段比较；随机算法要固定seed并定义分布检验。</li><li><strong>不变量：</strong>检查单位、守恒、单调性和边界；接受不同实现也不放过物理约束。</li><li><strong>负例：</strong>指标接近仍可能来自泄漏或硬编码；用新输入、坏解与clean rebuild验证。</li></ul>
 <table><thead><tr><th scope="col">任务</th><th scope="col">有效性检查</th><th scope="col">科学检查</th><th scope="col">坏控制</th></tr></thead><tbody>
 <tr><td>数值程序repair</td><td>导入、运行、输出schema</td><td>边界值、误差、稳定性或守恒</td><td>常数输出、错单位、仅修一个test</td></tr>
@@ -104,11 +125,12 @@ audit/                    # 此处为建议的审计伴随产物，非Harbor必�
 <tr><td>科学数据分析</td><td>数据来源与预处理可追溯</td><td>统计假设、图表与研究产物一致</td><td>标签泄漏、错误聚合、无依据显著性</td></tr>
 <tr><td>加速任务</td><td>相同输入下结果正确</td><td>固定硬件、编译、warmup与重复timing</td><td>删计算、减精度超容差、缓存测试答案</td></tr>
 </tbody></table>
-<p>修复奖励式局部重用 \(r\)：现在它是修复后在同一冻结测试集合中的通过比例，\(f\) 是 faulty baseline 的通过比例，二者都在 \([0,1]\) 内且无量纲。\(R_{\rm repair}\) 是对尚未通过部分的进展归一化后、以 0 为下限的奖励；要求 \(f<1\)，分母 \(1-f\) 才为正。</p>
-<div class="reading-math">\[
-R_{\rm repair}=\max\left(0,\frac{r-f}{1-f}\right)\quad(f&lt;1).
+<p>修复进展按同一冻结测试集合计算。\(p_{\rm fix}\) 为修复后的通过比例，\(p_{\rm base}\) 为故障基线的通过比例，都在 \([0,1]\) 内。\(R_{\rm repair}\) 表示填补的原有通过率缺口，低于零时按零计。</p>
+<div class="reading-math" role="math" aria-label="归一化修复进展">\[
+R_{\rm repair}=\max\!\left(0,\frac{p_{\rm fix}-p_{\rm base}}{1-p_{\rm base}}\right)
+\quad(p_{\rm base}&lt;1).
 \]</div>
-<p>ScienceIDE中r为修复后测试通过比例、f为faulty baseline比例。若f=0.5、r=0.75，reward为0.5；它衡量可修复剩余部分的进展。f=1时没有有效缺陷，不能照算。Timeout、构建故障与graded failure分列，论文cohort结果不外推全科学领域。</p>
+<p>通过率从 \(0.50\) 升到 \(0.75\) 时，原有缺口为 \(0.50\)，填补了 \(0.25\)，所以奖励为 \(0.50\)。基线已全部通过时此式未定义。超时、构建故障和执行后未通过分别记录。</p>
 </section>
 <section id="erdos-pipeline">
 <h2>从 Erdős 数学题到可验证的 Lean 任务</h2>
@@ -194,8 +216,8 @@ split = train | validation | fixed_test</code></pre>
 <li>在固定外部benchmark上评测，按下一章协议报告版本、trials、uncertainty及成功成本。</li>
 </ol>
 <p>本次完成公开文献研究与方案归纳，以上实验未执行。继续阅读<a href="s02_benchmark_map.html">经典与前沿Benchmark地图</a>，确定最终测量对象和可信边界。</p>
-<details><summary>Oracle通过为什么还不能证明任务可靠？</summary><p>它只证明一条已知路径可达。还要让坏解失败、替代正确解通过，在干净环境重建，并检查泄漏和歧义。</p></details>
-<details><summary>绝对容差与相对容差为什么要同时存在？</summary><p>绝对项控制近零误差，相对项随结果规模调整；必须在同方法、单位与经验数值波动下校准，不能随意放宽直到所有方法通过。</p></details>
+<details><summary>Oracle 通过与任务可靠性</summary><p>它只证明一条已知路径可达。还要让坏解失败、替代正确解通过，在干净环境重建，并检查泄漏和歧义。</p></details>
+<details><summary>绝对容差与相对容差的分工</summary><p>绝对项控制近零误差，相对项随结果规模调整；必须在同方法、单位与经验数值波动下校准，不能随意放宽直到所有方法通过。</p></details>
 </section>
 <!-- READING:FRAGMENT:END -->
 </main>
