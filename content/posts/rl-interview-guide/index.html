@@ -2,9 +2,18 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>强化学习面试速查手册</title><link rel="stylesheet" href="/assets/site/training-lifecycle.css"></head>
 <body><main class="training-lifecycle">
-<p class="lead"><strong>先复述，再推导，再诊断。</strong>本页用于面试前复习；完整原理、逐步算例和六幅修订教学图集中在<a href="/llm-posttraining/">后训练与策略学习</a>。读过主讲后，用下面的卡片检验自己能否解释条件与反例。</p>
-<section id="symbols"><h2>符号：先说清每个量属于谁</h2>
-<p class="math-notation">\(t=0,\ldots,T-1\) 为决策步，\(T\) 为轨迹决策数，\(\theta\) 为 actor 参数；\(G_t\) 是回报，\(G\) 是同题候选数。</p>
+<p class="lead">沿一次策略更新复习强化学习。先识别训练数据，再说明反馈如何变成动作权重，最后用实验指标检查更新是否有效。完整推导与教学图见<a href="/llm-posttraining/">后训练与策略学习</a>。</p>
+<figure class="mechanism-map" id="rl-revision-flow">
+<figcaption>强化学习复习路线 · 数据、信号、更新与诊断</figcaption>
+<ol class="mechanism-chain">
+<li><b><a href="#core-concepts">辨认数据与反馈</a></b><small>先说样本由谁生成，以及反馈来自偏好、教师还是独立验收。</small></li>
+<li><b><a href="#symbols">构造学习信号</a></b><small>区分即时奖励、累计回报、状态价值和动作优势。</small></li>
+<li><b><a href="#pg-to-ppo">说明更新规则</a></b><small>选用对应算法，再交代比率、裁剪和样本平均的口径。</small></li>
+<li><b><a href="#reward">核对训练结果</a></b><small>用有效组率、策略偏移、留出成功率与资源用量定位问题。</small></li>
+</ol>
+</figure>
+<section id="symbols"><h2 id="reading-topic-15">符号：先说清每个量属于谁</h2>
+<p class="math-notation">\(t=0,\ldots,T-1\) 为决策步，\(T\) 为轨迹决策数，\(\theta\) 为 actor 参数；\(G_t\) 是从第 \(t\) 步起算的折扣回报，\(G\) 是同题候选数。</p>
 <p class="math-notation">\(h_t,a_t,r_t\) 分别是决策前历史、可控动作和即时奖励，\(r_k\) 是第 \(k\) 步的即时奖励；\(k\) 遍历从 \(t\) 到 \(T-1\) 的决策步，\(\gamma\in[0,1]\) 为时间折扣。</p>
 <p class="math-notation">\(\pi\) 为策略，\(Q^\pi(h,a)\) 是先在历史 \(h\) 执行动作 \(a\) 后的期望回报，\(V^\pi(h)\) 是按该策略平均动作后的状态价值，\(A^\pi\) 为两者之差。</p>
 <p class="math-notation">\(\rho_t\) 为同动作的新/旧概率比；clip 的 \(\epsilon\) 与 GRPO 分母的除零稳定常数分别定义。\(\mathbb E\) 表示按注明数据分布取平均，sg 表示保持数值并停止梯度。</p>
@@ -14,19 +23,21 @@
 <tr><td>\(\pi_b,\pi_{\rm old},\pi_\theta,\pi_{\rm ref}\)</td><td>实际采样策略、本批更新基准、当前策略、参考策略</td><td>old 与 behavior 在异步或不同推理后端下可能不相同</td></tr>
 <tr><td>\(\gamma,\lambda,\epsilon,\beta,G\)</td><td>时间折扣、GAE混合、clip宽度、KL系数、同题采样数</td><td>\(\lambda\) 不等于学习率；\(\beta\) 不等于clip；\(G\) 不等于global batch</td></tr>
 </tbody></table>
-<div class="reading-math" role="math">\[
-G_t=\sum_{k=t}^{T-1}\gamma^{k-t}r_k,\quad
-A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
-\rho_t=\frac{\pi_\theta(a_t\mid h_t)}{\pi_{\rm old}(a_t\mid h_t)}.
+<div class="reading-math" role="math" aria-label="折扣回报、优势和动作概率比">\[
+\begin{aligned}
+G_t&=\sum_{k=t}^{T-1}\gamma^{k-t}r_k,\\
+A^\pi(h,a)&=Q^\pi(h,a)-V^\pi(h),\\
+\rho_t&=\frac{\pi_\theta(a_t\mid h_t)}{\pi_{\rm old}(a_t\mid h_t)}.
+\end{aligned}
 \]</div>
 </section>
-<section id="core-concepts"><h2>先区分分类轴，再选择算法</h2>
+<section id="core-concepts"><h2 id="reading-topic-16">先区分分类轴，再选择算法</h2>
 <ul><li><strong>反馈来源：</strong>RLHF主要依赖人类偏好，RLAIF依赖AI反馈，RLVR依赖可验证结果；它们可以混合。</li>
 <li><strong>优化方式：</strong>PPO/GRPO使用rollout及奖励；标准DPO直接优化偏好对；OPD在学生访问的状态上取得教师信号。</li>
 <li><strong>数据复用：</strong>近期rollout有限复用与长期replay是不同设计。离线偏好训练也不等于Q-learning式off-policy RL。</li>
 <li><strong>资源选择：</strong>省critic不等于总成本一定低；还要计组内采样、教师、参考模型、环境与权重同步。</li></ul>
 </section>
-<section id="pg-to-ppo"><h2>算法卡：30秒说清机制与代价</h2>
+<section id="pg-to-ppo"><h2 id="reading-topic-17">算法卡：30秒说清机制与代价</h2>
 <table><thead><tr><th>算法</th><th>可复述的核心</th><th>条件与代价</th><th>推导</th></tr></thead><tbody>
 <tr><td>REINFORCE</td><td>对采样概率求导，用回报加权动作log-prob梯度</td><td>环境不依赖策略参数；终局奖励下采样方差可能很高</td><td><a href="/llm-posttraining/#posttraining-algorithms--policy-gradient">概率→梯度</a></td></tr>
 <tr><td>Actor-Critic / GAE</td><td>拟合value作baseline，用多步TD残差混合估计优势</td><td>baseline不依赖当前动作；bootstrap有偏差，terminal处理要正确</td><td><a href="/llm-posttraining/#posttraining-algorithms--baseline-proof">baseline</a> / <a href="/llm-posttraining/#posttraining-algorithms--ppo-gae">两步GAE</a></td></tr>
@@ -36,7 +47,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
 <tr id="opd"><td>OPD</td><td>学生生成历史，教师评价这些历史，训练学生缩小局部分布差</td><td>全词表KL、采样值估计和采样梯度不可随意互换</td><td><a href="/llm-posttraining/#posttraining-opd--why-on-policy">状态与梯度</a></td></tr>
 </tbody></table>
 </section>
-<section id="comparison"><h2>GRPO变体：沿改动位置记忆</h2>
+<section id="comparison"><h2 id="reading-topic-18">GRPO变体：沿改动位置记忆</h2>
 <table><thead><tr><th>位置</th><th>方法</th><th>记忆重点</th></tr></thead><tbody>
 <tr><td>采样与clip</td><td>DAPO</td><td>动态采样、非对称clip、token平均与过长处理是一组设计，不能只背clip-high</td></tr>
 <tr><td>优势与分母</td><td>Dr.GRPO</td><td>去std归一、使用固定长度分母；作用是改变难度与长度权重</td></tr>
@@ -46,7 +57,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
 </tbody></table>
 <p><a href="/llm-posttraining/#posttraining-algorithms--normalization">优势与长度</a>、<a href="/llm-posttraining/#posttraining-algorithms--ratio-methods">ratio与梯度</a>、<a href="/llm-posttraining/#posttraining-algorithms--single-rollout">单轨迹路线</a>在同一主讲页内相邻展开。</p>
 </section>
-<section id="paper-recipes"><h2>参数卡：记数值时一起记分母</h2>
+<section id="paper-recipes"><h2 id="reading-topic-19">参数卡：记数值时一起记分母</h2>
 <p><strong>唯一数值表：</strong><a href="/llm-posttraining/#posttraining-algorithms--paper-recipes">六套论文配方与12道参数追问</a>保留DeepSeekMath、R1-Zero、DAPO、Dr.GRPO、GSPO、CISPO的典型值、版本及缺失项。不同论文的数值不能拼成一套默认配置。</p>
 <table><thead><tr><th>参数</th><th>回答必须包含</th><th>调参后看什么</th></tr></thead><tbody>
 <tr><td>group size G</td><td>同prompt采样数；没有固定G=64或最低G=4的通用结论</td><td>有效组率、成功多样性、rollout成本</td></tr>
@@ -56,7 +67,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
 <tr><td>temperature / 最大长度</td><td>改变采样分布与探索；长度约束可能截断有效推理</td><td>有效组率、截断率、长度和单位成功成本</td></tr>
 </tbody></table>
 </section>
-<section id="reward"><h2>诊断卡：症状→原因→验证</h2>
+<section id="reward"><h2 id="reading-topic-20">诊断卡：症状→原因→验证</h2>
 <ul><li><strong>reward上升、留出成功不变：</strong>检查verifier泄漏、格式捷径与过拟合；抽查真实产物及新任务族。</li>
 <li><strong>相对优势大量为0：</strong>先看同题奖励是否全同；难度、探索和采样可能有问题，增KL不能补出信用信号。</li>
 <li><strong>KL突升、clip比例很高：</strong>查LR、数据复用、old/behavior版本及log-prob实现；clip不能独立保证更新安全。</li>
@@ -65,7 +76,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
 <li><strong>训练速度提高、成功成本变差：</strong>将教师、环境、失败尝试与重试计入成本，再比较同协议成功率。</li></ul>
 <p>完整诊断表见<a href="/llm-posttraining/#posttraining-algorithms--case-diagnosis">主讲诊断</a>；PRM、critic、verifier分工见<a href="/llm-posttraining/#posttraining-rewards--signal-types">奖励与信用</a>。</p>
 </section>
-<section id="faq"><h2>高频追问：遮住短答再说一遍</h2>
+<section id="faq"><h2 id="reading-topic-21">高频追问：遮住短答再说一遍</h2>
 <details><summary>baseline为何不改变期望梯度？</summary><p>给定历史，baseline与当前动作无关；score的条件期望为 \(\nabla\sum_a\pi(a\mid h)=0\)。它能改变方差，但任意baseline不保证降方差。actor把baseline当固定权重。</p></details>
 <details><summary>PPO正负优势时分别裁哪一侧？</summary><p>正优势超过 \(1+\epsilon_{\rm high}\) 后不再因这条策略项获得继续提高的收益；负优势低于 \(1-\epsilon_{\rm low}\) 后不再因继续降低获得收益。另一侧仍可有梯度；共享参数和其他loss也继续作用。</p></details>
 <details><summary>GRPO为什么省critic，为什么仍会无信号？</summary><p>通过同题奖励作baseline省去value训练；同组全对或全错时中心化优势为0。它是相对奖励估计，并非按名次排序。RLOO排除自身，有不同的有限G相关性。</p></details>
@@ -75,7 +86,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h),\quad
 <details><summary>规则奖励是否不可能被hack？</summary><p>规则依然可能被利用，例如删测试、伪造产物或只满足格式。需要独立verifier、隔离隐藏证据、完整产物检查与留出评测；KL和过程奖励都不能替代这些机制。</p></details>
 <details><summary>RL是否只能锐化底座能力？</summary><p>这是特定模型、任务、采样预算下的经验结论，不能当普适定理。比较pass@1与pass@k、状态可获得的信息和数据变化；环境交互改变问题设定，但不自动证明突破能力边界。</p></details>
 </section>
-<section id="classic-rl"><h2>经典旁支：与语言策略的关系</h2>
+<section id="classic-rl"><h2 id="reading-topic-22">经典旁支：与语言策略的关系</h2>
 <details><summary>TRPO、DQN、DDPG、TD3、SAC速查</summary>
 <table><thead><tr><th>方法</th><th>机制</th><th>面试边界</th></tr></thead><tbody>
 <tr><td>TRPO</td><td>在平均KL约束下优化局部代理；近似Fisher/Hessian与共轭梯度</td><td>PPO实现更简便，效果与速度仍要比较具体实验</td></tr>
@@ -94,8 +105,8 @@ L_Q&=\mathbb E[(Q_\phi(s,a)-\operatorname{sg}(y_{\rm DQN}))^2].
 \]</div>
 </details>
 </section>
-<section id="harness"><h2>把算法口述接回系统</h2><p><strong>一次完整回答：</strong>先定义任务和可控动作，再说反馈及优势如何取得，写目标与mask，解释采样和更新版本，最后给留出验收与成本。运行状态见<a href="/agent-harness-guide.html">Harness</a>，训练框架见<a href="/llm-posttraining/#posttraining-frameworks">后训练框架</a>。</p></section>
-<section id="sources"><h2>来源与原稿</h2>
+<section id="harness"><h2 id="reading-topic-23">把算法口述接回系统</h2><p><strong>一次完整回答：</strong>先定义任务和可控动作，再说反馈及优势如何取得，写目标与mask，解释采样和更新版本，最后给留出验收与成本。运行状态见<a href="/agent-harness-guide.html">Harness</a>，训练框架见<a href="/llm-posttraining/#posttraining-frameworks">后训练框架</a>。</p></section>
+<section id="sources"><h2 id="reading-topic-24">来源与原稿</h2>
 <p><a href="https://doi.org/10.1007/BF00992696">REINFORCE</a> · <a href="https://arxiv.org/abs/1707.06347">PPO</a> · <a href="https://arxiv.org/abs/1506.02438">GAE</a> · <a href="https://arxiv.org/abs/2402.03300">DeepSeekMath</a> · <a href="https://arxiv.org/abs/2305.18290">DPO</a> · <a href="http://incompleteideas.net/book/the-book-2nd.html">Sutton与Barto</a>。</p>
 <p>本文短答是基于主讲及原始文献的复习归纳。<a href="/legacy/rl-interview-guide.html">历史手册</a>保留原样内容；<a download href="/assets/archive/blog-before-learning-rework-20261115/posts/rl-interview-guide/index.html.txt">本轮改前原稿</a>可下载，原稿中的旧口径以当前主讲修订为准。</p>
 </section>
