@@ -46,13 +46,15 @@
     },
     {
       "source": "content/posts/my-work-protagent/full-report.html",
-      "sha256": "c17b7b989f1190ee398d6c60cb17991fb2aa1ed8f4b4df4ce806a82377d77fca",
+      "sha256": "5941ccf01fee177d00600bcde57858cd26a81bb40a80b10633aedf072c5230dc",
+      "formula_render_update_20261129": {"sha256_before": "c17b7b989f1190ee398d6c60cb17991fb2aa1ed8f4b4df4ce806a82377d77fca", "reason": "Render mathematical notation in explanatory prose while preserving the underlying derivations."},
       "reason": "逐页审阅：13节全部审阅。原理与算例：对数导数→去过去奖→step return→策略token，reward guard与全样本分母。精简与证据：四臂/配方同义表合并；原3SVG保持比，可放大；逐seed/阈值/γλ/PFUA表及来源保留；不再克隆导读三节。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：实际检查段落已有监督、回报、评测分母和复现限制，科学正文与原件保持。T10x仅将报告目录重置断点760px对齐既有单列布局850px，解除761–850px目录浮动吸顶对标题和正文的真实遮挡；未修改共享样式或历史统计。 变量前置定义：补y_i、i、y_i^*等首次使用前的说明，公式未改。",
       "prior_reason": "Approved learning rework: review 13 sections, expand policy gradient, step return, token objective, reward guard and scoring denominator; consolidate repeated tables, preserve fixed seed/PFUA/threshold evidence and original SVGs. Strict math, actual SVG width, no-JS and three-screen zoom checks passed; no model or biological reproduction."
     },
     {
       "source": "content/posts/my-work-dllm/full-report.html",
-      "sha256": "c95dfcc0192fcbeff8fcccdb35b06c28c32eccc2f5452feec831624e8fdec06a",
+      "sha256": "6dd5e9d6febcfe8138e0a11a2a76406e28bc3f2486175262d56bebcbc76460d0",
+      "formula_render_update_20261129": {"sha256_before": "c95dfcc0192fcbeff8fcccdb35b06c28c32eccc2f5452feec831624e8fdec06a", "reason": "Render mathematical notation in explanatory prose while preserving the underlying derivations."},
       "reason": "逐页审阅：全章节审阅。原理与算例：AR/吸收/块目标；ICL二次型配方、rank风险例；三OR mask；熵与affinity。精简与证据：修概念mask套用LM1B的错误；CLI按需，原3图保持比可放大；ARR表/SEDD差异/smoke范围保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x_i、i、z_i、y_R、\\epsilon），公式、标题、锚点与引用未改；窄屏下给受控任务四列表加40rem最小宽度，改为表内横向滚动。",
       "prior_reason": "Approved learning rework: review all sections, expand posterior square completion, rank-risk and threshold FLOPs, correct actual scatdit mask, convert pseudo formulas to LaTeX and fold configs. Preserve ARR figures with zoom and source-cell gaps; strict three-screen math/width/no-JS/zoom checks passed. No model experiment."
     },
@@ -197,7 +199,9 @@
     },
     {
       "source": "content/posts/transformer-decoder-flow/index.html",
-      "sha256": "28ae52339448ed1593dc92d8cd9dfdc85c2337c82bb26afe2edea2f7e169b4fa",
+      "sha256": "b39d5d90af352e5e1a8c7a512628ef38ce16eadffb818eaadb7adc37340f4b86",
+      "formula_render_update_20261129": {"sha256_before": "1ab1e2dd9628221fccd90ce456be18e673ec7e678021d1827626751dff63b187", "reason": "Render mathematical notation in explanatory prose while preserving the underlying derivations."},
+      "formula_visual_update_20261129": {"sha256_before": "28ae52339448ed1593dc92d8cd9dfdc85c2337c82bb26afe2edea2f7e169b4fa", "reason": "Render inline notation and add tensor-flow and KV accounting diagrams with stepwise explanations."},
       "overview_update_20261129": {"sha256_before": "5b6d2794e15c8a771967247d6f9c1453a9dea400ba56f68f48c711c9b35b2762", "reason": "Clarify the decoder algorithm and training versus generation paths before the existing complete examples."},
       "visual_revision_reason": "2026-11-15: add explicit training tensor flow and causal/shifted-label explanation; preserve layer formulas and PyTorch code.",
       "title_revision_reason": "2026-11-14 title audit: describe the actual forward-computation and tensor-dimension walkthrough in document title and h1; retain scientific text and interactive content.",
@@ -206,7 +210,8 @@
     },
     {
       "source": "content/posts/vlm-knowledge-interview/index.html",
-      "sha256": "cc95a8f001f73437b79ff05bae411c230688e552495110f72084a66de8cb0f0e",
+      "sha256": "fc6b8fa28e3d3b8883826edd89e637b932b4f826a6a55b5bba191e3ae47200de",
+      "formula_render_update_20261129": {"sha256_before": "cc95a8f001f73437b79ff05bae411c230688e552495110f72084a66de8cb0f0e", "reason": "Render the masked response-token notation in explanatory prose."},
       "visual_revision_reason": "2026-11-15: teaching chain, spatial transformation flow, worked examples, concise native interview cards and multiline local LaTeX.",
       "title_revision_reason": "2026-11-14 title audit: replace colloquial interview-experience wording with core knowledge and interview questions in title and h1; preserve questions, answers and sources.",
       "reason": "逐页审阅：六部分全部审阅：核心表示与目标、前沿路线、11问、3组代码、来源、掌握清单。原理与算例：patch/MLP/query形状与参数；CLIP/SigLIP梯度和两对算例；视觉条件反传；tiling/merge/视频预算；crop坐标；VCD、ColPali MaxSim；完整patch/projector/resampler/mask/tiling。精简与证据：删除跨论文榜单/无出处倍数，代表路线按需；修正336/14=576、SigLIP负例通信/O(N)、MLP最优/统一四阶段、M-RoPE三等分、VCD无图对比、不同图像不可互看及max12却15tiles；精确原稿和全部原链接继续保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing common visual pipeline did not show the materially different fusion/state-storage paths of concatenation, independent cross-attention and encoder-decoder. Added one local architecture comparison without duplicating formulas or altering historical tables/code.。 讲解连贯性续轮审阅：主体原理、完整算例与接口图已充分；只补平均loss可定义条件、padding二维逆映射和返回总数三个确证复算/接口缺口。 变量前置定义：补N、X_{\\rm patch}、W_p、E_{\\rm pos}、Z_0、i,j,k=1,\\ldots,N等首次使用前的说明，公式未改。",

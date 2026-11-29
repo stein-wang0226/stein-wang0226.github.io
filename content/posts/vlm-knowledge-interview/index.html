@@ -86,7 +86,7 @@ Q\in\mathbb R^{M\times d}.
 <ul><li><strong>MLP：</strong>映射维度、非线性适配；保 token 适合细节，但长输入昂贵。</li><li><strong>Q-Former / Perceiver：</strong>学固定 query 聚合；BLIP-2 与 Flamingo 的具体层结构/目标不同。</li><li><strong>spatial merge：</strong>按相邻 grid 重组再投影，常见 2×2→1；保局部结构仍可能丢细节。</li><li><strong>判断：</strong>LLaVA-1.5 支持简单 MLP 是有力基线，不能据此宣布连接器全局最优。等 encoder、数据、LLM 与视觉 token 预算做对照。</li></ul>
 <p>来源：<a href="https://arxiv.org/abs/2310.03744">LLaVA-1.5</a>、<a href="https://arxiv.org/abs/2301.12597">BLIP-2</a>、<a href="https://arxiv.org/abs/2204.14198">Flamingo</a>。</p>
 <h3 id="sec1-4">1.6 条件生成 loss：视觉标签被 mask，梯度仍能过去</h3>
-<p>图像 embedding、用户文本和历史观察组成条件 c，assistant 回答为 y，第 t 个回答 token 为 \(y_t\)。训练目标只在有效回答 token m_t=1 上计算 CE；视觉没有文本 label 不意味着 encoder 没有梯度，<strong>它通过后续回答对视觉条件的依赖接收反传</strong>，除非被冻结/detach。</p>
+<p>图像 embedding、用户文本和历史观察组成条件 \(c\)，assistant 回答为 \(y\)，第 \(t\) 个回答 token 为 \(y_t\)。训练目标只在有效回答位置 \(m_t=1\) 上计算交叉熵。视觉 encoder 可通过回答对视觉条件的依赖接收反传；冻结或 detach 时不更新。</p>
 <div class="reading-math" role="math">\[
 \begin{aligned}
 \ell_t&=-\log p_\theta(y_t\mid c,y_{\lt t}),\\
