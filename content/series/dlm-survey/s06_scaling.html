@@ -2,13 +2,30 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DLM Scaling：独立数据、复用与算力</title></head><body>
 <!-- READING:FRAGMENT:START -->
 <h2 id="scaling-budget">数据效率与计算效率是两个问题</h2>
-<p><strong>随机 mask 创造新的上下文视图，不创造新的独立事实。</strong>把 unique tokens U、总处理 tokens D、epochs E、参数 N 和实际 FLOPs C 分开；固定 U 时，可通过复用增加 D，但成本也随之增加。</p>
-<div class="reading-math">\[D=UE,\qquad C\approx\kappa ND.\]</div>
-<p>κ 是当前训练实现的近似常数；dense 的 6NT 估计只适用于相应假设，不能用于所有 MoE、长 attention 与 codec。示意 U=1B、E=100，则处理 100B tokens，并不等于见过 100B 不同 tokens。</p>
-<figure class="mechanism-map"><figcaption>Scaling 对照：先分清约束，再拟合趋势</figcaption><ol class="mechanism-chain"><li><b>固定独立数据</b><small>去重、tokenizer、任务切分</small></li><li><b>改变参数与复用</b><small>N、E、kernel、目标分开扫</small></li><li><b>实测训练计算</b><small>FLOPs、设备小时、有效目标</small></li><li><b>固定生成预算验收</b><small>质量与延迟共同报告</small></li></ol></figure>
+<p>随机掩码让同一批数据产生不同的条件重建任务。比较扩散与自回归训练时，需要分开记录独立数据、处理量和计算预算。</p>
+<ul>
+<li><strong>数据量</strong>。\(U\) 是去重语料的 token 数，\(E\) 是平均遍历次数，\(D\) 是实际处理的 token 总数。完整遍历同一批语料时，可用 \(D=UE\) 记账。</li>
+<li><strong>计算量</strong>。\(N\) 为参数量，\(C\) 为训练 FLOPs，\(\kappa\) 是在所用实现下每参数、每处理 token 的近似 FLOPs。稀疏专家、长序列注意力和额外编码器的成本需按实际实现计算。</li>
+</ul>
+<div class="reading-math" role="math" aria-label="训练数据处理量与计算量">\[
+D=UE,\qquad C\approx\kappa ND.
+\]</div>
+<figure class="mechanism-map" id="scaling-budget-comparisons">
+<figcaption>三种预算约束对应三种训练比较</figcaption>
+<ol class="mechanism-chain mechanism-options">
+<li><b>统一留出集和生成验收条件</b><small>按同一任务口径测质量，记录训练与生成两个阶段的开销。</small></li>
+<li><b>固定独立数据</b><small>固定语料和 tokenizer，调复用次数。例如 10 亿独立 token 遍历 100 次，处理量为 1000 亿 token。</small></li>
+<li><b>固定训练 FLOPs</b><small>在同一计算预算里交换模型规模与处理量，比较训练终点质量。</small></li>
+<li><b>固定设备和时间</b><small>固定硬件与可用时长，实际吞吐决定能处理多少 token。</small></li>
+</ol>
+<p class="mechanism-note">报告 \(U,D,C\) 与设备小时。相同独立数据或相同训练时间，各自回答不同的成本问题。</p>
+</figure>
 <h3 id="compute-optimal">幂律下参数量与训练 token 的最优配比</h3>
-<p class="math-notation">拟合式中 \(L\) 为验证损失，\(A,B\) 为正幅度，\(\alpha,\beta&gt;0\) 为幂律指数，\(L_\infty\) 为不可约项；它们不是扩散噪声日程。\(\kappa\) 是每参数、每 token 的近似计算系数，\(C\) 为固定 FLOPs 预算；opt 表示该拟合假设下的最优点，\(\propto\) 只表示幂次关系，不给出绝对配方。</p>
-<p>用常见经验形式 \(L=A N^{-\alpha}+B D^{-\beta}+L_\infty\)。在 C≈κND 下，把 \(D=C/(\kappa N)\) 代入，对 N 求导令零：</p>
+<p>在固定计算预算下，较大的模型会留给训练数据更少的计算。用验证损失的拟合式比较这两个方向。</p>
+<ul>
+<li>\(L\) 为验证损失，\(L_\infty\) 为拟合的不可约项。\(\alpha,\beta>0\) 是分别对应参数量和处理量的幂律指数，\(A,B\) 是对应的正系数。</li>
+<li>将 \(D=C/(\kappa N)\) 代入 \(L=AN^{-\alpha}+BD^{-\beta}+L_\infty\)，再对 \(N\) 求导。下标 \(\mathrm{opt}\) 表示这一拟合模型下的最优值，\(\propto\) 表示随预算变化的幂次关系。</li>
+</ul>
 <div class="reading-math">\[\begin{aligned}
 L(N)&=AN^{-\alpha}
 +B(\kappa/C)^\beta N^\beta+L_\infty,\\
@@ -17,11 +34,17 @@ L(N)&=AN^{-\alpha}
 N_{\rm opt}&\propto C^{\beta/(\alpha+\beta)},\\
 D_{\rm opt}&\propto C^{\alpha/(\alpha+\beta)}.
 \end{aligned}\]</div>
-<p>若 α=β，则 N、D 都随 \(\sqrt C\) 增长；<strong>这不是 N 随 \(\sqrt D\) 增长</strong>。指数、系数与不可约损失均要拟合；数据复用有收益饱和时，还需把 U 与 E 纳入模型，不能用 D 一项无限外推。</p>
+<table id="scaling-compute-allocation"><caption>预算增至 8 倍时的最优配比示例</caption>
+<thead><tr><th scope="col">教学设定</th><th scope="col">参数量 \(N_{\rm opt}\)</th><th scope="col">处理量 \(D_{\rm opt}\)</th></tr></thead>
+<tbody>
+<tr><th scope="row">\(\alpha=\beta\)</th><td>\(\sqrt8\) 倍</td><td>\(\sqrt8\) 倍</td></tr>
+<tr><th scope="row">\(\alpha=0.5,\ \beta=0.25\)</th><td>\(8^{1/3}=2\) 倍</td><td>\(8^{2/3}=4\) 倍</td></tr>
+</tbody></table>
+<p>两列倍率相乘都为 8。这些指数是教学取值。真实配比要拟合系数和指数；复用收益趋于饱和时，还要单独建模 \(U,E\)。完整的预算扫描方法见<a href="/llm-training-lifecycle/s01_pretraining.html#scaling-derivation">预训练的 Scaling Law</a>。</p>
 <h3 id="crossover">数据受限时的性能交叉与机制假说</h3>
 <ul><li><strong>现象：</strong>某个固定 U 的实验中，AR 可能早期收敛更快，而扩散在更多复用/计算后取得更好的留出结果。</li>
 <li><strong>机制假说：</strong>随机上下文改变条件重建任务；需对 mask、dropout、weight decay 与可见性分别消融。</li>
-<li><strong>比较条件：</strong>isoFLOP、iso-data 与 iso-time 是不同约束；固定数据但多用计算的优势不能称“计算更便宜”。</li>
+<li><strong>证据口径：</strong>阅读交叉点时同时记录数据、FLOPs 与停止规则。按<a href="#scaling-budget-comparisons">上图的约束</a>定位该结果支持哪一项比较。</li>
 <li><strong>外推限制：</strong>论文的 crossover、最优 epochs 或拟合指数仅属于测试范围；“513 vs 32”不是所有 DLM/AR 的复用上限。</li></ul>
 <h3 id="drafter-generalization">草稿器也需要泛化</h3>
 <p>草稿器要在未来用户请求与 target 条件下匹配 target。训练集上更接近 target，只说明拟合；过拟合可能降低留出请求的接受长度。<strong>高置信 token 优先解码是一种调度，不能据此断言过拟合是优势。</strong>按任务、长度和上下文报告接受长度与实际加速，避免只统计容易请求。</p>
