@@ -70,7 +70,11 @@
 </table>
 <p>这是结构与证据地图，表中active不是统一FLOPs单位，也不是部署显存。DeepSeek的查表参数、Qwen的host n-gram表、Step的视觉参数均单列；Nemotron的108个子模块不与Transformer block数直接横比。</p>
 <h3 id="deepseek-series">DeepSeek 系列：V4 的 CSA / HCA → V4.1-Flash 的 CED / CSA2</h3>
-<p>前序V4-Flash报告284B总量、13B active，以CSA稀疏读取和HCA高压缩dense读取混合；V4.1-Flash不是把旧缓存换成FP4这么简单，而是改用纯CSA2，并将40层分成20层causal encoder和20层decoder。主干552B、Engram另196B；prefill 8B / decode 16B active是CED执行路径口径。1017是后训练能力更新，未据此认定层表改变。来源：<a href="index.html#ref-2">[2] §1</a>、<a href="index.html#ref-1">[1] §2.1–2.3</a>、<a href="index.html#ref-40">[40]</a>。</p>
+<ul>
+<li><strong>V4-Flash</strong>。284B 总参数、13B 激活参数，混合使用 CSA 稀疏读取和 HCA 高压缩全量读取。<a href="index.html#ref-2">[2] §1</a></li>
+<li><strong>V4.1-Flash</strong>。20 层因果 encoder 接 20 层 decoder，主干统一使用 CSA2。主干 552B，另有 196B Engram。Prefill 8B 和 decode 16B 是各自执行路径的激活参数口径。<a href="index.html#ref-1">[1] §2.1–2.3</a></li>
+<li><strong>1017 更新</strong>。这一版本更新披露的是后训练能力。<a href="index.html#ref-40">[40]</a></li>
+</ul>
 <h4 id="deepseek-plan">主干、输入输出与真实层计划</h4>
 <table><thead><tr><th>对象</th><th>V4.1-Flash 固定报告 / 配置</th><th>张量与读取关系</th></tr></thead><tbody>
 <tr><td>文本与视觉入口</td><td>hidden 5120；ViT 32层、hidden 1024、16 heads、patch 14；2D-RoPE / RMSNorm / SwiGLU</td><td>图像经3×3 pixel-unshuffle将visual token缩至1/9，再由2层MLP投到5120，插入图像位置；文本embedding与视觉分支汇入同一主干</td></tr>
@@ -88,11 +92,20 @@
 <p class="model-source">依据<a href="index.html#ref-1">[1] §2.1–2.5、§3.2</a>及<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json">固定config</a>自制。省略投影head布局、mHC矩阵与GPU调度；两分支表示依赖，不保证实际并发。原论文 / 原图见<a href="s03_base_architecture.html#ced">CED专例</a>。</p>
 </figure>
 <h4 id="deepseek-residual">路由、残差与位置</h4>
-<p>文本与图像的路由correction bias分开更新，只影响选择，不替代原score混合权重；SwiGLU clamp为10。Single-Pass mHC扩为4路，以20步Sinkhorn处理混合约束，并使用上一block的input-mixing系数，融合pre-norm。报告的activation traffic 20d→10d只指该残差映射，不能写成总训练成本减半。Engram两个查表模块使用{2,3,4}-gram、8 hash heads和FP8，去掉原Engram的短卷积；推理host RDMA预取与RL rollout GPU驻留是不同放置策略。<a href="index.html#ref-1">[1] §2.1、§2.4.1、§3.1–3.2</a></p>
+<ul>
+<li><strong>专家路由</strong>。文本与图像分别更新路由校正偏置，原始分数仍用于混合权重。SwiGLU 的截断阈值为 10。</li>
+<li><strong>残差混合</strong>。Single-Pass mHC 扩为 4 路，用 20 步 Sinkhorn 处理混合约束，并复用上一 block 的输入混合系数、融合 pre-norm。令 \(d\) 为隐藏宽度，报告中的激活读写量从 \(20d\) 降至 \(10d\)，口径限于该残差映射。</li>
+<li><strong>Engram 查表</strong>。两个模块使用 2、3、4-gram、8 个哈希头和 FP8，省去原 Engram 的短卷积。推理用 host RDMA 预取，RL rollout 用 GPU 驻留。<a href="index.html#ref-1">[1] §2.1、§2.4.1、§3.1–3.2</a></li>
+</ul>
 <p><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json">固定config</a>登记YaRN factor 16、原始65536 / 最大1048576位置，普通RoPE theta 10000、压缩路径theta 160000，路由字段<code>scoring_func=sqrtsoftplus</code>。这些是发布checkpoint规格，不能反推所有训练阶段使用同一长度；其<code>compress_ratios</code>数组有43项，不将额外模块项算成43层主干。</p>
 <h4 id="deepseek-recipe">训练配方、推理成本与证据缺口</h4>
-<p>v1报告45T多模态预训练，从64K开始直接稀疏训练、无dense warmup，34T时扩到1M；batch固定100.6M tokens，warmup 2000 steps，学习率2.6e-4保持到28T、cosine降至40T的2.6e-5、再保持到45T。二维linear矩阵用Muon，Q/K按head处理；RMSNorm等用AdamW，embedding / head / Engram用momentum与Sinkhorn。主KV的FP4 QAT发生在post-training，局部KV为FP8，不代表全模型训练或权重都是FP4。<a href="index.html#ref-1">[1] §2.4、§3.1</a></p>
-<p>DSpark是独立投机支路：3 blocks、窗口128、并行预测5位置；预训练主干完成后先冻结主干训练drafter，再在post-training联合训练但draft loss不回传主干。global缓存890 B/token由格式及共享计划推得，SWA、Engram、weights、workspace和恢复IO另计；bounded replay 128不是bit-exact。报告没有提供同预算隔离全部新模块的完整因果消融，也没有本章负载下的完整显存 / Agent成功成本。本章未执行模型实验。详细字节推导和恢复路径见<a href="s03_base_architecture.html#cache">缓存专例</a>。</p>
+<ul>
+<li><strong>预训练日程</strong>。报告使用 45T 多模态 token，从 64K 上下文开始直接稀疏训练，在 34T 扩到 1M。每 batch 100.6M token，学习率 warm-up 2000 步，随后以 2.6e-4 保持到 28T，余弦衰减至 40T 的 2.6e-5，并保持到 45T。</li>
+<li><strong>优化器与缓存精度</strong>。二维线性矩阵用 Muon，Q/K 按 head 处理；RMSNorm 等用 AdamW，embedding、输出头和 Engram 用 momentum 与 Sinkhorn。主 KV 的 FP4 量化感知训练发生在后训练，局部 KV 为 FP8。<a href="index.html#ref-1">[1] §2.4、§3.1</a></li>
+<li><strong>投机解码</strong>。DSpark 含 3 个 block，窗口 128，并行预测 5 个位置。先冻结主干训练 drafter，再于后训练联合训练，draft loss 停止向主干反传。</li>
+<li><strong>推理成本口径</strong>。全局缓存按格式和共享层计划推得 890 B/token，局部窗口、Engram、权重、工作区和恢复 I/O 另计。尾部重放 128 个位置是近似恢复。报告中的实验与本章的推导分别见<a href="s03_base_architecture.html#cache">缓存专例</a>。</li>
+</ul>
+<p class="note">报告暂无隔离全部新模块的同预算消融，也未给出本章负载下的完整显存与 Agent 成功成本。本章未执行模型实验。</p>
 </section>
 <section id="state">
 <h2>先理解四条历史访问路径</h2>
@@ -103,8 +116,21 @@
 </figure>
 <ul><li><strong>MLA：</strong>缩小每token的缓存表示，条目仍随历史增长。</li><li><strong>GDN/KDA：</strong>将关联压入有限矩阵；global混合层仍保存KV。</li><li><strong>DSA/QSA/MSA：</strong>保留可检索历史，减少本次读取候选；索引与gather另计。</li><li><strong>SWA：</strong>直接读取窗口，远距离传播由多层结构与global层补充。</li></ul>
 <h3>GDN → KDA：从整体遗忘到按通道控制</h3>
-<p class="math-notation">以下 \(q_t,k_t\in\mathbb R^{d_k}\)、\(v_t,o_t\in\mathbb R^{d_v}\) 均为列向量；\(t\) 为 token 位置，\(\beta_t\) 为修正幅度。\(A_t,I\) 是 \(d_k\times d_k\) 矩阵，\(\alpha_t\) 为标量保留系数，\(\boldsymbol\alpha_t\) 为 key 通道保留向量，Diag 将它放到对角线。\(S_t\in\mathbb R^{d_k\times d_v}\) 是递归状态，\(S_{t-1}\) 为上一位置的同一状态，输出 \(o_t=S_t^\top q_t\)。此处状态方向是架构主讲中 \(d_v\times d_k\) 状态的转置，读取方向也随之转置。</p>
-<p>基础delta更新已在架构主讲展开。这里采用Kimi Linear的转置方向。GDN用标量遗忘；KDA将其扩成key通道的对角门控。<a href="index.html#ref-49">[49]</a> <a href="index.html#ref-48">[48] §2–3</a></p>
+<p>GDN 对整块旧状态使用一个遗忘系数，KDA 可分别控制各 key 通道。基础写入规则见<a href="../llm-architecture/s05_hybrid_architectures.html#gated-delta">混合架构章节</a>。<a href="index.html#ref-49">[49]</a> <a href="index.html#ref-48">[48] §2–3</a></p>
+<ul>
+<li><strong>输入与读出</strong>。\(t\) 为 token 位置，\(q_t,k_t\in\mathbb R^{d_k}\) 是 query 和 key，\(v_t,o_t\in\mathbb R^{d_v}\) 是 value 和输出，均为列向量。</li>
+<li><strong>状态形状</strong>。\(S_t\in\mathbb R^{d_k\times d_v}\) 是递归状态，\(S_{t-1}\) 是前一步状态。这里采用 Kimi Linear 的方向，即架构主讲中状态的转置。上标 \({}^\top\) 表示转置，读出为 \(o_t=S_t^\top q_t\)。</li>
+<li><strong>遗忘和写入</strong>。\(A_t,I\) 为 \(d_k\times d_k\) 矩阵，\(I\) 是单位矩阵，\(A_t\) 是定向修正的线性项，\(\beta_t\) 是修正幅度。标量 \(\alpha_t\) 或向量 \(\boldsymbol\alpha_t\) 控制保留量，\(\operatorname{Diag}\) 把向量放在矩阵对角线上。</li>
+</ul>
+<figure class="mechanism-map" id="gdn-kda-state-flow">
+<figcaption>GDN 与 KDA 的读写流程</figcaption>
+<ol class="mechanism-chain mechanism-compare">
+<li><b>同一个旧状态和当前输入</b><small>旧状态提供可保留的关联，当前 key 和 value 给出要写入的关联。</small></li>
+<li><b>GDN · 整体遗忘</b><small>整块状态乘同一个 \(\alpha_t\)，再沿当前 key 修正。</small></li>
+<li><b>KDA · 逐通道遗忘</b><small>每个 key 通道乘自己的保留系数，再沿当前 key 修正。若交换这两步，旧状态的变换一般会不同。</small></li>
+<li><b>写入新状态，再按 query 读取</b><small>两种路径都将更新后的状态用于本步读出和下一步递推。</small></li>
+</ol>
+</figure>
 <div class="reading-math" role="math" aria-label="GDN和KDA的递归状态公式">\[
 \begin{aligned}
 A_t&=I-\beta_t k_tk_t^\top,\\
@@ -114,7 +140,7 @@ S_t^{\rm KDA}&=A_t\operatorname{Diag}(\boldsymbol\alpha_t)S_{t-1}
                  +\beta_t k_tv_t^\top.
 \end{aligned}
 \]</div>
-<p><strong>顺序算例：</strong>取 \(k=(1,1)/\sqrt2,\beta=1\)，对角gate \(D=\operatorname{Diag}(1,0)\)。只看旧状态的变换：</p>
+<p><strong>逐通道遗忘的顺序算例</strong>。省略步号，令 \(k=(1,1)^\top/\sqrt2,\beta=1\)，\(A\) 为对应的线性修正项，\(D=\operatorname{Diag}(1,0)\) 为保留矩阵。\(AD\) 先遗忘再修正，\(DA\) 按相反顺序执行。</p>
 <div class="reading-math" role="math">\[
 A=\frac12\begin{bmatrix}1&-1\\-1&1\end{bmatrix},\quad
 AD=\frac12\begin{bmatrix}1&0\\-1&0\end{bmatrix},\quad
@@ -152,8 +178,12 @@ DA=\frac12\begin{bmatrix}1&-1\\0&0\end{bmatrix}.
 <p class="model-source">依据<a href="index.html#ref-45">[45] §2.1–2.3</a>与<a href="index.html#ref-46">[46] 固定config</a>自制。∥表示结构并行支路，不保证执行并发；QSA候选预算是2048 <strong>tokens</strong>，压缩比4后为512 blocks，不是2048 blocks。</p>
 </figure>
 <h3 id="qwen-state-residual">状态更新、GR 与 QSA 的分工</h3>
-<p>GDN的Q/K/V先短因果卷积，Q/K做L2 normalization；scalar decay保留旧状态，delta rule修正当前key对应的value，读取后经zero-centered RMSNorm与sigmoid输出gate。它把历史关联压进有限矩阵，不具备任意历史token的精确随机读取。QSA则保留global KV，由4 query index heads / 1 key head、head 128的indexer选择历史microblocks；未旋转key先平均池化再作partial RoPE，末尾不完整block补入main Attention。两条路径改变的对象不同。<a href="index.html#ref-45">[45] §2.1</a></p>
-<p>GR逐路RMSNorm，从全部4路预测elementwise read gate并平均得到module input；write gate每路为scalar，去掉mHC式的残差混合矩阵。GR融合并替代原pre-norm，不在图上再串联一个重复pre-norm。单个Layer 2的n-gram embedding增加查表容量，host prefetch降低等待的可能性，却仍受访问带宽与放置约束。<a href="index.html#ref-45">[45] §2.2–2.3</a></p>
+<ul>
+<li><strong>GDN 更新固定形状的序列状态</strong>。Q/K/V 经过短因果卷积，Q/K 做 L2 归一化。标量衰减和 Delta 写入后，读出经过 zero-centered RMSNorm 和 sigmoid 输出门。<a href="index.html#ref-45">[45] §2.1</a></li>
+<li><strong>QSA 从全局 KV 中挑选历史块</strong>。索引器含 4 个 query 头、1 个 key 头，头宽 128。未旋转 key 先平均池化，再做 partial RoPE。主 Attention 还读取末尾不完整块。<a href="index.html#ref-45">[45] §2.1</a></li>
+<li><strong>GR 控制四路残差的读写</strong>。对各路做 RMSNorm，从四路预测逐元素读取门，对门控后的各路表示取平均作为模块输入。每路写入门是一个标量，GR 同时承担原 pre-norm 的作用。<a href="index.html#ref-45">[45] §2.2–2.3</a></li>
+<li><strong>第 2 层的 n-gram 表</strong>。独立增加查表容量，host 预取的效果受带宽与放置方式影响。<a href="index.html#ref-45">[45] §2.2–2.3</a></li>
+</ul>
 <h3 id="qwen-recipe">配方与消融的实际条件</h3>
 <p>报告以Muon处理二维hidden矩阵；embedding、输出head、router及GR低秩投影保留AdamW，n-gram表使用不带weight decay的Adam，并重新拟合最优学习率 / batch。QSA在256K continued pre-training引入：先冻结主干，以dense Attention蒸馏indexer 1000 steps，LR 1e-3、每step 8×256K tokens，约2B tokens，再切换稀疏主干适配。报告测试1M能力不等于固定config默认上下文自动变成1M。<a href="index.html#ref-45">[45] §2.1.2、§3</a></p>
 <p>Attention消融用28层25B-A3B，400B tokens @4K + 80B @32K，固定每4层一个global槽，比较full、窗口128 SWA与GDN；GR另有25B-A3B / 560B对照。4倍optimal LR压力测试属于中等规模的特定设置，不能证明任何模型在4倍LR均稳定。7.6× prefill / 4.9× decode限QSA kernel：前者16K chunk / batch1，后者batch4 / next_n4，不是整个3.8的端到端速度。全部是团队消融，未独立重跑。<a href="index.html#ref-45">[45] 图5–6、§2.2、§3</a></p>
