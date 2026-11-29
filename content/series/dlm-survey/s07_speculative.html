@@ -1,32 +1,46 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DLM 解码：草稿、接受长度与成本</title></head><body>
 <!-- READING:FRAGMENT:START -->
-<h2 id="system-role">先区分“为 AR 做草稿”和“加速 DLM 自身”</h2>
+<h2 id="system-role">扩散草稿与扩散模型加速</h2>
 <table><thead><tr><th>问题</th><th>最终生成器</th><th>主要检查</th></tr></thead><tbody>
 <tr><td>DLM 作 AR drafter</td><td>由 target 的验证合同决定</td><td>草稿成本、proposal 概率、验证与提交</td></tr>
 <tr><td>减少 DLM 去噪调用</td><td>原 DLM 或新采样器</td><td>少步、并行、缓存是否改变分布/质量</td></tr>
 <tr><td>统一模型内协作</td><td>依模式与验证规则确定</td><td>共享参数不免除模式转换与状态刷新</td></tr>
 </tbody></table>
 <figure class="mechanism-map"><figcaption>草稿可以并行；验证后的提交仍按协议进行</figcaption><ol class="mechanism-chain"><li><b>已确认前缀</b><small>target 状态与条件</small></li><li><b>并行候选块</b><small>DLM 多位置预测</small></li><li><b>target 验证</b><small>计算条件分布，接受/校正</small></li><li><b>提交与刷新</b><small>保留已确认位置，丢弃未接受分支</small></li></ol><p class="mechanism-return">↶ 每轮的 draft、verify、commit 都计时，不只数 target 调用。</p></figure>
-<p>随机投机的标准接受概率为 \(\min(1,p(v)/q(v))\)，拒绝后需要正残差分布 \([p-q]_+\)；完整还原 target 的证明与三词表算例在<a href="/llm-serving/s02_parallel_quantization.html#speculation">服务章</a>。贪心前缀匹配与随机精确采样要分别说明。并行 DLM 若只给每位置边际 q，未必已经提供标准 sequential proposal 所需的条件分布。</p>
+<p>在同一已确认前缀下，\(v\) 是草稿候选，\(q(v)&gt;0\) 是草稿的条件概率，\(p(v)\) 是目标模型的条件概率。随机投机以 \(\min(1,p(v)/q(v))\) 接受候选，并在拒绝时按正残差修正。若扩散草稿只提供各位置的边际分布，还需验证它能否提供此协议所需的逐位置条件概率。<a href="/llm-serving/index.html#serving-parallel--speculation">验证规则与缓存恢复算例</a></p>
 <h3 id="acceptance">接受长度：用生存概率求期望</h3>
-<p class="math-notation">\(b\) 是草稿块长，\(K\in\{0,\ldots,b\}\) 是首个拒绝前接受的草稿数，\(k\) 为计数阈值；\(P(K\ge k)\) 是连续接受至少 \(k\) 个的概率。几何例中的 \(a\) 是固定、独立条件下的单位置接受率，区别于 signal 系数；实际提交数还可能包括 target 补出的 token。</p>
-<p>令 K 是草稿前缀中被接受的长度、最大 b。整数随机变量的尾和公式给出：</p>
+<ul class="math-notation">
+<li>\(b\) 是草稿块长，\(K\in\{0,\ldots,b\}\) 是首个拒绝前连续接受的草稿数。</li>
+<li>\(k\) 是计数阈值。\(P(K\ge k)\) 是至少连续接受 \(k\) 个的概率，\(\mathbb E K\) 是平均接受长度。</li>
+</ul>
 <div class="reading-math">\[\mathbb E K=\sum_{k=1}^{b}P(K\geq k).\]</div>
-<p>一般情况下，第 k 个接受事件依赖前缀，不能将每位置平均接受率直接相乘。若作独立、同接受率 a 的教学近似，则：</p>
+<p>下例假设每个位置在此前候选已全部接受的条件下，继续接受的概率恒为 \(a\)，因此 \(P(K\ge k)=a^k\)。实际条件接受率随前缀变化，需要根据轨迹统计。若 \(a=1\)，则整块接受，\(\mathbb E K=b\)。</p>
 <div class="reading-math">\[\mathbb E K=\sum_{k=1}^{b}a^k
 =\frac{a(1-a^b)}{1-a}\quad(a\ne1).\]</div>
-<p>取 a=0.8、b=4，期望接受 2.3616；若协议每轮另提交一个 target 校正/bonus token，则平均提交 3.3616。bonus 计数、EOS 与长度上限必须与报告口径一致。</p>
-<h3 id="cycle-cost">为什么接受 6 个 token 不等于快 6 倍？</h3>
-<p class="math-notation">\(N_{\rm committed}\) 是最终保留的 token 数，\(t_{\rm draft/verify/commit}\) 分别为一轮草稿、验证和提交恢复的时间；\(\mathbb E\) 按周期平均。\(t_{\rm per\ token},t_{\rm AR}\) 都是时间/token，两者相除才得到无单位的 speedup。</p>
+<h3 id="cycle-cost">周期耗时与解码加速比</h3>
+<ul class="math-notation">
+<li>\(N_{\rm committed}\) 是一轮最终提交数，包含接受的草稿及协议实际补出的目标模型 token。</li>
+<li>\(t_{\rm draft},t_{\rm verify},t_{\rm commit}\) 是一轮顺序执行的草稿、验证和提交恢复耗时。\(\mathbb E\) 按同一批完整周期平均。</li>
+<li>\(t_{\rm per\ token},t_{\rm AR}\) 分别是投机解码与普通自回归解码的单位 token 耗时。平均提交数与平均耗时均须大于零。</li>
+</ul>
 <div class="reading-math">\[\begin{aligned}
 t_{\rm per\ token}
 &=\frac{\mathbb E[t_{\rm draft}+t_{\rm verify}+t_{\rm commit}]}
 {\mathbb E[N_{\rm committed}]},\\
 \text{speedup}&=\frac{t_{\rm AR}}{t_{\rm per\ token}}.
 \end{aligned}\]</div>
-<p>教学例：draft 8ms、verify 25ms、commit 2ms、平均提交 5，平均 7ms/token；AR 10ms/token，对应 1.43×。batch 增大时 verify 可能变贵，draft 也可能争用 GPU；相同接受长度仍可没有加速。</p>
-<h3 id="quality">训练与选择：匹配目标，而非追求“过拟合”</h3>
+<figure class="mechanism-map">
+<figcaption>四 Token 草稿的提交量与耗时算例</figcaption>
+<ol class="mechanism-chain">
+<li><b>平均接受 2.3616</b><small>块长 4，条件接受率 0.8。四项尾概率相加。</small></li>
+<li><b>平均提交 3.3616</b><small>每轮额外提交 1 个目标模型 token。遇到拒绝时用于修正，全接受时用于继续生成。</small></li>
+<li><b>每轮平均耗时 35 ms</b><small>草稿 8 ms、验证 25 ms、提交与恢复 2 ms。</small></li>
+<li><b>每 Token 约 10.41 ms</b><small>35 ÷ 3.3616。普通解码若需 10 ms/token，此配置速度约为其 0.96 倍。</small></li>
+</ol>
+</figure>
+<p>算例假设每轮都有额外 token，并忽略 EOS 和长度上限。实测应按实际提交数计，耗时也要覆盖草稿、验证和恢复。阶段可重叠时，用完整周期的墙钟耗时。</p>
+<h3 id="quality">草稿训练与评测条件</h3>
 <ul><li><strong>DFlash / 扩散草稿：</strong>并行 block、target feature 条件、位置权重与训练分布；重点是留出接受长度和每轮开销。</li>
 <li><strong>MTP：</strong>多 token 监督与预测接口；既可串行模块也可并行头，是否精确由验证算法决定。</li>
 <li><strong>连续草稿：</strong>hidden MSE 与离散 token 质量之间有接口差异；单个失败配方不证明所有连续草稿无效。</li>
