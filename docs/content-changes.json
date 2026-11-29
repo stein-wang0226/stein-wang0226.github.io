@@ -540,8 +540,8 @@
     },
     {
       "source": "content/series/llm-architecture/s04_residual_norm_stability.html",
-      "sha256": "87f1ddaf90fc3d68a2435ffcdc2761c1b5341d567eac2af9255832b045898a83",
-      "reason": "逐页审阅：梯度、Norm、初始化/QK/长上下文、AttnRes/mHC与故障全部审阅。原理与算例：Pre/Post-Norm链式法则；LN/RMS算例。精简与证据：修免warmup绝对化；新残差增量归研究地图，基础与诊断集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将过时研究地图第07章提示改为本主题前沿残差机制，旧来源URL继续兼容。 图示补充审阅：Revised one insufficient bypass layout; kept stability checklist, full Jacobian/Norm derivations, numeric examples, and author metrics. Static preservation and default-visible unique-ID diagram checks passed. Build/browser checks deferred.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y_{\\rm pre},y_{\\rm post}、d、N,F、J_F,J_N,J_{\\rm pre},J_{\\rm、I、d\\times d），公式、标题、锚点与引用未改。",
+      "sha256": "25943719b9ee2a90d8dbd8bd1a09384eaeda8d1316c3f71b90fb0218751115b1",
+      "reason": "逐页审阅：梯度、Norm、初始化/QK/长上下文、AttnRes/mHC与故障全部审阅。原理与算例：Pre/Post-Norm链式法则；LN/RMS算例。精简与证据：修免warmup绝对化；新残差增量归研究地图，基础与诊断集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将过时研究地图第07章提示改为本主题前沿残差机制，旧来源URL继续兼容。 图示补充审阅：Revised one insufficient bypass layout; kept stability checklist, full Jacobian/Norm derivations, numeric examples, and author metrics. Static preservation and default-visible unique-ID diagram checks passed. Build/browser checks deferred.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y_{\\rm pre},y_{\\rm post}、d、N,F、J_F,J_N,J_{\\rm pre},J_{\\rm、I、d\\times d），公式、标题、锚点与引用未改。 残差与归一化：用并排流程分别呈现均值方向扰动和归一化手算，区分子层数与损失符号，明确 RMSNorm 对均值的实际影响。",
       "prior_reason": "逐页审阅：梯度、Norm、初始化/QK/长上下文、AttnRes/mHC与故障全部审阅。原理与算例：Pre/Post-Norm链式法则；LN/RMS算例。精简与证据：修免warmup绝对化；新残差增量归研究地图，基础与诊断集中本章。"
     },
     {

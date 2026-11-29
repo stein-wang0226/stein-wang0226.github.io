@@ -3,7 +3,7 @@
 <title>04 · 残差、归一化与稳定性</title><meta name="description" content="解释Pre/Post-Norm、RMSNorm、梯度直通、初始化与QK尺度，区分AttnRes和mHC的对象、约束与稳定性证据。">
 <link rel="stylesheet" href="../assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
 <!-- READING:FRAGMENT:START -->
-<p class="math-notation"><strong>读式约定：</strong>\(F\) 是 Attention/FFN 等残差分支，\(N\) 是归一化函数；\(J_F,J_N\) 是输出对输入的 Jacobian，\(I\) 是单位矩阵，\(\nabla_x L\) 是损失对表示的梯度。层号用 \(\ell\)，\(x_0,x_L\) 为首末层表示；\({}^\top\) 为转置。Norm 式的 \(g,b\) 是逐维可训练缩放和偏置，\(\varepsilon\) 为防止除零的常数，\(\odot\) 为逐元素乘法。</p>
+<p class="math-notation"><strong>读式约定：</strong>\(F\) 是 Attention/FFN 等残差分支，\(N\) 是归一化函数；\(J_F,J_N\) 是输出对输入的 Jacobian，\(I\) 是单位矩阵，\(\nabla_x\mathcal L\) 是损失对表示的梯度。层号用 \(\ell\)，\(x_0,x_L\) 为首末层表示；\({}^\top\) 为转置。Norm 式的 \(g,b\) 是逐维可训练缩放和偏置，\(\varepsilon\) 为防止除零的常数，\(\odot\) 为逐元素乘法。</p>
 <figure class="mechanism-map" id="norm-bypass-map"><figcaption>同一输入的两种残差布局：Norm 是否覆盖旁路</figcaption><ol class="mechanism-chain mechanism-compare">
 <li><b>输入表示 x</b><small>下面是两种替代布局，不是连续执行的两个子层。</small></li>
 <li><b>Pre-Norm：先规范分支</b><small>旁路：x → 加法<br>分支：x → Norm → F → 加法<br>相加后得到 x + F(Norm(x))。</small></li>
@@ -27,13 +27,26 @@ y_{\rm post}&=N(x+F(x)),\\
 J_{\rm post}&=J_N(x+F(x))(I+J_F(x)).
 \end{aligned}
 \]</div>
-<p>深度递推中 \(\ell=0,\ldots,L-1\) 索引残差子层，\(x_\ell\) 是入表示，\(J_\ell=\partial x_{\ell+1}/\partial x_\ell\)；\(x_0,x_L\) 是首末表示。原式沿用 \(L\) 同时记总层数和标量损失：下标/乘积端点中的 \(L\) 是层数，\(\nabla_x L\) 中的 \(L\) 是损失。方向例中的 \(c,a\) 是标量，\(\mathbf1\in\mathbb R^d\) 是全1向量。</p>
+<ul>
+<li><strong>跨层记号</strong>：\(L\) 是残差子层数，\(\ell=0,\ldots,L-1\) 是层号，\(x_\ell\) 是该子层的输入。\(x_0,x_L\) 是首末表示。</li>
+<li><strong>反向传播</strong>：\(\mathcal L\) 是标量损失，\(J_\ell=\partial x_{\ell+1}/\partial x_\ell\) 是该子层的 Jacobian。反传每过一层就左乘对应 Jacobian 的转置。</li>
+</ul>
 <div class="reading-math" role="math">\[
-\nabla_{x_\ell}L=J_\ell^\top\nabla_{x_{\ell+1}}L,\qquad
-\frac{\partial x_L}{\partial x_0}=J_{L-1}\cdots J_1J_0.
+\begin{aligned}
+\nabla_{x_\ell}\mathcal L&=J_\ell^\top\nabla_{x_{\ell+1}}\mathcal L,\\
+\frac{\partial x_L}{\partial x_0}&=J_{L-1}\cdots J_1J_0.
+\end{aligned}
 \]</div>
-<p><strong>方向例：</strong>LayerNorm对所有分量同时加常数不敏感，\(N(x+c\mathbf1)=N(x)\)，所以 \(J_N(x)\mathbf1=0\)。Pre-Norm中该方向仍可经显式残差传播。取 \(F(x)=ax\)，Post-Norm的输入均值方向则经Norm被消去。它解释路径差异，不意味着任意损失、方向或完整网络都不衰减。</p>
-<p>Pre-Norm 的残差分支给出了显式 I 路径，但完整 Jacobian 仍可能因其它项放大/衰减。Post-Norm 的所有路径经过 Norm 的 Jacobian。Xiong 等在均值场与初始化条件下分析了输出附近梯度和 warm-up，并报告其任务中的 Pre-LN 实验；不能推成“所有 Pre-Norm 都不需要 warm-up”。<a href="index.html#ref-6">[6] On Layer Normalization</a></p>
+<figure class="mechanism-map" id="norm-shift-map">
+<figcaption>沿均值方向扰动：同一个偏移经过两条不同路径</figcaption>
+<ol class="mechanism-chain mechanism-compare">
+<li><b>输入的每个坐标加上同一个常数</b><small>令 \(\mathbf1\) 是全 1 向量，\(c,a\) 为标量。这里取 LayerNorm \(N\) 和线性分支 \(F(x)=ax\)。</small></li>
+<li><b>Pre-Norm · 偏移经过残差旁路</b><small>分支输入 \(N(x+c\mathbf1)=N(x)\)。旁路仍带着 \(c\mathbf1\)，相加后的输出也增加 \(c\mathbf1\)。</small></li>
+<li><b>Post-Norm · 偏移在合流后被消去</b><small>相加后的各坐标共同增加 \((1+a)c\)。LayerNorm 去掉这次共同偏移，输出保持原值。</small></li>
+<li><b>对应的局部导数</b><small>\(J_{\rm pre}\mathbf1=\mathbf1\)，\(J_{\rm post}\mathbf1=0\)。这个比较只涉及指定方向和分支。</small></li>
+</ol>
+</figure>
+<p>完整 Jacobian 仍可能放大或衰减其他方向。Xiong 等对初始化附近梯度和 warm-up 的分析依赖具体模型与训练设置。<a href="index.html#ref-6">[6] On Layer Normalization</a></p>
 <figure><div class="flow">
 <div class="stage"><b>残差主路</b><small>x 直接参与相加<br>给表示/梯度短路径</small></div>
 <div class="stage"><b>模块输入</b><small>Norm 与初始化<br>控制尺度分布</small></div>
@@ -41,16 +54,30 @@ J_{\rm post}&=J_N(x+F(x))(I+J_F(x)).
 <div class="stage"><b>更新与恢复</b><small>梯度、optimizer、scheduler<br>checkpoint 与异常定位</small></div>
 </div><figcaption>稳定性检查的依赖链。图不表示这些因素可以分别带来确定比例的收益。</figcaption></figure>
 <p>现代模型可能采用 residual scaling、额外 Norm、深度相关初始化、多路残差与融合 kernel。阅读 config 时需找出真实的运算顺序，不能只按参数名称判断。</p></section>
-<section id="rmsnorm"><h2>RMSNorm 保留均值，主要调整幅度</h2>
+<section id="rmsnorm"><h2 id="reading-section-3">LayerNorm 与 RMSNorm 的中心化和缩放</h2>
 <section id="citation-sources-3" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1910.07467" title="Root Mean Square Layer Normalization · Zhang, Biao, Sennrich, Rico · 2019/10/16 · 1910.07467">RMSNorm</a>。</p></section>
-<p>\(i=1,\ldots,d\) 遍历单个 token 的隐藏坐标，\(x_i\) 是其分量；\(\mu,\sigma^2\) 是沿这 \(d\) 个坐标求出的均值和总体方差，分母为 \(d\)，不是 batch 数或样本方差的 \(d-1\)。\(g,b\in\mathbb R^d\) 是逐维缩放/偏置，\(\mathbf1\) 是全1向量，\(\varepsilon&gt;0\) 与平方统计量同尺度。LN 表示 LayerNorm；RMSNorm 不减均值，只按坐标平方均值缩放。</p>
+<ul>
+<li><strong>统计范围</strong>：\(x_i\) 是单个 token 的第 \(i\) 个隐藏坐标，\(i=1,\ldots,d\)。\(\mu,\sigma^2\) 是这 \(d\) 个坐标的均值和总体方差，\(r^2\) 是平方均值。</li>
+<li><strong>输出参数</strong>：\(g,b\in\mathbb R^d\) 是逐维缩放和偏置，\(\varepsilon&gt;0\) 稳定分母。\(\operatorname{LN}\) 表示 LayerNorm。</li>
+</ul>
 <div class="reading-math" role="math">\[
-\mu=\frac1d\sum_i x_i,\quad \sigma^2=\frac1d\sum_i(x_i-\mu)^2,\qquad
-\operatorname{LN}(x)=g\odot\frac{x-\mu\mathbf1}{\sqrt{\sigma^2+\varepsilon}}+b,\quad
-\operatorname{RMSNorm}(x)=g\odot\frac{x}{\sqrt{\frac1d\sum_i x_i^2+\varepsilon}}.
+\begin{aligned}
+\mu&=\frac1d\sum_i x_i,\qquad r^2=\frac1d\sum_i x_i^2,\\
+\sigma^2&=\frac1d\sum_i(x_i-\mu)^2,\\
+\operatorname{LN}(x)&=g\odot\frac{x-\mu\mathbf1}{\sqrt{\sigma^2+\varepsilon}}+b,\\
+\operatorname{RMSNorm}(x)&=g\odot\frac{x}{\sqrt{r^2+\varepsilon}}.
+\end{aligned}
 \]</div>
-<p><strong>数值例：</strong>\(x=[1,3]\)，取scale=1、bias=0，教学例忽略epsilon。LN均值2、方差1，输出[−1,1]；RMS的平方均值5，输出约[0.4472,1.3416]。两者都规范幅度，只有LN显式中心化。实际epsilon必须保留以处理零向量。</p>
-<p>RMSNorm 不显式减均值，计算较简洁；它不是 BatchNorm，也不意味着所有激活标准正态。ε、γ、统计累积精度和输出精度都影响行为。固定 Llama 源码先转 FP32、求平方均值、用 rsqrt，再转回输入 dtype；这说明低精度主干仍可能保留高精度统计。<a href="index.html#ref-6">[6] RMSNorm</a><a href="index.html#ref-8">[8] L53–67</a></p>
+<figure class="mechanism-map" id="norm-numeric-map">
+<figcaption>计算示例 · 对同一组坐标执行 LayerNorm 和 RMSNorm</figcaption>
+<ol class="mechanism-chain mechanism-compare">
+<li><b>输入 \(x=(1,3)^\top\)</b><small>取各维缩放为 1、偏置为 0。手算时略去 \(\varepsilon\)，实现里仍保留它。</small></li>
+<li><b>LayerNorm · 减均值，再除以标准差</b><small>均值为 2，中心化得到 \((-1,1)^\top\)。标准差为 1，输出仍为 \((-1,1)^\top\)。</small></li>
+<li><b>RMSNorm · 直接除以均方根</b><small>平方均值为 \((1^2+3^2)/2=5\)，两维同除以 \(\sqrt5\)，输出约为 \((0.4472,1.3416)^\top\)。</small></li>
+<li><b>读图要点</b><small>LayerNorm 将这个例子的输出均值移到零。RMSNorm 统一缩放两维，保留输入方向，均值也随之缩放。</small></li>
+</ol>
+</figure>
+<p>固定版本的 Llama 实现用 FP32 累积平方均值，再把归一化结果转回输入 dtype。<a href="index.html#ref-6">[6] RMSNorm</a> <a href="index.html#ref-8">[8] L53–67</a></p>
 <pre><code># 摘录自固定 Transformers v4.57.1 LlamaRMSNorm；Apache-2.0
 input_dtype = hidden_states.dtype
 hidden_states = hidden_states.to(torch.float32)
