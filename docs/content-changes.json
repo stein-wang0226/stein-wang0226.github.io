@@ -142,7 +142,8 @@
     },
     {
       "source": "content/posts/distributed-training-guide/index.html",
-      "sha256": "ffd0d517c11bf0eb116fd590cd2565db2015eca6858e5453abf251aa15269698",
+      "sha256": "7fab92d537b9a40998e82451dee53523067224eeae0754f094891ef7816d26af",
+      "overview_update_20261129": {"sha256_before": "ffd0d517c11bf0eb116fd590cd2565db2015eca6858e5453abf251aa15269698", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "visual_revision_reason": "2026-11-15: visualize the cumulative ZeRO state partition stages; preserve original configurations and code.",
       "reason": "逐页审阅：DeepSpeed/FSDP/Accelerate/MCore、LoRA、状态/通信与诊断全部审阅。原理与算例：固定进程组；分片/完整配置与恢复。精简与证据：删除无出处倍数排名；GPU示例未执行，框架代际与版本保留。",
       "prior_reason": "Add reading preparation; flag uncited 5.3 performance table without changing numbers. Complete approved 2026-11-14 note organization: preserve every original research unit, source/public anchor, original URL, citation and AUTO marker against docs/organization-audit-20261114.json; retain repeated passages and index directories in same-page frozen native details; add explicit mainline, prerequisites and current owner links. Catalog-driven chapter labels/navigation use the new order; numbered references stay unchanged. 2026-11-14 full-blog citation audit: add section-proximate original-paper/official-document links and make verified plain arXiv identifiers clickable without altering research units, formulas, code, original anchors or numbered references. Correct confirmed attribution/version issues or explicitly mark unverified numerical/causal claims; DFM/FS-DFM original erroneous explanation is retained in same-page frozen history. Link coverage is not experimental reproduction or a claim that all scientific assertions are verified."
@@ -196,7 +197,8 @@
     },
     {
       "source": "content/posts/transformer-decoder-flow/index.html",
-      "sha256": "5b6d2794e15c8a771967247d6f9c1453a9dea400ba56f68f48c711c9b35b2762",
+      "sha256": "28ae52339448ed1593dc92d8cd9dfdc85c2337c82bb26afe2edea2f7e169b4fa",
+      "overview_update_20261129": {"sha256_before": "5b6d2794e15c8a771967247d6f9c1453a9dea400ba56f68f48c711c9b35b2762", "reason": "Clarify the decoder algorithm and training versus generation paths before the existing complete examples."},
       "visual_revision_reason": "2026-11-15: add explicit training tensor flow and causal/shifted-label explanation; preserve layer formulas and PyTorch code.",
       "title_revision_reason": "2026-11-14 title audit: describe the actual forward-computation and tensor-dimension walkthrough in document title and h1; retain scientific text and interactive content.",
       "reason": "逐页审阅：公式/形状、cache/mask、参数账本与完整小模型全部审阅。原理与算例：NLL/attention；整段/逐token/多token缓存等价。精简与证据：修Llama3头型、SwiGLU计数、双shift、初始化/cache/device/mask；PyTorch2.8 CPU实现运行通过，非性能实验。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：从参考文章升为架构第2节；恢复embedding到loss、prefill到decode逐步形状推导，补齐两token的Norm/Attention/SwiGLU/head完整数值链；保留完整代码与原稿下载，修正warmup、mask、最终Norm、标签和采样边界。 讲解连贯性续轮审阅：只补0/1可见矩阵到加性mask的转换解释，防止照公式直接相加而泄漏未来；完整forward、手算、代码、图、来源和旧原稿入口均保留。 变量前置定义：补I、E、X_0=E[I]、X=X_{\\ell-1}、\\ell、U等首次使用前的说明，公式未改。",
@@ -375,7 +377,8 @@
     },
     {
       "source": "content/series/llm-serving/index.html",
-      "sha256": "2a8867bf43fbb7e9ac21647807098b221736cee230212a3e4fd1f3ba0c41804d",
+      "sha256": "fd8e1dc7073660d41763fdacb0b74f55994691a627f00d5f2533a07a62d1da11",
+      "overview_update_20261129": {"sha256_before": "2a8867bf43fbb7e9ac21647807098b221736cee230212a3e4fd1f3ba0c41804d", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：调度/加速/成本三问题、装配、掌握清单、固定实现。原理与算例：请求计算与状态交接。精简与证据：去旧三章目录与重复研究路线；实现版本说明保留。 完整算例与主题整合：把前沿diffusion投机章接在运行机制、精度与容量后，来源入口改为架构主讲与固定引用。 讲解连贯性续轮审阅：保留。系列入口已把输入状态、正确性、服务指标和章节职责接清，不增加重复主讲或第二张入口图。",
       "prior_reason": "逐页审阅：调度/加速/成本三问题、装配、掌握清单、固定实现。原理与算例：请求计算与状态交接。精简与证据：去旧三章目录与重复研究路线；实现版本说明保留。"
     },
@@ -425,7 +428,8 @@
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
-      "sha256": "a2ef88b0b41f3d0dc9446a6b27a8cd14d86c212145168320d097cc31896a8814",
+      "sha256": "46e0ac789cd32ce2ef6a7ab7c2f53031c61bfa396745e6451486c5c49f9d9f66",
+      "overview_update_20261129": {"sha256_before": "a2ef88b0b41f3d0dc9446a6b27a8cd14d86c212145168320d097cc31896a8814", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：在多教师/自蒸馏原节加入Agentic-OPD与ECOS；核对top-k、验证切分、命令监督、遗忘与额外成本。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta,\\bar\\theta、h、d_{\\bar\\theta}、\\pi_\\theta,\\pi_T、T、D），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。"
     },
@@ -483,7 +487,8 @@
     },
     {
       "source": "content/series/llm-architecture/s02_attention_position_cache.html",
-      "sha256": "bb0a55585e5495f1a7a87e0b254c0bc65219d759293bca497162a909e5160e6a",
+      "sha256": "603b5016229a9b933bd7ac38a9c0c856997196304095af3ff3b96470a220cd47",
+      "overview_update_20261129": {"sha256_before": "bb0a55585e5495f1a7a87e0b254c0bc65219d759293bca497162a909e5160e6a", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补齐单query从Q/K/V、整行softmax到两块最大值/指数和/加权和及输出的完整复算，解释两项同步重缩放与浮点边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q,k\\in\\mathbb R^{d_h}、\\ell=1,\\ldots,d_h、s、{}^\\top、s_j,p_i、j），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。"
     },
@@ -513,7 +518,8 @@
     },
     {
       "source": "content/series/agent-data-benchmarks/index.html",
-      "sha256": "c2f815bad500d3a9faa92378deae54a0d2211bee54db3e30b05cc51befb4ae2a",
+      "sha256": "4be5b5b2dd3d6a16f6f12eba353efb01947635742e016eaaea31418577de236c",
+      "overview_update_20261129": {"sha256_before": "c2f815bad500d3a9faa92378deae54a0d2211bee54db3e30b05cc51befb4ae2a", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：生命周期引入、对象职责、正文装配、掌握清单、原始来源。原理与算例：来源/环境/任务/verifier/多轨迹/留出关系。精简与证据：去旧四章目录与第二路线；52引用编号不改、清单按需。 完整算例与主题整合：任务生命周期末尾接入前沿合成、迁移与榜单审计，目录从四节变为五节，来源编号保持原命名空间。 讲解连贯性续轮审阅：表格表头作用域：入口承担对象关系与学习目标，详细算例已有对应章；仅给本页简单数据表列头补充显式 scope=\"col\"，表头文字、数据、结构、锚点与引用未改。",
       "prior_reason": "逐页审阅：生命周期引入、对象职责、正文装配、掌握清单、原始来源。原理与算例：来源/环境/任务/verifier/多轨迹/留出关系。精简与证据：去旧四章目录与第二路线；52引用编号不改、清单按需。"
     },

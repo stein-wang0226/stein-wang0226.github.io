@@ -12,6 +12,13 @@
 <p class="eyebrow">Stein’s Notes · Data &amp; evaluation · 2026-11-14</p>
 <h2>合成什么数据，才能测到真正的 Agent 能力</h2>
 <p class="lead">沿一条任务生命周期学习：生产可执行任务，明确科学操作，筛选训练轨迹，最后在独立任务上评测。本页既讲合同与统计原理，也保留来源和实验边界。</p>
+<figure class="mechanism-map"><figcaption>从来源到独立评测的任务生命周期</figcaption><ol class="mechanism-chain">
+<li><b>来源与输入</b><small>确定研究材料、环境与可复用数据</small></li>
+<li><b>任务合同</b><small>定义公开要求、产物和私有验收依据</small></li>
+<li><b>构造与校准</b><small>生成任务，验证可解路径与判分边界</small></li>
+<li><b>训练与评测</b><small>筛选轨迹，在独立任务上比较能力与成本</small></li>
+</ol><p class="mechanism-return">失败分析可反馈到任务设计；独立评测集与训练数据需要保持隔离。</p></figure>
+<p>设计思路是先明确要观察的能力和验收产物，再选择合成路线与数据来源。随后用 oracle、verifier 和对照实验检查任务是否可解、评分是否可靠，最后在独立研究组或任务上检验泛化。各章按这条链展开科学实例、训练方案和评测口径。</p>
 <p>在合同、评测和对照方法之后，<a href="#research-agent-data">前沿数据合成与迁移审计</a>继续比较NexForge、EvoSyn、ProgramGym等工作，解释它们分别扩展了什么生成空间。</p>
 <div class="callout"><strong>核心判断：</strong>可运行环境、独立验收、受控校准和固定留出集，是任务合成与评测共有的基础。更多任务、更高通过率或更长轨迹，都需要结合覆盖、预算和验证器质量解释。</div>
 <ul><li><strong>生产：</strong>来源、输入、环境、任务合同与独立verifier。</li><li><strong>理解：</strong>生物学重复、配对NB模型、contrast、BH与可复算产物。</li><li><strong>比较：</strong>研究组切分、单因素实验、配对差异、pass@k和失败分母。</li></ul>

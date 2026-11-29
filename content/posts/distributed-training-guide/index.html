@@ -5,6 +5,13 @@
 <link rel="stylesheet" href="assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
 <section id="overview"><h2>选框架前，先确认要切分什么</h2>
 <p><strong>本页用于实现与排查。</strong>状态容量、ZeRO推导、batch与普通/专家进程组在<a href="llm-training-lifecycle/#training-methods-systems--state-sharding">训练主题</a>主讲；这里保留 API、配置和故障定位。源码/API片段是参考，未在本机执行 GPU 集群训练。</p>
+<figure class="mechanism-map"><figcaption>一次分布式训练更新：数据、状态、通信与恢复</figcaption><ol class="mechanism-chain">
+<li><b>输入与进程组</b><small>切分样本，按拓扑组织数据、张量与流水线并行</small></li>
+<li><b>前向与反向</b><small>按需获取参数，计算激活与梯度</small></li>
+<li><b>同步与更新</b><small>归约梯度或梯度分片，更新对应参数及优化器状态</small></li>
+<li><b>保存与恢复</b><small>保存权重、优化器、进度与随机状态，按实际格式恢复</small></li>
+</ol><p class="mechanism-return">下一批数据重复此循环；具体通信时机、状态分片与进程组由框架配置决定。</p></figure>
+<p>算法思路是先明确每个 rank 持有哪些参数、梯度和优化器状态，再决定哪些状态需要复制、分片或卸载。DeepSpeed ZeRO 与 FSDP 主要围绕训练状态的分片和通信组织；Megatron 还将模型计算划入张量、流水线等并行域。下面的配置和算例分别说明这些选择如何落地。</p>
 <table><thead><tr><th>候选</th><th>适合的现有工作流</th><th>要核对的约束</th></tr></thead><tbody>
 <tr><td>DeepSpeed</td><td>HF/自定义训练，需要ZeRO或offload</td><td>JSON和Trainer参数、引擎初始化、保存与恢复</td></tr>
 <tr><td>FSDP</td><td>PyTorch/Accelerate，层级分片</td><td>版本、wrap/shard粒度、optimizer构造、state dict</td></tr>

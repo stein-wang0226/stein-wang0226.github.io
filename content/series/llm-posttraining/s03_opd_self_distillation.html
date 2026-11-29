@@ -20,6 +20,7 @@
 <div class="stage"><b>学生更新</b><small>KL 或蒸馏 policy gradient<br>teacher 分支 stop-gradient</small></div>
 <div class="stage"><b>学生独立执行</b><small>部署不提供答案和教师<br>真实 verifier 与能力回归</small></div>
 </div><figcaption>GKD 支持不同 divergence 和生成混合；MiniLLM 与 TML 给出 reverse-KL 蒸馏路径。并非所有 OPD 都使用同一种 loss。<a href="index.html#ref-28">[28]</a> <a href="index.html#ref-29">[29]</a> <a href="index.html#ref-30">[30]</a></figcaption></figure>
+<p><strong>算法思路：</strong>先用学生快照采样轨迹，保存每个动作前真实访问的状态；再在相同状态下取得教师信号，构造分布差异或采样动作的蒸馏权重；最后固定本批轨迹更新学生，再用更新后的学生采下一批。完整词表方法比较每个候选的概率，采样方法只使用已采动作的信号，两者的梯度和成本需要分别核对。下文依次展开目标、梯度、数值算例及异步边界。</p>
 <p>教学代码任务中，教师通常直接修空输入；学生却可能先改调用方，收到 <code>test_empty_input FAILED</code>。静态教师路径没有这个错误历史；OPD 的教师要在这个 prefix 上指出下一动作的分布。教师必须能理解学生的实际状态，不能悄悄换成一条理想历史。</p>
 <p class="math-notation">\(\theta,\bar\theta\) 分别是当前学生参数和生成本批轨迹的固定学生快照，\(h\) 是动作前 prefix，\(d_{\bar\theta}\) 是其访问 prefix 的分布；\(\pi_\theta,\pi_T\) 是学生和冻结教师的条件概率，下标 \(T\) 指 teacher。\(D\) 是选定的分布差异，\(\cdot\) 表示同一候选词表，\(\mathbb E\) 对访问 prefix 平均，\(L_{\rm OPD}\) 是本批固定访问分布的局部蒸馏目标。</p>
 <div class="reading-math" role="math" aria-label="OPD固定rollout分布目标">\[
