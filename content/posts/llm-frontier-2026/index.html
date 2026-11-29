@@ -179,8 +179,8 @@
 <a class="site-skip" href="#site-main">跳转到正文</a><nav class="site-nav" aria-label="主导航"><a class="site-brand" href="index.html">Stein <span aria-hidden="true">/</span> Stein’s Notes</a><div class="site-links"><a href="index.html">首页</a><a href="about/index.html">关于</a><a href="publications/index.html">论文</a><a href="notes/index.html" aria-current="page">笔记</a><a href="cv/index.html">CV</a></div></nav>
 <!-- SITE:NAV:END -->
 <section class="content-guide" aria-label="阅读准备">
-<h2 class="guide-title" id="frontier-evidence-bridge">动态速览如何成为可积累的知识</h2>
-<p>本页回答<strong>“新工作改了哪里，证据支持什么”</strong>。先看速览，再按问题查看技术变化；型号、日期与维护记录按需展开。基础推导在完整学习主线中集中讲解。</p>
+<h2 class="guide-title" id="frontier-evidence-bridge">前沿速览的阅读路线</h2>
+<p>先读<a href="#overview">本期速览</a>，再按<a href="#arch">架构</a>、<a href="#rl">强化学习</a>或<a href="#opd">在线蒸馏</a>进入对应主题。发布型号与维护记录适合按需查阅。</p>
 <ul class="tight"><li><strong>规格：</strong>区分总参数、激活参数、上下文上限与实际服务负载。</li><li><strong>结果：</strong>比较前固定版本、硬件、长度、预算、指标和计时边界。</li><li><strong>证据：</strong>发布事实、论文实验、厂商自报与传闻分别解释；同团队报告与仓库不算两份独立复现。</li></ul>
 <p><strong>快照边界：</strong>条目更新至 2026-11-10；本次学习重编未重新验证全部发布与性能断言。需要当前可部署规格时，须再核对条目的官方来源。</p>
 </section>
@@ -430,10 +430,16 @@
 <section id="citation-sources-7" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2502.17416" title="Reasoning with Latent Thoughts: On the Power of Looped Transformers · Saunshi, Nikunj, Dikkala, Nishanth, Li, Zhiyuan 等 · 2025/02/24 · 2502.17416">Latent thoughts theory</a>；<a href="https://arxiv.org/abs/2502.05171" title="Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach · Geiping, Jonas, McLeish, Sean, Jain, Neel 等 · 2025/02/07 · 2502.05171">Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach</a>。</p></section>
 
 <p><strong>Huginn</strong>在 3.5B 参数、800B 预训练 token 的论文设置中研究循环块：共享权重，反复更新潜在表示。增加迭代会增加计算与延迟，参数量不随迭代数增长；能运行更深也不保证更深时质量单调提高。</p>
-<div class="insight">
-    <div class="insight-title">与思维链（CoT）的本质区别</div>
-    <ul class="tight"><li><strong>循环深度：</strong>多次变换同一表示，计算中间状态不必变成文本 token。</li><li><strong>CoT：</strong>生成更多可见 token，再把它们用于后续计算；可见文字也不自动保证推理忠实。</li><li><strong>验证：</strong>同时看质量、延迟、停止策略和数值稳定性。共享梯度、稳定/发散算例见<a href="/dlm-survey/s11_loop_transformer.html#gradient">循环模型推导</a>。</li></ul>
-</div>
+<figure class="mechanism-map" id="recurrent-depth-and-cot">
+<figcaption>循环深度与文本思维链的计算路径</figcaption>
+<ol class="mechanism-chain mechanism-compare">
+<li><b>同一个输入前缀</b><small>两种方法都可以增加推理时计算，额外计算落在不同位置。</small></li>
+<li><b>循环深度 · 在潜在表示上迭代</b><small>输入表示经过同一组权重多次更新，最后再预测 token。增加迭代数会增加每步的计算。</small></li>
+<li><b>文本思维链 · 扩展生成序列</b><small>预测中间 token，把它追加到前缀，再生成后续 token。额外步骤体现在序列长度上。</small></li>
+<li><b>共同评估质量与延迟</b><small>记录停止策略，分别检查潜在迭代的数值稳定性和生成文本的推理忠实度。</small></li>
+</ol>
+<p class="mechanism-note">共享权重的梯度和收敛算例见<a href="/dlm-survey/s11_loop_transformer.html#gradient">循环模型专题</a>。</p>
+</figure>
 
 <div class="warning">
     <h3 class="insight-title">⚠️ 3.2 「GPT-6(Astra) 使用 Looped Transformer」= 传闻 <span class="pill rumor">RUMOR</span></h3>
@@ -526,9 +532,18 @@
 <h2><span class="num" style="background:var(--accent2);color:#fff">06</span> RL 算法前沿（GRPO 家族 / RLVR）</h2>
 <section id="citation-sources-15" data-citation-audit="20261114"><details><summary>相关原论文与官方资料（9 项）</summary><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2312.07104" title="SGLang: Efficient Execution of Structured Language Model Programs · Zheng, Lianmin, Yin, Liangsheng, Xie, Zhiqiang 等 · 2023/12/12 · 2312.07104">SGLang / RadixAttention</a>；<a href="https://arxiv.org/abs/2402.03300" title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · Shao, Zhihong, Wang, Peiyi, Zhu, Qihao 等 · 2024/02/05 · 2402.03300">GRPO / DeepSeekMath</a>；<a href="https://arxiv.org/abs/2501.12948" title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · DeepSeek-AI, Guo, Daya, Yang, Dejian 等 · 2025/01/22 · 2501.12948">DeepSeek-R1</a>；<a href="https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf" title="Reward shaping · 官方文档 / 原始出版页">Reward shaping</a>；<a href="https://docs.vllm.ai/en/latest/" title="vLLM official docs · 官方文档 / 原始出版页">vLLM official docs</a>；<a href="https://arxiv.org/abs/2507.18071" title="Group Sequence Policy Optimization · Zheng, Chujie, Liu, Shixuan, Li, Mingze 等 · 2025/07/24 · 2507.18071">GSPO</a>；<a href="https://arxiv.org/abs/2503.14476" title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale · Yu, Qiying, Zhang, Zheng, Zhu, Ruofei 等 · 2025/03/18 · 2503.14476">DAPO</a>；<a href="https://arxiv.org/abs/2503.20783" title="Understanding R1-Zero-Like Training: A Critical Perspective · Liu, Zichen, Chen, Changyu, Li, Wenjun 等 · 2025/03/26 · 2503.20783">Dr. GRPO</a>；<a href="https://arxiv.org/abs/2505.22617" title="The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models · Cui, Ganqu, Zhang, Yuchen, Chen, Jiacheng 等 · 2025/05/28 · 2505.22617">The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models</a>。</p></details></section>
 
-<p class="section-desc">读新算法先定位它改变<strong>采样、优势、比率、裁剪还是 loss 分母</strong>；名称相近并不意味着改动相同。</p>
+<p class="section-desc">同一条训练链上，算法可能更改采样、优势、概率比率、裁剪或损失归约。先定位变化发生在哪一步。</p>
 <!-- AUTO:INSERT:rl -->
 <p><strong>RLVR</strong>用可执行反馈优化策略；verifier 仍可能误收、误拒或被利用。GRPO 是常见无 critic 起点，后续变体主要处理估计权重、探索与系统偏差。</p>
+<figure class="mechanism-map" id="rl-update-flow">
+<figcaption>可验证奖励训练的更新链</figcaption>
+<ol class="mechanism-chain">
+<li><b>对同一输入采样多条回答</b><small>DAPO 的动态采样关注组内能否产生奖励差异。</small></li>
+<li><b>用 verifier 给分</b><small>GRPO 在组内形成相对优势，反馈依赖 verifier 的准确性。</small></li>
+<li><b>计算概率比率并施加裁剪</b><small>GSPO 改变比率的计算粒度，Clip-Higher 分别设置上下裁剪阈值。</small></li>
+<li><b>归约损失并更新策略</b><small>按序列还是按 token 平均，会改变不同长度回答的更新权重。</small></li>
+</ol>
+</figure>
 <div class="table-wrap">
 <table>
 <thead><tr><th>问题</th><th>表现</th><th>2025–26 修复</th></tr></thead>
@@ -541,7 +556,7 @@
 </div>
 <div class="insight">
     <div class="insight-title">DAPO 四技术（arXiv:2503.14476，ByteDance Seed/清华）</div>
-    <ul class="tight"><li><strong>裁剪与采样：</strong>Clip-Higher 解耦上下阈值；Dynamic Sampling 补充非全同奖励组，并增加采样成本。</li><li><strong>分母与截断：</strong>token-level loss 改变样本权重；overlong shaping 处理长度边界信号。</li><li><strong>面试定位：</strong><a href="/llm-posttraining/s02_rl_algorithms.html">后训练主讲</a>保留各变体推导、六套数值配方和参数诊断；不要把 Clip-Higher 当作行为分布校正。</li></ul>
+    <ul class="tight"><li><strong>裁剪与采样：</strong>Clip-Higher 解耦上下阈值；Dynamic Sampling 补充非全同奖励组，并增加采样成本。</li><li><strong>分母与截断：</strong>token-level loss 改变样本权重；overlong shaping 处理长度边界信号。</li><li><strong>完整推导：</strong><a href="/llm-posttraining/s02_rl_algorithms.html">后训练算法专题</a>提供数值配方与参数诊断，区分裁剪约束和行为分布校正。</li></ul>
 </div>
 </section>
 
@@ -552,6 +567,15 @@
 
 <p class="section-desc"><strong>OPD 的关键是学生访问的状态与教师接口。</strong>多教师版本再增加领域路由、冲突管理和遗忘检查。</p>
 <!-- AUTO:INSERT:opd -->
+<figure class="mechanism-map" id="opd-teacher-flow">
+<figcaption>多教师在线蒸馏的数据流</figcaption>
+<ol class="mechanism-chain">
+<li><b>学生生成轨迹</b><small>训练状态来自学生自己的前缀与采样结果。</small></li>
+<li><b>按领域选择教师</b><small>把学生的实际前缀交给对应教师评分。</small></li>
+<li><b>取得教师信号</b><small>接口可返回已采样 token 的对数概率，或返回前 k 个候选的分布。</small></li>
+<li><b>计算蒸馏损失</b><small>两种接口分别进入策略梯度估计和候选分布匹配。</small></li>
+</ol>
+</figure>
 <div class="update-entry">
     <time class="entry-date" datetime="2026-11-10">2026-11-10</time>
     <div class="card-title">MOPD 第 3.2 节：同一个 reverse-KL 目标的两种可落地 loss<span class="pill preprint">PREPRINT</span></div>
@@ -565,7 +589,7 @@
     </tbody>
     </table>
     </div>
-    <ul class="tight"><li><strong>PG 接口：</strong>teacher/student logprob 差作停止梯度的 token 信号，再按论文实施裁剪；有限采样与裁剪会影响估计。</li><li><strong>Top-k 接口：</strong>保留论文的质量修正项；只在候选集合对齐不保证集合外概率质量已对齐。</li><li><strong>比较对象：</strong>混域 RL 改训练任务，顺序 RL 改阶段，离线蒸馏改状态来源，参数合并改权重；应控制教师训练及服务成本。</li></ul>
+    <ul class="tight"><li><strong>PG 接口：</strong>teacher/student logprob 差作停止梯度的 token 信号，再按论文实施裁剪；有限采样与裁剪会影响估计。</li><li><strong>Top-k 接口：</strong>保留论文针对候选集合概率质量的修正项。候选集合内对齐后，集合外的分布仍可能不同。</li><li><strong>比较对象：</strong>混域 RL 改训练任务，顺序 RL 改阶段，离线蒸馏改状态来源，参数合并改权重；应控制教师训练及服务成本。</li></ul>
     <p style="margin-bottom:0" class="src-list">来源：<a href="https://arxiv.org/abs/2606.30406">MOPD arXiv:2606.30406 §3.2</a>。Qwen3-30B-A3B normalised score、MiMo-V2-Flash 部署与优于 Mix-RL / Cascade RL / Off-Policy Finetune / Param-Merge 的结论均为论文作者自报 <span class="pill self">SELF-REPORT</span>。</p>
 </div>
 
