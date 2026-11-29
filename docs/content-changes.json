@@ -467,9 +467,9 @@
     },
     {
       "source": "content/series/llm-posttraining/s05_frameworks_async.html",
-      "sha256": "69a2cd6bce09159ed8bb384928fd17eba60d013cff5b03ee7d394773f9324e33",
+      "sha256": "6b9f2f886752413e607a26643d9717a3ff9a4012f2781f5391509829e7baf6c5",
       "chapter_examples_20261129": {"sha256_before":"62460376a4eebc720d02493f9e93e21b7a074afe6f7d83c5c54c9067d5602b1e","reason":"Compare the two behavior denominators in the existing asynchronous handoff example."},
-      "reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用跨v7/v8采样与v8/v9训练的两段轨迹复算两类ratio、乘积/几何平均与clip顺序；说明逐段behavior分母和状态访问边界。 图示补充审阅：Add a layered handoff beside the existing ratio table. Keep numerical calculations, framework configurations, reference role and cache caveats unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、C_i、B_i、t_i、a_i\\in(0,1]、\\propto），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
+      "reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：用跨v7/v8采样与v8/v9训练的两段轨迹复算两类ratio、乘积/几何平均与clip顺序；说明逐段behavior分母和状态访问边界。 图示补充审阅：Add a layered handoff beside the existing ratio table. Keep numerical calculations, framework configurations, reference role and cache caveats unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、C_i、B_i、t_i、a_i\\in(0,1]、\\propto），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。 异步后训练：补章内路线，把行为、旧与当前概率改为独立输入图，用表格复算两段比率与错误分母，保留冻结说明。",
       "prior_reason": "逐页审阅：框架、配置映射、同步/异步、版本偏移、部分轨迹、Lightning/slime与成本全部审阅。原理与算例：策略/数值/完成顺序三偏移；旧KV跨权重边界。精简与证据：次要配置按需；固定源码与12类框架口径保留，三种偏差不混成token ratio。"
     },
     {

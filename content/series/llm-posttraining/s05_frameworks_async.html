@@ -14,6 +14,11 @@
 <section id="citation-sources-1" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1910.02054" title="ZeRO: Memory Optimizations Toward Training Trillion Parameter Models · Rajbhandari, Samyam, Rasley, Jeff, Ruwase, Olatunji 等 · 2019/10/04 · 1910.02054">ZeRO</a>；<a href="https://arxiv.org/abs/2304.11277" title="PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel · Zhao, Yanli, Gu, Andrew, Varma, Rohan 等 · 2023/04/21 · 2304.11277">FSDP</a>；<a href="https://docs.pytorch.org/docs/stable/fsdp.html" title="PyTorch FSDP API · 官方文档 / 原始出版页">PyTorch FSDP API</a>；<a href="https://www.deepspeed.ai/docs/config-json/" title="DeepSpeed official docs · 官方文档 / 原始出版页">DeepSpeed official docs</a>。</p></section>
 
 <p class="lead">训练节点更新权重，推理节点生成轨迹，环境执行动作，verifier 判结果，teacher / critic 提供额外信号。任务长度与服务速度不同，决定同步等待、异步缓存、并发配额和参数传输的成本。</p>
+<ol>
+<li><a href="#framework-map">框架与接入</a>。识别训练、采样和评分由哪些进程承担，再到<a href="#config-map">配置映射</a>核对配方。</li>
+<li><a href="#async">异步执行</a>。了解服务等待与轨迹排队，再看<a href="#three-policy">三类偏移与比率</a>。</li>
+<li><a href="#partial-rollout">暂停后的恢复</a>。检查历史、权重与缓存如何恢复，最后对照<a href="#compute">实际算力构成</a>。</li>
+</ol>
 <figure><div class="flow" aria-label="分布式后训练服务循环">
 <div class="stage"><b>采样服务</b><small>当前/旧版本模型<br>token IDs、behavior log-prob</small></div>
 <div class="stage"><b>任务与评分服务</b><small>工具环境、verifier<br>teacher / value / grader</small></div>
@@ -103,11 +108,21 @@ domain, difficulty_bucket, completion_order
 accepted_token_count, rejected_token_count, retry_reason</code></pre>
 </section>
 <section id="three-policy">
-<figure class="mechanism-map"><figcaption>异步RL的四个策略角色</figcaption><ol class="mechanism-chain">
-<li><b>behavior μ采样</b><small>实际token、模板、温度与版本</small></li><li><b>old πold计算基线</b><small>训练侧旧快照；不一定等于μ</small></li><li><b>current πθ更新</b><small>重算同一token；核对两段ratio</small></li><li><b>reference πref约束</b><small>独立KL锚点，不替代采样分母</small></li>
-</ol><p class="mechanism-return">↶ trainer 发布权重给 rollout；监控版本差、ratio、有效样本和墙钟成功成本。</p></figure>
 <h2>三类偏移：策略版本、数值实现、完成顺序</h2>
-<p class="math-notation">以下 \(h\) 是动作前历史，\(a\) 是已采动作，\(\mu\) 是真实生成分布，\(\pi_{\rm old}\) 是旧权重在训练端重算的分布，\(\pi_\theta\) 是当前 actor 分布；三者都在同一 token/历史上求概率。后面的并发式中 \(i\) 是任务域，\(C_i\) 是并发配额，\(\propto\) 表示仅给出比例关系。</p>
+<ul>
+<li>\(h\) 是动作前的历史，\(a\) 是实际采到的动作。所有概率均在同一个 \((h,a)\) 上比较。</li>
+<li>\(\mu\) 是实际行为分布，\(\pi_{\rm old}\) 是训练端使用旧权重重算的分布，\(\pi_\theta\) 是当前策略分布，\(\theta\) 为当前参数。\(\pi_{\rm ref}\) 是正则化用的参考策略。</li>
+</ul>
+<figure class="mechanism-map" id="async-policy-inputs">
+<figcaption>一个已采动作对应的三路概率</figcaption>
+<ol class="mechanism-chain mechanism-options">
+<li><b>固定历史和动作</b><small>训练端接收真实历史、已采 token 与行为版本。</small></li>
+<li><b>采样端保存 \(\mu(a\mid h)\)</b><small>沿用生成时实际采用的温度、截断与版本。</small></li>
+<li><b>训练端重算 \(\pi_{\rm old}(a\mid h)\)</b><small>用固定的旧快照，作为训练更新比的分母。</small></li>
+<li><b>训练端计算 \(\pi_\theta(a\mid h)\)</b><small>当前策略对同一动作的概率，作为训练更新比的分子。</small></li>
+</ol>
+<p class="mechanism-note">若使用 KL 正则，另由 \(\pi_{\rm ref}\) 提供参考概率。实际采样概率仍由采样记录给出。</p>
+</figure>
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://verl.readthedocs.io/en/latest/" title="verl · 官方文档 / 原始出版页">verl</a>。</p></section>
 
 <div class="reading-math" role="math" aria-label="三策略校正">\[
@@ -148,9 +163,17 @@ accepted_token_count, rejected_token_count, retry_reason</code></pre>
 <p class="mechanism-return">两线在同一动作/历史上汇合：current/old × old/μ → 选定目标的裁剪、过滤与聚合。权重发布连接 trainer 与 rollout，不连接 reference 与行为分母。</p>
 <p class="mechanism-note">概率沿用上表教学值；两线表示不同职责，不表示精确墙钟排程。只校正固定历史上的动作概率，不校正完成顺序或缺失任务；新权重不能默认沿用旧 KV。</p>
 </figure>
-<p>链路是<strong>精确历史与分段 behavior log-prob → old / current 重算 → 两段 ratio → 按选定目标裁剪、过滤和聚合</strong>。两可控动作的概率乘积之比为 \(1.2^2=1.44\)，而长度归一的几何平均为1.20；两者是不同学习权重。仅使用 current/old 的乘积为 \(16/11\approx1.454545\)，漏掉了校正因子 \(1.10\times0.90=0.99\)。工具观察不加入策略 token 乘积。</p>
-<p>如果把第一段分母错误地改成训练端v8的0.22，得到 \((0.24/0.22)(0.60/0.50)\approx1.309091\)。它不是这条轨迹的真实行为比；一个“最终版本v8”的标签无法重建第一段采样分布。</p>
-<details><summary>裁剪顺序为什么还要写进配方？</summary>
+<table id="async-ratio-denominators"><caption>同一条轨迹的比率聚合与分母对照</caption>
+<thead><tr><th scope="col">计算口径</th><th scope="col">代入</th><th scope="col">结果</th></tr></thead>
+<tbody>
+<tr><th scope="row">两个动作的真实行为比乘积</th><td>\(1.20\times1.20\)</td><td>\(1.44\)</td></tr>
+<tr><th scope="row">按动作数归一的几何平均</th><td>\(\sqrt{1.44}\)</td><td>\(1.20\)</td></tr>
+<tr><th scope="row">两段都只用训练端 old</th><td>\((12/11)\times(4/3)\)</td><td>\(16/11\approx1.454545\)</td></tr>
+<tr><th scope="row">只把第一段误替成训练端 old</th><td>\((0.24/0.22)\times(0.60/0.50)\)</td><td>约 \(1.309091\)</td></tr>
+</tbody>
+</table>
+<p>前两行是不同的聚合口径。第三行遗漏了 \(1.10\times0.90=0.99\) 的校正，第四行则用错了首段分母。工具观察参与后续历史，但不进入策略动作的概率乘积。</p>
+<details><summary>裁剪顺序与概率校正的算例</summary>
 <p>只演示标量运算，取区间[0.8,1.2]：先裁剪两个 current/old 比，再乘 old/μ，结果是[1.20,1.08]；先相乘再裁剪，得到[1.20,1.20]。因此“都做了校正和clip”不足以确定同一个目标。真实 PPO 还按优势符号取 min；本例不是 verl、GSPO 或任意框架的完整 loss。</p>
 </details>
 <p>检查时逐段核对 token IDs、采样温度/截断、prompt、权重与缓存版本、old/current快照及 loss 的操作顺序。上述乘积只说明固定历史上的动作概率代数；状态访问、域准入和完成顺序偏移仍需另外处理。</p>
@@ -162,7 +185,7 @@ accepted_token_count, rejected_token_count, retry_reason</code></pre>
 <div class="reading-math" role="math" aria-label="域并发预算示意">\[
 C_i\propto\frac{B_i\,t_i}{a_i}.
 \]</div>
-<p>\(B_i\) 是目标准入量、\(t_i\) 是平均任务耗时、\(a_i\) 是接受率；这是并发资源关系示意。目标量相同，某域耗时为另一域4倍、接受率只有其一半，维持同准入量约需8倍并发资源；实际还受队列、GPU与环境容量约束。</p>
+<p>若目标准入率相同，一个域耗时是另一个域的 \(4\) 倍，接受率为一半，则按此关系约需 \(4/(1/2)=8\) 倍并发。实际还受队列、GPU 与环境容量约束。</p>
 <div class="course-review"><p><strong>追问：importance ratio能消除所有异步偏差吗？</strong>它校正有支持的概率分布差异；不会自动恢复没进入batch的长任务，也不能修复错误token/template的log-prob。</p></div>
 <p>同时统计 dispatch、完成、接受和实际训练四层域占比。dynamic sampling、lag filter 和基础设施重试都会改变接受率；拒绝和等待成本算入总预算。</p>
 </section>
