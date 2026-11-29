@@ -530,12 +530,12 @@
     },
     {
       "source": "content/series/llm-architecture/s03_ffn_moe_routing.html",
-      "sha256": "214b376aa92b89b823a56f9cbd13c1bdbbfbfb21932368c1a68d173406f1a9c4",
+      "sha256": "0caddb3629077167e83fa1ba78edff17cd5e6573e5a3ddffdba6e93a67d5a602",
       "swiglu_visual_update_20261129": "Separate parameter and gating examples, show parallel SwiGLU projections and intermediate values, and retain the overflow heading anchor.",
       "mechanism_demo_20261129": {"sha256_before":"0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb","reason":"Add a capacity slider to the four-token top-2 dispatch example."},
       "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "readability_update_20261129": {"sha256_before": "af7ef2fa8f0b25543edb8bc23184bf9c453fd11f0152c83e766727b0b3881b72", "prior_recorded_sha256": "5dc6a0d0fa68f6020741fc6b202a02dfeef2fea94f15786d1451f539d12d53ac", "reason": "Organize the existing four-token example into input, routing and capacity steps, and diagram its three cross-rank paths. The prior recorded hash already differed from the source before this edit."},
-      "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。",
+      "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。 MoE 路由教学：用同一组 token 连接容量与通信，比较保留全部路径和丢弃溢出路径的前向数据量，前置索引与权重定义。",
       "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。"
     },
     {

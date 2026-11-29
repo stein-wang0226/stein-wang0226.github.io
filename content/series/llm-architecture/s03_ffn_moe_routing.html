@@ -51,24 +51,19 @@ u(x)&=xW_{\rm up},\\
 <p><code>LlamaMLP.forward</code> 将 <code>act(gate_proj(x))*up_proj(x)</code> 的结果送入 <code>down_proj</code>。专家实现还可能调整中间宽度、增加共享专家或加入 latent 投影。<a href="index.html#ref-8">[8] L143–156</a></p>
 </details></section>
 <section id="routing"><h2>Router 决定 token 走向哪些专家</h2>
-<p>\(s\in\mathbb R^E\) 是 router 给当前 token 的专家分数向量，TopK 返回最高 \(k\) 个分数的专家索引集合 \(I\)。\(y\in\mathbb R^d\) 是恢复到主干的输出，\(E_e(x)\) 和 \(E_{\rm shared}(x)\) 都是同维专家输出；\(g_e(x)\) 是选中路径的标量权重。此抽象式尚未限定权重归一方法，下面的算例才固定为沿专家轴 softmax、选中后再归一。</p>
+<ul>
+<li><strong>输入与选择</strong>。\(x\in\mathbb R^d\) 是一个 token 的隐藏表示，\(E\) 是可路由专家总数。\(s\in\mathbb R^E\) 是路由器输出的分数，\(I\) 是分数最高的 \(k\) 个专家的索引集合。</li>
+<li><strong>计算与合并</strong>。\(e\) 索引专家，\(E_e(x)\) 和 \(E_{\rm shared}(x)\) 是路由专家和共享路径的同维输出。\(g_e(x)\) 是选中路径的标量权重，\(y\in\mathbb R^d\) 是写回主干的结果。</li>
+</ul>
 <div class="reading-math" role="math">\[
 s=\operatorname{Router}(x),\quad I=\operatorname{TopK}(s),\qquad
 y=\sum_{e\in I}g_e(x)E_e(x)+E_{\rm shared}(x).
 \]</div>
-<p>\(E_e\)为路由专家；共享路径是否存在、gate的softmax/sigmoid、top-k后归一以及选择bias是否参与输出，均由实现定义。下面固定这些选择，把路由、输出、容量与通信接成同一批算例。</p>
-<p>token-choice 路由让每个 token 选择专家，容易造成专家收到的 token 数不均。专家数量 E、top-k、宽度 f、共享专家、层计划共同决定容量；“总参数 1T、激活 30B”并未描述 KV、router、通信、输出头或投机模块。</p>
-<figure><div class="flow">
-<div class="stage"><b>路由</b><small>hidden → scores<br>选择专家/记录 assignment</small></div>
-<div class="stage"><b>Dispatch</b><small>token 按专家重排<br>跨 EP 组 All-to-All</small></div>
-<div class="stage"><b>专家计算</b><small>local experts 执行 GEMM<br>处理 padding/负载不均</small></div>
-<div class="stage"><b>Combine</b><small>输出返回 token 位置<br>按 gate 权重汇总</small></div>
-</div><figcaption>专家并行的概念路径。单设备也要重排；不同实现可能采用 AllGather/ReduceScatter 或融合通信，并非一律同一 collective。</figcaption></figure>
-<details><summary>top-k 是可微的吗？</summary><p>离散选择本身通常不对所有候选传播普通连续梯度；选中路径的 gate 和专家参与训练，router 还可从辅助目标获得梯度。不同 straight-through、soft routing、loss-free balancing 的处理不相同。不能因为选择离散就说 router 完全不学习。</p></details>
+<p>各实现会选择不同的打分函数、归一化方式与共享路径。本章用同一批 token 串起<a href="#moe-full-example">专家选择与加权</a>、<a href="#moe-capacity-demo">容量限制</a>和<a href="#moe-payload-comparison">跨卡传输</a>。专家并行（EP）的通信实现也有多种，可使用 All-to-All、AllGather / ReduceScatter 或融合通信。</p>
+<details><summary>Top-k 选择与路由器梯度</summary><p>离散选择本身通常不对所有候选传播普通连续梯度；选中路径的 gate 和专家参与训练，router 还可从辅助目标获得梯度。不同 straight-through、soft routing、loss-free balancing 的处理不相同。不能因为选择离散就说 router 完全不学习。</p></details>
 <h3 id="moe-full-example">四 Token 专家路由算例</h3>
 <figure id="moe-topk"><img src="../assets/research/moe-topk.svg" width="420" height="335" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="token A 经过路由器进入专家 1 和 2，两路结果分别乘以三分之二和三分之一，再加总写回 A。专家 3 不处理 A。">
 <figcaption><strong>跟踪算例里的 token A。</strong>两个选中的专家都收到 A 的原始隐藏向量。权重乘在专家输出上，合并后的结果回到 A 的位置。灰色分支表示 A 跳过专家 3，专家 3 仍可处理本批的其他 token。按下文 top-2 算例自绘，稀疏门控机制见 <a href="https://arxiv.org/abs/1701.06538">Shazeer 等的 MoE 论文</a>。</figcaption></figure>
-<p><strong>输入与简化：</strong>下例跟踪同一批 token 的路由、输出和通信。</p>
 <ul>
 <li><strong>输入：</strong>四个二维行向量 \(x_A=(1,0),x_B=(0,1),x_C=(1,1),x_D=(2,0)\)。A–D 是 token 标签。</li>
 <li><strong>选择：</strong>3 个专家、每 token 选 top-2。路由矩阵 \(W_r\in\mathbb R^{2\times3}\)；先对专家分数做 softmax，再把选中权重重新归一化，log 使用自然对数。</li>
@@ -78,7 +73,7 @@ y=\sum_{e\in I}g_e(x)E_e(x)+E_{\rm shared}(x).
 W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 \qquad s=xW_r.
 \]</div>
-<p>\(W_r\) 是 \(2\times3\) 路由矩阵，log 为自然对数。对A，\(\exp(s)=(4,2,1)\)，softmax 得 \((4/7,2/7,1/7)\)；选择专家1、2后除以 \(6/7\)，得到权重 \(2/3,1/3\)。表中其余行按同一规则计算，选中顺序按分数从大到小。</p>
+<p>对 A，\(\exp(s)=(4,2,1)\)，softmax 得 \((4/7,2/7,1/7)\)；选择专家1、2后除以 \(6/7\)，得到权重 \(2/3,1/3\)。表中其余行按同一规则计算，选中顺序按分数从大到小。</p>
 <table><caption>路由计算 → 专家 assignment → 恢复 token 顺序</caption><thead><tr><th>输入</th><th style="position:relative"><span aria-hidden="true">\(\exp(s)\)</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">路由分数的指数 exp(s)</span></th><th>选中专家 / 权重</th><th>加权输出 \(y\)</th></tr></thead><tbody>
 <tr><td>A：(1,0)</td><td>(4,2,1)</td><td>1：2/3；2：1/3</td><td>\((2/3)x_A+(1/3)2x_A=(4/3,0)\)</td></tr>
 <tr><td>B：(0,1)</td><td>(1,4,2)</td><td>2：2/3；3：1/3</td><td>\((2/3)2x_B+(1/3)3x_B=(0,7/3)\)</td></tr>
@@ -99,14 +94,21 @@ W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 </div>
 <p>试着把容量调到 4。D 恢复来自专家 2 的那一路，输出回到 (2.4, 0)。</p>
 </div>
-<figure class="mechanism-map"><figcaption>跨 rank 的三条派发路径与返回</figcaption><ol class="mechanism-chain">
+<figure class="mechanism-map"><figcaption>Dropless 路由的三条跨 rank 路径</figcaption><ol class="mechanism-chain">
 <li><b>Rank 1 的输入</b><small>token B、D；本机持有专家 3</small></li>
 <li><b>发往 Rank 0</b><small>B→专家 2；D→专家 1 和专家 2</small></li>
 <li><b>本地专家计算</b><small>Rank 0 持有专家 1、2；每条路径处理一个二维向量</small></li>
 <li><b>返回并合并</b><small>结果返回 token 所在 rank，按 gate 权重合并</small></li>
-</ol><p class="mechanism-note">图只画跨 rank 的三条前向路径。Rank 0 还持有 token A、C；它们的本地 assignment 不计入网络传输。</p></figure>
-<ul><li><strong>Dispatch：</strong>三条路径各发一个二维 BF16 向量，payload 为 \(3\times2\times2=12\) B。</li>
-<li><strong>Combine：</strong>同形状返回另计 12 B。合计 24 B 仅为前向表示数据，排除 gate/索引元数据、对齐、协议与反向通信。</li></ul>
+</ol><p class="mechanism-note">图采用保留全部路径的方案。Rank 0 还持有 token A、C，它们的派发，以及 B 在 Rank 1 上发给专家 3 的派发，都在各自设备内完成。</p></figure>
+<p>下面按每条保留的远端派发发送一个二维 BF16 向量计量。BF16 每元素 2 字节，同形状的专家结果再回传一次。</p>
+<table id="moe-payload-comparison"><caption>同一批 token 的前向跨卡数据量</caption>
+<thead><tr><th scope="col">容量处理</th><th scope="col">保留的远端路径</th><th scope="col">派发</th><th scope="col">返回</th><th scope="col">合计</th></tr></thead>
+<tbody>
+<tr><th scope="row">Dropless</th><td>B→专家 2；D→专家 1、2</td><td>\(3\times2\times2=12\) 字节</td><td>12 字节</td><td>24 字节</td></tr>
+<tr><th scope="row">每专家 3 槽</th><td>B→专家 2；D→专家 1</td><td>\(2\times2\times2=8\) 字节</td><td>8 字节</td><td>16 字节</td></tr>
+</tbody>
+</table>
+<p>第二行沿用上面按 A→D 入槽、丢弃 D→专家 2 的规则，并假设派发前已知保留路径。这里仅计实际发送的向量元素。元数据、对齐、协议、反向和不同通信实现的额外成本需另算。</p>
 </section>
 <section id="balance"><h2>负载与容量既影响效率，也影响学习机会</h2>
 <table><thead><tr><th>机制</th><th>主要目的</th><th>需记录的副作用</th></tr></thead><tbody>
