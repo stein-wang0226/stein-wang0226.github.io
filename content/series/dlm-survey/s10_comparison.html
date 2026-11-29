@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DLM 比较与面试复习</title></head><body>
 <!-- READING:FRAGMENT:START -->
 <h2 id="comparison">把机制、论文证据与部署判断分开</h2>
+<figure class="mechanism-map"><figcaption>比较路线：从机制到实际部署</figcaption><ol class="mechanism-chain"><li><b>辨认机制</b><small>状态、训练目标与生成方式分别改变了什么</small></li><li><b>对齐条件</b><small>数据、算力、生成预算与硬件</small></li><li><b>核对证据</b><small>质量、延迟、吞吐和测量范围</small></li><li><b>做部署判断</b><small>在目标任务和服务约束下比较取舍</small></li></ol></figure>
 <table><thead><tr><th>路线</th><th>核心机制</th><th>主要收益候选</th><th>关键成本 / 风险</th></tr></thead><tbody>
 <tr><td>Masked</td><td>吸收核、加权 CE、逐轮揭示</td><td>随机上下文训练、补全与编辑</td><td>有效监督、去噪步数、相关性与采样偏移</td></tr>
 <tr><td>Uniform / ratio</td><td>真实 token 替换、后验或比率</td><td>多种状态路径与修正接口</td><td>优化/估计器、核与 decoder 匹配</td></tr>
@@ -17,6 +18,7 @@
 <li><strong>结论：</strong>报告成功/失败与置信区间；bound-PPL 和精确 NLL 注明定义。</li></ol>
 <p><strong>Pareto 最优是相对于已测试候选和条件。</strong>一个配置在某吞吐区间领先，不能证明 AR 永远无法达到该速度，也不能证明所有 masked 方法没有未来。</p>
 <h3 id="research">研究问题按一个变化轴组织</h3>
+<p>下表的 \(U\) 是去重后的独立数据量，\(E\) 是数据复用轮数；固定 \(U\) 后改变 \(E\)，同时记录实际训练计算。</p>
 <table><thead><tr><th>问题</th><th>变化轴</th><th>要观察的结果</th></tr></thead><tbody>
 <tr><td>块局部性是否有用？</td><td>固定模型与预算，只改块长 / 可见性</td><td>有效监督、质量、NFE与状态成本</td></tr>
 <tr><td>后训练收益来自哪里？</td><td>路径目标、界目标或蒸馏分别控制</td><td>reward、估计方差、固定 decoder 留出成功</td></tr>
