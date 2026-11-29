@@ -37,7 +37,11 @@
 <p>本节固定<strong>一条序列、一个 head</strong>，省略 batch/head 轴：输入激活 \(X\in\mathbb R^{S\times d}\) 右乘三组可训练投影 \(W_Q,W_K,W_V\in\mathbb R^{d\times d_h}\)，其中 \(d_h\) 是该 head 的维度。</p>
 <p>\(Q,K,V_{\rm val}\in\mathbb R^{S\times d_h}\) 分别是 query、key、value；这里 \(V_{\rm val}\) 是 value 矩阵，不能与词表大小 \(V\) 混用。</p>
 <p>\(A\in\mathbb R^{S\times S}\) 是注意力概率，\(M\in\mathbb R^{S\times S}\) 是加性 mask，\(O\in\mathbb R^{S\times d_h}\) 是该 head 的输出，还未拼接 heads 或作输出投影。</p>
-<p>\(i,j=0,\ldots,S-1\) 是<strong>零基</strong>位置索引：行 \(i\) 对应 query，列 \(j\) 对应 key。\(QK^\top\) 的每项是这对位置的内积 score，除以 \(\sqrt{d_h}\) 后加 \(M\)；softmax 对每个固定 \(i\) 沿 \(j\) 归一，允许访问的位置至少有一个。加性 \(M_{ij}=0\) 表示不改变 score，\(-\infty\) 表示屏蔽；下方另列的<strong>可见矩阵</strong>用 1 表示允许、0 表示屏蔽，不是可直接加到 score 的 \(M\)。</p>
+<ul>
+<li><strong>矩阵坐标</strong>。\(i,j=0,\ldots,S-1\) 分别索引 query 行和 key 列。\(QK^\top\) 给出每对位置的内积。</li>
+<li><strong>打分与归一化</strong>。内积除以 \(\sqrt{d_h}\)，加上 \(M\)，再对每行沿 key 轴做 softmax。每行至少要有一个可见 key。</li>
+<li><strong>两种矩阵表示</strong>。加性矩阵用 \(0\) 保留分数，用 \(-\infty\) 屏蔽分数。下方可见矩阵用 \(1\) 和 \(0\) 标记允许和屏蔽。</li>
+</ul>
 <div class="reading-math" role="math">\[
 Q=XW_Q,\quad K=XW_K,\quad V_{\rm val}=XW_V,\qquad
 A=\operatorname{softmax}_{j}\!\left(\frac{QK^\top}{\sqrt{d_h}}+M\right),\quad O=AV_{\rm val}.
@@ -47,7 +51,15 @@ M_{ij}=\begin{cases}0&j\leq i\\-\infty&j>i\end{cases},\qquad
 \text{四位置的可见矩阵}=
 \begin{pmatrix}1&0&0&0\\1&1&0&0\\1&1&1&0\\1&1&1&1\end{pmatrix}.
 \]</div>
-<p><strong>逐步例：</strong>位置1只可读取位置0和1。若其两个可见score为[0,0]，softmax权重为[0.5,0.5]；两个value为[2,4]，输出为3。屏蔽位置即使value为100，也不进入加权和。Attention按key轴归一，不按query轴归一。</p>
+<figure class="mechanism-map" id="causal-row-flow">
+<figcaption>因果掩码手算 · 位置 1 读取两个 value</figcaption>
+<ol class="mechanism-chain">
+<li><b>确定可见位置</b><small>位置 1 只读取位置 0 和 1。</small></li>
+<li><b>屏蔽未来分数</b><small>把两个可见分数设为 0，其余位置加上 \(-\infty\)。</small></li>
+<li><b>沿 key 轴归一化</b><small>权重为 \([0.5,0.5,0,0]\)。</small></li>
+<li><b>加权读出</b><small>前两个 value 为 2 和 4，输出 \(0.5\times2+0.5\times4=3\)。未来位置即使为 100，权重也是 0。</small></li>
+</ol>
+</figure>
 <p>缩放抑制维度增加时内积尺度增长；它不能保证实际 Q/K 范数稳定。mask 沿 score 的最后一维控制可见 key。位置 i 看得到自身，是因为它要预测位置 i+1；若同时让它看到目标 token，就泄漏了答案。padding、文档边界、prefix-LM 和 FIM 的 mask 需要另外定义。<a href="index.html#ref-1">[1] §3.2</a></p>
 <details><summary>实现中的布尔 mask 与浮点 mask</summary><p>有的接口以 True 表示允许，有的表示屏蔽。浮点 mask 常以 0/负无穷相加；布尔张量的语义必须对照 API。整行没有可见 key 时 softmax 可能产生 NaN，padding query 的处理要和 loss mask 分开。packed 样本还要防止跨样本 attention。</p></details>
 <p>科学 Agent 阅读实验说明时，上下文内的每个位置也受同样约束。能读到文本不代表具备文件权限、事实验证或完整长期记忆；这些由<a href="../agent-harness-guide.html">Harness</a>和<a href="../agent-systems/">Agent 系统</a>处理。</p>
@@ -82,15 +94,27 @@ logits = final_norm(x) @ output_weight     # [B,S,V]
 <section id="objective"><h2>Teacher forcing、shift 与目标 mask</h2>
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1706.03762" title="Attention Is All You Need · Vaswani, Ashish, Shazeer, Noam, Parmar, Niki 等 · 2017/06/12 · 1706.03762">Transformer</a>。</p></section>
 
-<p>训练样本中的历史来自真实数据，称为 teacher forcing；并不意味着每步调用一个外部教师模型。causal mask 让多个位置可以同时训练，反向传播仍跨层和允许的历史路径。推理阶段历史来自模型自身，因此错误会进入后续条件分布。</p>
+<p>Teacher forcing 使用真实 token 作为每个位置的历史。训练可以并行算出所有位置的 logits，生成时则要等当前 token 产生后才能继续。</p>
+<figure class="mechanism-map" id="training-target-flow">
+<figcaption>下一个 token 的训练数据流</figcaption>
+<ol class="mechanism-chain">
+<li><b>输入真实序列</b><small>输入为 BOS、读取、文件、EOS。</small></li>
+<li><b>按因果掩码计算 logits</b><small>位置 1 只读取 BOS 和「读取」。</small></li>
+<li><b>对齐下一位置标签</b><small>位置 1 的 logits 对应目标「文件」，位置 2 对应 EOS。</small></li>
+<li><b>按损失掩码求平均</b><small>将「文件」目标的损失权重置为 0 后，「文件」仍在 EOS 的输入前缀中。</small></li>
+</ol>
+</figure>
 <pre><code>输入 tokens： [BOS, 读取, 文件, EOS]
 位置 logits：    0     1     2    3
 监督配对：    logits[0]→读取，logits[1]→文件，logits[2]→EOS
 loss = CE(logits[:, :-1], labels[:, 1:])
 # API 内部已 shift 时，调用者不要再 shift
 # labels 与 attention_mask、loss_mask 的含义各不相同</code></pre>
-<p>先从一条序列的条件概率开始：\(x_{1:S}\) 是长度 \(S\) 的真实 token 序列，\(x_i\) 是第 \(i\) 个目标，\(x_{&lt;i}\) 是其之前的真实前缀；\(p_\theta\) 是参数 \(\theta\) 定义的概率模型。这里目标位置 \(i=1,\ldots,S\) 使用<strong>一基</strong>记号，与 mask 节的零基 query 位置不同；代码中的 logits 位置须按 shift 对齐。链式法则将联合概率拆为条件概率乘积，\(\prod\) 表示连乘，log 是自然对数；\(\ell_i\) 是单目标负 log-prob，单位为 nat。</p>
-<p>扩展到 batch，\(b=1,\ldots,B\) 索引序列，\(x_{b,i}\) 与 \(\ell_{b,i}\) 是该序列的目标和单目标损失。固定 \(m_{b,i}\in\{0,1\}\) 表示是否监督这个目标，分母 \(N_{\rm valid}=\sum_{b,i}m_{b,i}&gt;0\) 是有效目标数，不是输入 token 总数。\(L\) 是有效目标的平均标量损失；它与前文表示 block 层数的 \(L\) 重名，仅在本节表示损失。以下对全部已对齐的 batch/目标位置求和：</p>
+<ul>
+<li><strong>单条序列</strong>。\(x_{1:S}\) 是长度为 \(S\) 的真实 token 序列，\(x_i\) 是目标，\(x_{&lt;i}\) 是其真实前缀。目标位置 \(i\) 从 1 开始，代码中的 logits 位置按上图对齐。</li>
+<li><strong>单目标损失</strong>。\(p_\theta\) 是模型给出的概率，\(\ell_i\) 是目标的负对数概率。公式中 \(\prod\) 表示连乘，\(\log\) 为自然对数，损失单位为 nat。</li>
+<li><strong>批量平均</strong>。\(b\) 索引序列，\(x_{b,i}\) 和 \(\ell_{b,i}\) 是相应目标和损失。\(m_{b,i}\in\{0,1\}\) 控制该目标是否计入，\(N_{\rm valid}=\sum_{b,i}m_{b,i}&gt;0\) 是有效目标数。本节以 \(L\) 表示这些目标的平均损失。</li>
+</ul>
 <div class="reading-math" role="math">\[
 \begin{aligned}
 p_\theta(x_{1:S})&=\prod_{i=1}^{S}p_\theta(x_i\mid x_{&lt;i}),\\
@@ -100,10 +124,21 @@ p_\theta(x_{1:S})&=\prod_{i=1}^{S}p_\theta(x_i\mid x_{&lt;i}),\\
 L&=\frac{\sum_{b,i}m_{b,i}\ell_{b,i}}{\sum_{b,i}m_{b,i}}.
 \end{aligned}
 \]</div>
-<p>下面固定一个已对齐目标位置，\(z\in\mathbb R^V\) 是词表 logits 向量，\(z_j\) 是词表项 \(j\) 的分数，\(p_j\) 是其归一概率，\(y\) 是正确目标 ID，\(\ell\) 是单 token 损失。</p>
-<p>\(j,k=0,\ldots,V-1\) 都遍历词表，\(k\) 仅作分母求和索引；它们不再是 query/key 位置。softmax 沿词表轴归一，\(e\) 是自然常数；\(\mathbf1[j=y]\) 在目标项为1，其余为0。</p>
-<p>恢复 batch/位置下标后，\(z_{b,i,j},p_{b,i,j}\) 分别是该位置的词表分数与概率，\(y_{b,i}\) 是正确目标 ID；以下偏导固定 mask，并把各位置 logits 当作独立变量，不是模型参数 \(\theta\) 的总梯度。</p>
-<p>logits \(z\) 经softmax得 \(p_j=e^{z_j}/\sum_k e^{z_k}\)。正确目标为 \(y\) 时，单token损失 \(\ell=-\log p_y=-z_y+\log\sum_k e^{z_k}\)，其梯度为 \(\partial\ell/\partial z_j=p_j-\mathbf1[j=y]\)。对上面的平均损失，有 <span class="masked-gradient-scroll" tabindex="0" role="group" aria-label="平均 masked 损失梯度，可横向滚动">\(\partial L/\partial z_{b,i,j}=(m_{b,i}/N_{\rm valid})(p_{b,i,j}-\mathbf1[j=y_{b,i}])\)</span>。被mask位置的直接logit梯度为0，但它仍可作为后续目标的条件。这把“提高目标概率”接回可计算的梯度。</p>
+<ul>
+<li><strong>固定一个目标位置</strong>。\(z\in\mathbb R^V\) 为其 logits，\(z_j,p_j\) 是词表项 \(j\) 的分数与概率，\(y\) 是正确目标 ID，\(\ell\) 是该目标损失。</li>
+<li><strong>词表轴</strong>。\(j,k=0,\ldots,V-1\) 遍历词表，\(k\) 用于求和，\(e\) 是自然常数。\(\mathbf1[j=y]\) 在目标项取 1，其余取 0。</li>
+<li><strong>带回批量下标</strong>。\(z_{b,i,j},p_{b,i,j}\) 是第 \(b\) 条序列第 \(i\) 个目标对应的分数和概率，\(y_{b,i}\) 是该目标 ID。求偏导时固定损失掩码，并将各位置 logits 视为独立变量。</li>
+</ul>
+<div class="reading-math" role="math">\[
+\begin{aligned}
+p_j&=\frac{e^{z_j}}{\sum_k e^{z_k}},\\
+\ell&=-\log p_y=-z_y+\log\sum_k e^{z_k},\\
+\frac{\partial\ell}{\partial z_j}&=p_j-\mathbf1[j=y],\\
+\frac{\partial L}{\partial z_{b,i,j}}&=
+\frac{m_{b,i}}{N_{\rm valid}}\bigl(p_{b,i,j}-\mathbf1[j=y_{b,i}]\bigr).
+\end{aligned}
+\]</div>
+<p>掩码为 0 的目标没有直接的 logit 梯度。若对应 token 仍在后续目标的可见前缀中，它仍可参与条件预测。</p>
 <noscript>
 <div id="masked-gradient-nojs-derivation" role="group" aria-label="无脚本平均 masked 梯度推导">
 <p><strong>无脚本推导：先求单 token 导数，再乘平均权重。</strong>b 索引序列，i 索引 shift 后对齐的目标位置，j 索引词表；y<sub>b,i</sub> 是正确目标 ID。m<sub>b,i</sub> 取 1 表示监督、0 表示不计该目标；固定 mask，令 N 为所有 m 的总和，即原式 N<sub>valid</sub>，且 N &gt; 0。</p>
@@ -115,7 +150,15 @@ L&=\frac{\sum_{b,i}m_{b,i}\ell_{b,i}}{\sum_{b,i}m_{b,i}}.
 <p><strong>接下方算例：</strong>mask 为 [1,0,1] 时 N = 2，L = ln 2，约 0.6931；概率 0.5 的有效正确词梯度为 (0.5 - 1) / 2 = -0.25，有效非目标词为 p<sub>j</sub> / 2，中间被 mask 位置的直接 logit 梯度为 0。该 token 仍可影响后续条件；这不是模型参数 θ 的总梯度。N = 0 时须跳过或拒绝，不能照常求平均。</p>
 </div>
 </noscript>
-<p><strong>可复算例：</strong>三个监督目标概率为[0.5,0.25,0.5]，平均NLL为 \((\log2+\log4+\log2)/3\approx0.9242\)。若中间目标的mask为0，分子和分母同时移除它，损失为 \(\log2\approx0.6931\)；条件历史仍包含该token。有效目标数为0的batch需要显式跳过或拒绝，不能直接除以0。</p>
+<table id="loss-mask-example">
+<caption>同一组三个目标的平均损失</caption>
+<thead><tr><th scope="col">计入的目标</th><th scope="col">损失之和除以有效目标数</th><th scope="col">平均损失</th></tr></thead>
+<tbody>
+<tr><td>「读取」「文件」和 EOS，目标概率分别为 \(0.5,0.25,0.5\)</td><td>\((\log 2+\log 4+\log 2)/3\)</td><td>\(0.9242\)</td></tr>
+<tr><td>只计「读取」和 EOS</td><td>\((\log 2+\log 2)/2\)</td><td>\(0.6931\)</td></tr>
+</tbody>
+</table>
+<p>有效目标数为 0 的 batch 需要显式跳过或拒绝。</p>
 <p>mask 掉用户输入的 loss 仍需要读取它，并可通过它提供的条件影响后续目标。SFT 常只监督 assistant 的动作或输出；CPT 文档通常监督更多位置。loss mask 不能充当访问权限，也不能阻断所有相关前向计算。详见<a href="../llm-training-lifecycle/s02_midtraining.html">CPT 数据与 mask</a>。</p>
 </section>
 <section id="state"><h2>四类状态决定四种不同成本</h2>
