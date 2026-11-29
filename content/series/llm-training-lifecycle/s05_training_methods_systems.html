@@ -150,7 +150,7 @@ m_t&amp;=(1-\beta_1)\sum_{k=1}^{t}\beta_1^{t-k}g_k,\\
 <p>后两行假定各步 \(\mathbb E[g_k]=a\)、\(\mathbb E[g_k^2]=b\) 不变。除以 \(1-\beta^t\) 修正零初始化导致的权重总和不足。</p>
 <p class="math-notation">这里 \(\mathbb E\) 对 minibatch 的随机采样取平均，\(a,b\) 分别是单坐标梯度的一阶与二阶原点矩；\(k,j\) 是历史更新索引。\(\mu\) 是 sum-buffer 动量系数，\(\beta_1,\beta_2\) 是 EMA 保留系数；帽号表示零初始化的偏差修正，平方、平方根和除法都逐坐标进行。</p>
 <p>偏差修正针对零初始化，不代表能消除非平稳数据、策略变化或梯度估计的所有偏差；比值 m̂/sqrt(v̂) 本身也不是某个“真实更新”的无偏估计。学习率 warmup 和偏差修正作用不同，不能互相替代。<a href="https://arxiv.org/abs/1412.6980v9">Adam §2–3</a>。</p>
-<h4>4. AdamW：为什么 Adam 加 L2 不等于解耦衰减</h4>
+<h4>4. AdamW 的解耦权重衰减与 Adam 的 L2 正则</h4>
 <p>\(\widetilde L\) 是加入 L2 惩罚的损失，\(\widetilde g\) 是其梯度；波浪号区别于未加惩罚的 \(L,g\)，\(\lambda\) 是惩罚/解耦衰减系数。只讨论衰减时的 \(T\) 是总更新次数，\(\theta_0\) 是初始参数，\(\prod_t\) 遍历这些更新，不是 token 长度。</p>
 <div class="reading-math">\[
 \begin{aligned}

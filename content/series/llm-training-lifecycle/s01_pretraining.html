@@ -77,7 +77,7 @@ p_\theta(x_{1:n})=\prod_{i=1}^np_\theta(x_i\mid x_{&lt;i}),\qquad
 L_{\rm LM}=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{&lt;i})}{\sum_i m_i}.
 \]</div>
 <p>下面固定一种独立文档打包规则，同时检查 attention 隔离和 shift 后的目标位置。</p>
-<h3 id="packing-full-example">完整packing算例：可见历史与预测标签分别怎样对齐</h3>
+<h3 id="packing-full-example">完整 Packing 算例：可见历史与预测标签对齐</h3>
 <p><strong>输入与规则：</strong>文档一[甲,乙]、文档二[丙,丁]，打包成长度4的[甲,乙,丙,丁]。本例不插入BOS/EOS、不加padding；文档内部causal attention，文档之间隔离，两个文档首token不作预测目标。若实际配方插入各自的BOS或使用不同边界规则，标签与mask应随之改变。</p>
 <p>本例位置采用零基0–3，\(A_{\rm allow}\in\{0,1\}^{4\times4}\) 是可见性矩阵，行/query、列/key，1允许、0屏蔽；不是归一注意力概率，也不是加性 mask。加到 score 上时允许处为0、屏蔽处为 \(-\infty\)。\(m\) 是按目标 token 身份排列的四维 loss 指示向量，shift 时随 labels 一起取 \(m[1:]\)。</p>
 <div class="reading-math">\[
@@ -130,7 +130,7 @@ def clean(rows):
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2203.15556" title="Training Compute-Optimal Large Language Models · Hoffmann, Jordan, Borgeaud, Sebastian, Mensch, Arthur 等 · 2022/03/29 · 2203.15556">Chinchilla</a>。</p></section>
 
 <p>Chinchilla 讨论的是固定训练算力下，如何同时选择模型规模与数据量。它不能被简化成对所有部署目标都有效的固定 token / parameter 比例。模型长期推理成本、数据质量、MoE 激活规模和继续训练价值会改变取舍。<a href="index.html#ref-14">[14]</a></p>
-<h3 id="compute-derivation">\(6NT\)从哪里来，何时不够用</h3>
+<h3 id="compute-derivation">计算近似 \(6NT\) 的推导与适用条件</h3>
 <p>固定一个稠密线性映射，\(x\) 是输入行向量、\(W\) 是权重矩阵、\(y\) 是输出行向量，\(N\) 是参与该映射的权重元素数，\(T\) 是实际处理 token 数。对稠密矩阵 \(y=xW\)，一次乘加按2 FLOPs计；每token的矩阵前向约 \(2N\)。反向既计算输入梯度又计算权重梯度，两次相似矩阵乘法合计约 \(4N\)，前后向约 \(6N\)，再乘 \(T\)。\(C_{\rm forward/backward/train}\) 分别是对应前向/反向/合计运算量，单位 FLOPs。</p>
 <div class="reading-math" role="math">\[
 C_{\rm forward}\approx2NT,\quad C_{\rm backward}\approx4NT,\qquad
@@ -151,7 +151,7 @@ C_{\rm train}\approx6NT.
 <p>DeepSeek-V4 公开 32T+ 训练量及长上下文阶段，官方模型卡也给出同一大规模链路；Nemotron 3 Ultra 报告 20T 预训练。它们展示工业投入规模，无法由总 token 独立解释最终质量。<a href="index.html#ref-10">[10]</a> <a href="index.html#ref-26">[26]</a> <a href="index.html#ref-11">[11]</a></p>
 </section>
 <section id="scaling-law">
-<h2 id="scaling-derivation">Scaling Law：固定算力，怎样分配模型与数据</h2>
+<h2 id="scaling-derivation">Scaling Law：固定算力下的模型与数据配比</h2>
 <p><strong>先分清三个问题：</strong>Scaling Law 拟合规模与损失的经验关系；compute-optimal allocation 在预算内选参数量和训练量；scaling ladder 则用逐级实验检验能否外推。预训练 loss 的规律不能直接当作 Agent 成功率规律。</p>
 <p>基础来源：<a href="https://arxiv.org/abs/2001.08361v1">Kaplan 等，2020</a>；<a href="https://arxiv.org/html/2203.15556v1">Chinchilla，2022，§2–3</a>。前者强调幂律与提前停止，后者联合改变模型和训练时长，得到更均衡的规模分配。下列优化推导采用 Chinchilla 的可分离损失模型；它是经验拟合假设下的数学结论。</p>
 <p class="math-notation">\(N\) 为稠密模型参数数，\(D\) 为处理的训练 token 数（即上一节的 \(T\)，不保证独立）；\(L\) 为同一验证分布、同一 tokenizer 下的平均交叉熵，单位 nats/token。\(E\) 为拟合的损失下限，\(A,B&gt;0\) 为尺度系数，\(\alpha,\beta&gt;0\) 为拟合指数；系数取决于 \(N,D\) 的计数单位。\(C\) 为训练 FLOPs，\(\kappa\) 为每参数每 token 的计算系数，稠密主矩阵粗估取6。</p>
@@ -262,7 +262,7 @@ base-checkpoint/
 <p>恢复用 checkpoint 与对外推理权重可以分开保存，但必须能追溯到同一训练状态。构建模型卡时应明确 checkpoint 的阶段和是否经过后训练，避免把 Instruct 权重的结果当成 Base 的自然先验。</p>
 </section>
 <section id="handoff">
-<h2>什么时候进入 CPT 或后训练</h2>
+<h2 id="reading-section-8">进入 CPT 或后训练的条件</h2>
 <ul><li><strong>知识、结构或长依赖不足：</strong>评估领域CPT与相应数据。</li><li><strong>已有知识但工具协议不稳：</strong>先做可执行示范SFT。</li><li><strong>协议稳定但决策、探索或恢复不足：</strong>评估RL及反馈质量。</li></ul><p>阶段可以分支；是否增加投入由同下游和同预算对照决定。</p>
 <details><summary>自测：loss mask为0为何通常仍消耗前向算力？</summary><p>该token仍要生成条件表示，并被后续预测读取；屏蔽的是直接目标。除非算法改变输入、attention或计算路径，否则不能按目标比例估算输入算力下降。</p></details>
 <table>
@@ -278,7 +278,7 @@ base-checkpoint/
 <p>下一章将用明确的混合配比和真实消融回答：把软件工程文档、仓库与轨迹放进 Base 的准备阶段，有什么可确认的收益，又有哪些尚不能确认的部分。</p>
 </section>
 <section id="sources">
-<h2 id="architecture-handoff">架构、训练方法与任务来源怎样交接</h2>
+<h2 id="architecture-handoff">架构、训练方法与任务来源的交接</h2>
 <p>Base checkpoint还需带入模型的head / FFN / 专家 / 状态层计划及位置规格；它们决定后续LoRA目标矩阵、TP可分性、CP历史交换和服务缓存。QKV与标签shift从<a href="../llm-architecture/s01_transformer_foundations.html">架构01</a>检查，KV字节和位置范围从<a href="../llm-architecture/s02_attention_position_cache.html">架构02</a>检查；不能由“70B”标签推断这些对象。</p>
 <p>进入科学Agent准备阶段前，建立文档与任务来源组：正文语料、代码、作者答案表、verifier与held-out是不同数据层。作者差异分析结果可以是许可允许的训练文本，却会污染同研究终评；应保留source lineage并隔离评估。具体边界见<a href="../agent-data-benchmarks/s03_scientific_task_family.html#provenance">科学来源审计</a>。</p>
 <p>优化器重置、可训练参数、重计算和训练状态规模在<a href="s05_training_methods_systems.html">第05章</a>统一登记。本文方案的额外阶段收益只能由同基模 / 同下游及同预算对照确认；公开工业报告不提供本科学任务的预期分数。</p>

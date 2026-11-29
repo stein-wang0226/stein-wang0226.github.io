@@ -116,7 +116,7 @@ accepted_token_count, rejected_token_count, retry_reason</code></pre>
 \underbrace{\frac{\pi_{\rm old}(a\mid h)}{\mu(a\mid h)}}_{\text{训练与采样分布校正}}.
 \]</div>
 <p>策略版本延迟使 rollout 用旧权重；同版本差异还来自精度、kernel、MoE routing、template、截断与采样温度。相同 checkpoint SHA 不能保证 log-prob 完全一致。verl 的三策略路线与 bypass 路线分别处理不同假设，需要按 recipe 解释。<a href="index.html#ref-52">[52]</a></p>
-<h3 id="async-full-example">一次跨版本交接：两段轨迹怎样重算 ratio</h3>
+<h3 id="async-full-example">跨版本交接中的两段轨迹比率重算</h3>
 <p><strong>输入：</strong>动作 \(a_0\) 在行为版本v7生成，等待工具时发布v8；恢复前用v8重建历史状态，再生成 \(a_1\)。训练端 old 固定v8、current 为v9，reference 另存。以下概率都是同一已采动作、同一真实历史上的教学值，行为概率包括实际采样配置；v8采样端与v8训练端也可能因温度或数值实现不同而不一致。</p>
 <table><caption>行为分母逐段保存，不能由最后一个版本号替代</caption><thead><tr><th>动作 / behavior</th><th style="position:relative"><span aria-hidden="true">\(\mu\)</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">行为策略概率 μ</span></th><th style="position:relative"><span aria-hidden="true">\(\pi_{\rm old}\)</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">旧策略概率 π old</span></th><th style="position:relative"><span aria-hidden="true">\(\pi_\theta\)</span><span style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">当前策略概率 π theta</span></th><th>更新比 × 校正比</th></tr></thead><tbody>
 <tr><td>\(a_0\) / v7</td><td>0.20</td><td>0.22</td><td>0.24</td><td>\((12/11)\times1.10=1.20\)</td></tr>
@@ -180,7 +180,7 @@ C_i\propto\frac{B_i\,t_i}{a_i}.
 <p>只有精确 token-prefix 条件成立，调用才能合法合并。一次 episode 产生很多训练调用时，sample-mean 会使调用多的任务权重更大；episode-mean 与 token-mean 取舍应由目标决定，不能无条件推荐“拼成长序列”。2025 原 LightningRL 的分层路线属于历史来源，v1 的当前实现另行说明。<a href="index.html#ref-48">[48]</a></p>
 </section>
 <section id="slime-opd">
-<h2>固定源码实例：slime 怎样把教师信号加到 advantage</h2>
+<h2 id="reading-section-9">固定源码实例：slime 的教师信号与优势项</h2>
 <section id="citation-sources-9" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2312.07104" title="SGLang: Efficient Execution of Structured Language Model Programs · Zheng, Lianmin, Yin, Liangsheng, Xie, Zhiqiang 等 · 2023/12/12 · 2312.07104">SGLang / RadixAttention</a>；<a href="https://arxiv.org/abs/1909.08053" title="Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism · Shoeybi, Mohammad, Patwary, Mostofa, Puri, Raul 等 · 2019/09/17 · 1909.08053">Megatron-LM</a>；<a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html" title="Megatron Core · 官方文档 / 原始出版页">Megatron Core</a>。</p></section>
 
 <p>本次核对 commit <code>79aa41a884ab0bf65222c94418f6357d3c31192b</code> 的 OPD 文档、rollout 入口和 Megatron loss。以下为 <code>loss.py</code> 715–719 行原始摘录，Apache-2.0。<a href="index.html#ref-55">[55]</a></p>

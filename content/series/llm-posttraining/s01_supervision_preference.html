@@ -145,7 +145,7 @@ L_{\rm DPO}&=-\log\sigma(z),\\
 \frac{\partial L}{\partial z}&=\sigma(z)-1.
 \end{aligned}
 \]</div>
-<h3 id="dpo-full-example">完整偏好对：token 概率怎样变成 loss 和更新方向</h3>
+<h3 id="dpo-full-example">完整偏好对：从 token 概率到损失和更新方向</h3>
 <p><strong>输入：</strong>同一 prompt 的 chosen / rejected 各有两个回答 token，第二个包含结束边界。表内是各自真实历史下，已选 token 的条件概率；prompt 与 padding 不计入回答似然。教学取 \(\beta=0.2\)，reference 冻结，使用原始 DPO 的<strong>回答 log-prob 求和</strong>，不做长度平均。<a href="index.html#ref-12">[12] §4、式7</a></p>
 <p>\(i=1,2\) 索引各候选内回答 token，\(p_{\theta,i}^{\pm}\) 是这个已选 token 在自身候选前缀上的条件概率，上标 \(+\!/-\) 标识 chosen/rejected，不是正负数或乘方。这里 \(L\) 简记该偏好对的 \(L_{\rm DPO}\)；后面的 \(c\) 是 \(\beta[1-\sigma(z)]\) 给出的局部梯度系数，不是 token 概率增量。</p>
 <table><caption>两候选分别 teacher forcing；省略词表中其他 token</caption><thead><tr><th>候选</th><th>当前两个 token 概率</th><th>参考概率</th><th>回答似然与相对比</th></tr></thead><tbody>
@@ -208,7 +208,7 @@ L_{\rm SimPO}&=-\log\sigma(\Delta r_\theta-\gamma).
 <p>RLHF、RLVR 主要区分反馈来源；PPO、GRPO 主要区分优化目标；异步训练描述执行系统。把它们分开，才能判断失败应该改标签、补数据、换算法，还是修运行环境。</p>
 </section>
 <section id="industry">
-<h2 id="reading-section-8">实际后训练流程：不同数据与方法如何组合</h2>
+<h2 id="reading-section-8">实际后训练流程中的数据与方法组合</h2>
 <section id="citation-sources-8" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2501.12948" title="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning · DeepSeek-AI, Guo, Daya, Yang, Dejian 等 · 2025/01/22 · 2501.12948">DeepSeek-R1</a>。</p></section>
 
 <table>

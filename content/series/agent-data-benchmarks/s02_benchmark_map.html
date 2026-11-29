@@ -66,7 +66,7 @@
 <p>Harbor是执行框架，Hub是registry，HarborIndex才是具体benchmark。使用 <code>@latest</code> 的命令可以帮助探索，但正式报告必须记录解析后的revision与manifest。</p>
 </section>
 <section id="terminal">
-<h2>Terminal-Bench、Science、Challenges怎样分工</h2>
+<h2 id="reading-section-3">Terminal-Bench、Science 与 Challenges 的分工</h2>
 <h3>Terminal-Bench 4.1：修复测量工具也会改变榜单</h3>
 <p>4.0官方说明删除8任务、修复19任务并保留66任务，agent timeout扩到8小时；合作方对修复数另有20项口径，旧快照保留该差异。<a href="index.html#ref-14">[14]</a> 4.1正式release随后修改全部66任务，重点涉及verifier、可复现性和anti-hacking；另提供63项CPU-only集合。<a href="index.html#ref-13">[13]</a></p>
 <pre><code># 官方4.1集合，示例命令；本文未运行
@@ -121,7 +121,7 @@ harbor run -d terminal-bench/terminal-bench-cpu@4.1.0
 </tbody></table>
 </section>
 <section id="aa">
-<h2>AA：综合指数怎样组合不同测量</h2>
+<h2 id="reading-section-12">AA 综合指数中的测量与聚合</h2>
 <p>AA在本文指Artificial Analysis。2026-11-14方法页为<strong>Intelligence Index v5.0.1</strong>，9评测按4类各25%组合。它仍使用Terminal-Bench 4.0，虽然TB官方最新为4.1；引用AA结果应保留AA自身版本。<a href="index.html#ref-27">[27]</a></p>
 <table><thead><tr><th scope="col">类别 / 总权重</th><th scope="col">成员与指数权重</th><th scope="col">主要评分</th><th scope="col">解读</th></tr></thead><tbody>
 <tr><td>Knowledge Work · 25%</td><td>AA-Briefcase 1.1 15%；AutomationBench-AA 5%；GDP.pdf 5%</td><td>产物rubric / pairwise Elo；workflow objective；PDF answer rubric</td><td>工作产物、SaaS状态和文档回答不是同一种单位</td></tr>

@@ -260,7 +260,7 @@ h^{(j+1)}&=\operatorname{Core}_\theta(h^{(j)},x),
 <p>这是一条可分析的公开研究路线，不能凭闭源Agent的换窗或memory行为推断GPT采用这种模型结构。递归深度也不自动带来单调增益：训练时的迭代分布、测试时外推、潜在状态稳定性和停止条件都需测量。</p>
 </section>
 <section id="agent">
-<h2>连接Agentic RL：架构改变的是哪些训练条件</h2>
+<h2 id="reading-section-13">架构选择对 Agentic RL 训练条件的影响</h2>
 <p>模型更新、rollout服务和工具环境一起决定Agentic RL吞吐。混合递归状态影响prefix复用和多分支快照；稀疏indexer、量化kernel和MoE routing可能让rollout与trainer存在实现差异；Muon改变参数分组和更新成本。它们需要接入已经讨论的<a href="s02_agentic_rl.html#asynchrony">异步RL与版本对齐</a>，而不是把服务tokens/s直接当学习效率。</p>
 <table>
 <thead><tr><th>机制</th><th>Agent训练中的检查项</th><th>不能直接推出</th></tr></thead>

@@ -334,7 +334,7 @@
   <p>按需阅读：<a href="#author-contract">作者输入</a> · <a href="#geo-recall">召回与初筛</a> · <a href="#geo-readiness">就绪与领取</a> · <a href="#information-budget">信息预算</a> · <a href="#executable-calibration">可执行校准</a> · <a href="#delivery-evidence">交付证据</a> · <a href="#supplement-sources">补充来源</a>。</p>
 </aside>
 <!-- HARBOR:SUPPLEMENT:20261120:READING:END -->
-<h2 id="problem">1. 研究问题：怎样规模化构造科学任务</h2>
+<h2 id="problem">1. 研究问题：科学任务的规模化构建</h2>
 
 <p>科学任务构造需要同时完成<strong>数据核验、问题定义、参考计算和独立判分</strong>。规模化的难点是使每道题都有这些证据，同时保留方法选择空间。</p>
 
@@ -373,7 +373,7 @@
 <!-- HARBOR:SUPPLEMENT:20261120:AUTHOR:END -->
 <!-- HARBOR:LATEST:20261120:REUSE:START -->
 <section class="harbor-supplement" aria-labelledby="evidence-reuse">
-<h3 id="evidence-reuse">证据何时可复用，隔离如何核验</h3>
+<h3 id="evidence-reuse">证据复用条件与隔离核验</h3>
 <p>复用首先核对<strong>证据是否对应同一版本</strong>。包指纹标识题包，<code>solver_input_fingerprint</code> 标识作答输入；模型轨迹、提交与 reward 还需保留各自的运行身份。只看到旧轮次“通过”，不足以沿用到新包。</p>
 <p>确定性门禁缓存 <code>authoritative-gates.json</code> 进一步核对包指纹、全部门禁输入指纹、门禁代码指纹和执行模式，并要求原执行返回 0、输出含通过标记。任一项变化就不能命中缓存。这允许复用同版的完整门禁证据，避免反复执行；不替代修改后的校准、盲测或评审，也没有据此测得节省比例。</p>
 <details>
@@ -770,7 +770,7 @@ tasks/_audit_src/&lt;GSE&gt;/
 </details>
 </section>
 <!-- HARBOR:SUPPLEMENT:20261120:BUDGET:END -->
-<h3 id="joint-path">开放方法为何仍能确定性判分</h3>
+<h3 id="joint-path">开放解法的确定性判分</h3>
 <p class="math-notation">y 为完整结果，k=1,…,K 为合法分析路径编号，𝒜ₖ 为该路径的一致接受域；⋃ 为并集，V(y) 为落入接受域取 1、否则取 0 的 verifier。这里 V 是判分函数，不是 RL 状态价值。</p>
 <p>把合法解法登记成<strong>完整输出路径</strong>，并对每条路径的排名、方向、统计量与元数据做联合检查。令第 k 条路径的接受集合为 \(\mathcal A_k\)，最终接受集合是这些集合的并：</p>
 <div class="reading-math">\[
@@ -950,7 +950,7 @@ solver 可以自行选择合理的归一化、效应量估计和统计检验方�
 结果是否能稳定恢复 MHC-II 通路核心信号，并满足输出 schema 与复算约束。</pre>
 </div>
 
-<h3>为什么这个任务成立</h3>
+<h3>任务成立的证据与验收条件</h3>
 <ul>
   <li><strong>真实科学问题：</strong>从 CRISPR screen 中识别 MHC-II 表达调控因子，问题本身具有清晰生物学意义。</li>
   <li><strong>输入可复算：</strong>任务基于 sgRNA 级原始计数矩阵，而不是只给最终 hit list。</li>

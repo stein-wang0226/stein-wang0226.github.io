@@ -10,7 +10,7 @@
 <main class="training-lifecycle">
 <!-- READING:FRAGMENT:START -->
 <section id="why-on-policy">
-<h2>OPD 为什么需要学生自己走一遍任务</h2>
+<h2 id="reading-section-1">OPD 的学生轨迹采样</h2>
 
 
 <p class="lead">静态蒸馏让学生模仿教师访问过的路径；OPD 让学生生成动作和历史，再由教师评估这些真实学生 prefix 的下一步分布。它补的是状态分布偏移，不只是把教师答案换成概率。</p>
@@ -281,7 +281,7 @@ evaluation: {student_only_rollout, held_out_verifier, target_domains,
 </table>
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
-<h2>MOPD：多教师是否在每个维度都改善</h2>
+<h2>MOPD 的分项结果与能力权衡</h2>
 <p><a href="https://arxiv.org/html/2606.30406v1">MOPD v1，Table 2</a>对 Qwen3-30B-A3B 学生报告以下成绩（%）。Teacher 行是原表给出的教师参照；各列任务与教师能力不同，不能理解为同一个教师的统一总分。Mix-RL 与 MOPD 的比较反映论文配方，未在此表证明总算力严格相等。</p>
 <table><thead><tr><th>方法</th><th>AIME 2025</th><th>AIME 2026</th><th>IFBench</th><th>IFEval</th><th>SWE-bench</th></tr></thead><tbody>
 <tr><td>SFT 学生</td><td>45.42</td><td>54.48</td><td>42.69</td><td>84.17</td><td>35.8</td></tr>

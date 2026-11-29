@@ -257,7 +257,7 @@ def relocated_directory(ctx, entry, text):
             key = child["id"] + "--" + old
             mapping[key] = href + "--" + old
             aliases.append(f'<span class="reading-anchor" id="{html.escape(key, quote=True)}"></span>')
-    directory = ('<section id="relocated-topics"><h2>原章节现在在哪里</h2>'
+    directory = ('<section id="relocated-topics"><h2 id="reading-topic-336">原章节与现有学习主题的对应关系</h2>'
                  '<p>各节正文已在对应主题连续展开。旧书签会直接定位；也可使用以下链接。</p>'
                  '<ul>' + "".join(rows) + '</ul>' + "".join(aliases) + '</section>')
     script = ('<script>(()=>{const routes=' + json.dumps(mapping, ensure_ascii=False) +

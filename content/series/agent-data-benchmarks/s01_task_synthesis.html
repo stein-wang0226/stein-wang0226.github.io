@@ -111,7 +111,7 @@ R_{\rm repair}=\max\left(0,\frac{r-f}{1-f}\right)\quad(f&lt;1).
 <p>ScienceIDE中r为修复后测试通过比例、f为faulty baseline比例。若f=0.5、r=0.75，reward为0.5；它衡量可修复剩余部分的进展。f=1时没有有效缺陷，不能照算。Timeout、构建故障与graded failure分列，论文cohort结果不外推全科学领域。</p>
 </section>
 <section id="erdos-pipeline">
-<h2>Erdős 数学题怎样做成可验证的 Lean 任务</h2>
+<h2>从 Erdős 数学题到可验证的 Lean 任务</h2>
 <p>这条生产线从一个 Erdős 题号出发，把已有完整证明转成可以交给另一位求解者的任务。作者要先回答两个问题：上游证明确实解决了原题吗？求解者提交的代码能否由独立环境按同一命题判分？这两次检查分别约束题源和评分器。</p>
 <ol>
 <li><strong>核对题源。</strong>题目目录提供下载线索。作者取得 Lean 证明和锁定版本的依赖，编译原始定理，核对假设、结论及传递公理。若核心引理留有 <code>sorry</code>，即使文件能编译，也应记录 <code>rejected_seed</code> 和具体缺口。若只是依赖下载失败，则记录基础设施阻塞，保留对数学来源的判断。</li>
@@ -164,7 +164,7 @@ split = train | validation | fixed_test</code></pre>
 <p><strong>训练信号先验收：</strong>数据量增加却有效组减少时，先查任务、采样和reward。GRPO与mask机制在后训练主讲，本节只维护数据准入。</p>
 </section>
 <section id="resume">
-<h2>与我的Harbor / GUI工作怎样对应</h2>
+<h2 id="reading-section-12">与 Harbor 和 GUI 项目的对应关系</h2>
 <details><summary>履历事实、公开机制与证据边界</summary>
 <p>下面是公开履历材料与文献机制的对应。<strong>项目规模来自作者提供的简历，论文提供方法参照，不能当作内部项目成绩的外部证明。</strong> 原任务包、内部数据和私有执行记录不在本文公开。</p>
 <table><thead><tr><th scope="col">履历事实</th><th scope="col">对应研究问题</th><th scope="col">可公开学习总结</th><th scope="col">证据边界</th></tr></thead><tbody>

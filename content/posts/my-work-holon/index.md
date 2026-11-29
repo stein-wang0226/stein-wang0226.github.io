@@ -45,7 +45,7 @@ P2T 从蛋白预测文本，T2P 从文本预测蛋白，protein-only 学习无�
 </figure>
 <!-- WORK:KNOWLEDGE:END -->
 
-## 模型如何连接不同模态
+## 多模态输入与模型主干 {#_2}
 
 ### 同一个残基从字母到向量
 
@@ -82,7 +82,7 @@ packed sequence + modality indexes
 
 这使跨模态交互和参数隔离可以同时存在，但也引入模态边界、tied head、checkpoint shape 和冻结策略的一致性要求。dense 路线用于检查专门路由的收益与额外成本，MoE 路线则另外研究稀疏容量及优化稳定性。[1](#ref-1)[3](#ref-3)
 
-### 从张量看 MoT 为什么能跨模态交互
+### MoT 的跨模态张量交互 {#mot}
 <p class="math-notation">\(H\) 是 token hidden 表示；\(I_{\rm und/gen}\) 为两类模态路由的行索引，\(W\) 为对应投影参数。单头 \(Q,K\) 为 \(T\times d_h\)、\(V\) 为 \(T\times d_v\)，\(P\) 为 \(T\times T\) 注意力权重，\(O\) 为 \(T\times d_v\) 输出；\({}^\top\) 是转置，softmax 沿 key 位置归一。不同头型在计算前对齐共享关系。</p>
 
 设 packed 表示有 T 行、每行 d 维；两类索引分别选出理解侧与生成侧。各路径计算投影，再 scatter 回原序列；K/V 同理。按单个注意力头写成：
@@ -102,7 +102,7 @@ O&=PV
 
 冻结策略也分两层：参数 `requires_grad=False` 与中间表示 `detach` 对梯度路径的影响不同；实际 `freeze_und` 必须与实现、optimizer 参数组和 checkpoint 一起核对。packed 的训练及评测 loss 路径与 KV-cache 生成路径同样不同，调用 `.eval()` 本身不会自动把 packed 输入改成生成接口。[2](#ref-2)[3](#ref-3)
 
-### 三维坐标怎样变成一个结构 token？ {#structure-tokenizer}
+### 从三维坐标到结构 token {#structure-tokenizer}
 
 **一条链产生一串结构码，每个有效残基占一个位置。** Holon 使用冻结的 DPLM 结构 tokenizer 离线编码。它先用 GVP-Transformer 读取整条链的主链几何，为每个残基生成包含邻域信息的连续表示，再通过投影和 LFQ（lookup-free quantization）把该位置压成 13 位。每位只有两种取值，所以一共有 2¹³ = 8192 种码。同一个氨基酸在不同几何环境里可以得到不同的码。[DPLM-2 论文，图 2](https://arxiv.org/abs/2410.13782)
 
@@ -140,7 +140,7 @@ holon_id = 36 + raw_code  # 41
 
 一个 T2P 样本可以将文本条件放在上下文中，以蛋白 token 为主要预测目标；对应 P2T 视图从序列预测描述。双向样本的“配对正确”必须由 accession、序列和清洗规则确认。训练与 C30/Temporal 评测还需要在聚类、来源比例和视图构造上避免泄漏；精确序列不重复并不充分保证同源分布隔离。[1](#ref-1)
 
-### 一个样本怎样从输入走到 loss
+### 单样本从输入到损失的数据流 {#loss}
 <p class="math-notation">监督式中 \(S\) 为有效目标位置集合，\(|S|\) 为位置数，\(y_i,c_i\) 为第 \(i\) 位目标/条件历史，\(\mathcal L_S\) 为平均 NLL。预算式的 \(C,M,D\) 分别为总 FLOPs、每 token FLOPs 和训练 token 数，\(M\) 与 Attention mask 的 \(M\) 含义不同。</p>
 
 下面是布局讲解，模态标记为描述性占位符，不是仓库 tokenizer 的字面 special token：
@@ -182,9 +182,9 @@ w_i'&\propto w_i\frac{s_i}{\widehat s_i}
 
 这条方法路线的实际贡献是把“配方比例”变成可测量、可修正的暴露量。若比较 8:0:92 与 4:4:92，应同时审查实际 token share、重复暴露和有效数据来源，而不是只比较 YAML 中三个数字。
 
-## Scaling 与优化怎样迁移到 CPT
+## Scaling 与优化方法在 CPT 中的应用 {#scaling-cpt}
 
-### 固定算力时，模型该多大、数据该喂多少？
+### 固定算力下的模型规模与数据配比 {#_5}
 
 把总预算记作 **C**，每个输入 token 的训练计算量记作 **M**，累计输入 token 数记作 **D**。在同一预算下，按照图中各自的 FLOPs 口径，有 **D ≈ C/M**。沿左图一条同色曲线向右走，就是把更多算力花在每个 token 上，同时减少能训练的 token 数。纵轴是验证交叉熵，越低越好。圆点是训练端点，曲线是预算内的二次拟合，星号是拟合最低点，可以落在两个实测配置之间。
 
@@ -196,19 +196,19 @@ w_i'&\propto w_i\frac{s_i}{\widehat s_i}
 
 同样把预算增加 10 倍，结构图给出的分配约为 **2.85 倍每 token 计算量、3.51 倍输入 token 数**。两组实验的指数反映各自数据、目标词表和观测预算内的趋势。跨图可比较算力分配随预算变化的方向；验证交叉熵衡量的是各自词表上的预测任务，绝对值不宜横向排名。
 
-### 加算力后，验证损失还能降多少？ {#loss-vs-compute}
+### 验证损失随算力的变化 {#loss-vs-compute}
 
 把蛋白序列 IsoFLOP 图里每档预算的拟合最低点单独取出来，就能画出最优验证 CE 随总算力变化的趋势。下方面板显示这些点相对拟合线的残差，用来观察偏离趋势的幅度。
 
 <figure><a href="loss-vs-compute.png"><img src="loss-vs-compute.png" width="1840" height="1610" loading="lazy" alt="蛋白序列最优验证交叉熵随算力下降。圆点是 IsoFLOP 拟合最低点，绿色星号为外推值，下方展示残差。" style="max-width:100%;height:auto"></a><figcaption>虚线是跨预算拟合，绿色星号是外推预测。训练端点见上面的 IsoFLOP 图。图源为随附 Holon Technical Report 的 <code>fig:performance-scaling</code>。</figcaption></figure>
 
-### 训练到 63k 步附近，损失为什么突然变化？ {#loss-transition}
+### 63k 步附近的损失突变与排查 {#loss-transition}
 
 报告把若干长程运行放到相同宽度的窗口内比较。约 63k 步的上跳在历史运行里重复出现。配对续训改变读取起点后，仍观察到上跳，因此单凭这项干预只能缩小排查范围。再看右图扫描整个训练尾段的统计，便能区分上跳减弱与上跳延迟，避免只盯原来的 63k 步。
 
 <figure><a href="long-run-loss-transition.png"><img src="long-run-loss-transition.png" width="1840" height="706" loading="lazy" alt="三栏对照训练损失跳变：历史运行的 41k 与 63k 窗口、数据读取相位干预，以及训练尾段同宽窗口的最大上跳。" style="max-width:100%;height:auto"></a><figcaption>各面板展示审计窗口统计。压住损失上跳后，终点质量仍需独立评估。图源为随附 Holon Technical Report 的 <code>fig:qwen17-transition</code>。</figcaption></figure>
 
-### 怎样把算力预算换成 CPT 的 token 数？ {#cpt-budget}
+### 从算力预算估算 CPT token 数 {#cpt-budget}
 
 仓库用 iso-FLOPs 实验研究模型规模、训练数据、batch 和学习率，并保留 Muon / AdamW、冻结与全参训练、ZeRO 和 checkpoint 的工程记录。预算迁移需要按当前激活的模型路径重新计算每 token FLOPs，再由算力预算解析训练 token 数。总参数与 active 参数是两个量，不能直接互换。[1](#ref-1)[5](#ref-5)
 
@@ -226,13 +226,13 @@ D&\simeq C/M\\
 
 ## 评测结果 {#_6}
 
-### 科学 SFT 后保留了哪些文本能力？ {#text-retention}
+### 科学 SFT 后的文本能力保留 {#text-retention}
 
 在同一模型尺寸内，用各自的 CPT checkpoint 作参照。混合科学与通用数据的 SFT 在两档尺寸上都提高了单轮指令遵循 IFEval，Multi-IF 略低于 CPT，而工具调用 BFCL-v3 分别从 **46.09% 降到 41.34%**、从 **60.70% 降到 40.55%**。1.7B 的通用数据单独训练臂出现明显低分，报告将其记为原因未明的单次运行异常。
 
 <figure><a href="text-capability-retention.png"><img src="text-capability-retention.png" width="2080" height="800" loading="lazy" alt="0.6B 和 1.7B 的文本能力保留对照。混合 SFT 提高 IFEval，但两档的 BFCL-v3 均低于各自的 CPT checkpoint。" style="max-width:100%;height:auto"></a><figcaption>IFEval 和 BFCL-v3 用严格准确率，Multi-IF 覆盖八种语言和全部三轮。各 SFT 臂的步数随配方的 token 数变化。图源为随附 Holon Technical Report 的 <code>fig:eval-retention</code>。</figcaption></figure>
 
-### 如何证明模型使用了文本条件？ {#condition-use}
+### 文本条件利用的对照验证 {#condition-use}
 
 单看 protein loss 或某个 fitness 分数无法确认模型在利用文本。统一报告将几种证据分开：[1](#ref-1)
 

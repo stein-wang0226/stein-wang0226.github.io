@@ -205,7 +205,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <tr><td>Rare / continuous</td><td>Rare singlets 与指定 continuous singlets 各关闭 35% gap；rare markers 误差不比原输入高超过 10%</td><td>保护弱且稀少的真实状态</td></tr>
 <tr><td>负对照</td><td>优于不校正、多个固定缩放比例与 marker-zeroing control</td><td>排除简单缩放或抹掉 marker 就通过的漏洞</td></tr>
 </tbody></table></div>
-<h4 id="ambient-error">科学验收怎样把“改善”写成算式</h4>
+<h4 id="ambient-error">科学验收中的改进指标与计算</h4>
 <p class="math-notation">下面 \(N_c\) 为细胞的 observed 总 count，\(E(X)\) 为候选矩阵 \(X\) 相对 native 真值的归一绝对误差。oracle 式的 \(j(c)\) 为细胞所在 batch，\(b_g^{(j)}\) 为该 batch 的污染基因份额，\(B_{gc}\) 为估算污染 count，\(A_{gc}\) 为参考校正；round_even 为最近整数、半整数取偶数。\(q_{\rm gap}\) 为相对“不校正→参考校正”误差改善的完成比例，要求相应分母非零。</p>
 <p>\(g,c\)分别为基因和细胞，\(O,T,U,C\)分别为 observed、hidden native、hidden ambient 和提交的 corrected counts。\(\rho_c\) 是细胞 \(c\) 的真实污染比例；矩阵须先按基因/细胞标识对齐，文件中的索引从 1 开始。</p>
 <div class="reading-math">\[

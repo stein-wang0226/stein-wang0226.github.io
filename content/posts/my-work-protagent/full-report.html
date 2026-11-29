@@ -176,7 +176,7 @@ Pfam：YjeF_N PF03853（27–195）；Carb_kinase PF01256（253–508）
 <p>下面是解释算法的人造算例，不是论文中的额外实验。假设三个步骤分别得到 +0.25、−0.30、+1.00，且 γ=1；逐步方法从末尾累加，episode 方法把总和赋给每个步骤。</p>
 <div class="wrap"><table><thead><tr><th>步骤</th><th>示例动作 / rₜ</th><th>Step return Gₜ</th><th>Episode return</th></tr></thead><tbody><tr><td>1</td><td>首次相关调用 / +0.25</td><td>0.25 − 0.30 + 1.00 = 0.95</td><td>0.95</td></tr><tr><td>2</td><td>重复调用 / −0.30</td><td>−0.30 + 1.00 = 0.70</td><td>0.95</td></tr><tr><td>3</td><td>终止答案 / +1.00</td><td>1.00</td><td>0.95</td></tr></tbody></table></div>
 <p>例如第 2 步不会继承第 1 步已取得的局部奖励，但仍收到第 3 步后续结果。数值只是 return；进入梯度前还须经过配置指定的 normalization、mask、whitening 和 clipping，不能把表中的 0.70 直接称作最终 advantage。</p>
-<h3>12.3 为什么选 K=4、四步及分段重启</h3>
+<h3>12.3 K=4、四步与分段重启的选型依据</h3>
 <p>完整数值配方集中在<a href="#repro">第 10 节</a>。K 控制同 prompt 采样数，H/响应长度控制交互预算，γ 控制跨步传播，β 约束 reference 偏移；三阶段继承权重但重置 optimizer 和 reference。<strong>论文选择值不等于逐项搜索出的最优值。</strong></p>
 <h3>12.4 代码走读：轨迹 → return → response → token</h3>
 <pre>compute_discounted_returns:

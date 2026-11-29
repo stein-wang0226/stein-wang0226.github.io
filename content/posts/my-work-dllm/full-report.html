@@ -68,7 +68,7 @@ html{scroll-behavior:smooth;scroll-padding-top:1rem}
 <body class="site-body work-report"><aside class="work-import-notice"><p><a href="index.html">返回项目方法总结</a> · <a href="../../assets/research/my-work/dllm-original.html.txt" download="dllm-original.html">下载原始 HTML</a> · <a href="../../assets/research/my-work/sources.json">来源版本清单</a></p><p>来源：trainable-dllm-overview @ 28ed9621c939。完整正文、公式与嵌入图表保留；相对源码链接固定到 GitHub 版本，需要仓库权限。快照未包含的工件链接保留为文字，详情见来源清单。</p><p><strong>LM1B 实现复核：</strong>scatdit.py 的同层规则只比较 offset 与 x0 side，不比较 block id，因此同 offset 跨块可见。下文“同层不同块无 attention 边”的概念描述不能直接用于这个 LM1B backbone。<a href="index.html">查看方法总结</a>。</p></aside><div class="work-original-report">
 <header><div>
 <small>On the Trainability of Masked Diffusion Language Models via Blockwise Locality · ARR October 2026</small>
-<h1>生成顺序如何影响<br>Masked Diffusion LM 的可训练性</h1>
+<h1>生成顺序与 <br>Masked Diffusion LM 的可训练性</h1>
 <p>从线性回归中的局部绑定、路径搜索中的反向依赖，到 Sudoku 的全局约束和 LM1B 的真实语言建模。本报告对照 ARR 论文、运行配置、训练和推理实现，以及可复算的实验记录。</p>
 </div></header>
 <div class="layout">
@@ -248,7 +248,7 @@ Hard      5        10       100    800,000</code></pre>
 <tr><td><strong>Scatter</strong></td><td>16</td><td>26.35</td><td>34.26</td><td>38.58</td><td>42.55</td><td>36.16</td></tr></tbody></table></div>
 <p class="note">表中为 ARR 报告值。L* 是各方法评估过的最佳块长设置。Test-PPL 反映模型在留出数据上的似然估计，Gen-PPL 由外部 GPT-2 Large 对生成文本打分。二者的模型、数据与聚合口径不同。</p>
 <p>D3PM 用吸收式离散转移。MDLM 是掩码扩散模型，ReMDM 在采样中允许重掩码。SEDD 的 mask 与 uniform 版本用不同转移噪声。BD3-LMs 是块间自回归的主要对照。Jigsaw 是调度与局部解码联合变化的诊断组。Scatter 相对 BD3-LMs 的比较应保留两者不同的最优块长，并记录各 cell 的实际采样参数。</p>
-<h3>采样协议会怎样改变表值</h3>
+<h3>采样协议对指标的影响</h3>
 <p>归档样本使用 <code>nucleus_p</code>、<code>algo.T</code>、<code>first_hitting</code>、样本数和 checkpoint 来标识。Top-p 截断控制每次采样的候选概率质量。<code>T</code> 是请求的 denoising steps。First-hitting 路径会跳过部分空操作，尤其会让某些旧运行在多个 T 上使用相同有效步数。比较 T sweep 需要检查实测 NFE、日志身份与是否关闭 first-hitting。</p>
 <div class="scroll"><table><thead><tr><th>ARR 单元格</th><th>归档中采用的设置</th><th>证据含义</th></tr></thead><tbody>
 <tr><td>Scatter 34.26 / 38.58</td><td>p=0.7，T=128 / 256，各 25 样本</td><td>边界步数使用补跑文件。T=256 从对应 sweep 汇总</td></tr>

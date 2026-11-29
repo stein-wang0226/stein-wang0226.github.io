@@ -28,7 +28,7 @@
 </figure>
 <div class="callout"><strong>阅读时抓住五个变量：</strong>状态从谁来，目标 token 是什么，反馈由谁提供，advantage 与 loss 如何聚合，最终如何独立验收。相同算法名不保证相同实验；不同模型报告也不能直接组成性能排行榜。</div>
 </section>
-<section class="integration-overview" id="read"><h2>本页怎样学、怎样复习</h2>
+<section class="integration-overview" id="read"><h2>学习路线与复习顺序</h2>
 <p><strong>动手算一遍</strong> · <a href="#posttraining-supervision--sft-mask-demo">SFT 掩码</a> · <a href="#posttraining-algorithms--ppo-to-gspo">RL 裁剪</a> · <a href="#posttraining-opd--opd-kl-demo">OPD 梯度</a> · <a href="#posttraining-rewards--credit-demo">步骤信用</a> · <a href="#posttraining-frameworks--async-ratio-demo">异步概率比</a> · <a href="#posttraining-cases--verifier-demo">独立验收</a></p>
 <p>规划 rollout、训练和环境 worker 的部署时，可参考<a href="/gpu-cluster-guide.html#rl">GPU 集群指南中的 Agentic RL 资源与数据流</a>。</p>
 <p>先修只需条件概率、softmax与反向传播。本页从示范损失开始，在 RL 主讲章先建立问题、符号与架构图，再逐步推导策略梯度、GAE、PPO、GRPO与蒸馏，接回任务、系统和诊断；无需打开另一本手册补齐原理。</p>
@@ -39,7 +39,7 @@
 <ul><li><strong>快速复习：</strong>看各节重点、比较表和追问短答，区分状态、信号、更新对象。</li><li><strong>深入理解：</strong>顺着默认展开的推导和算例复算；配方、配置长表按需展开。</li><li><strong>读完产物：</strong>能解释一条轨迹怎样进入SFT、RL或OPD，并写出数据、mask、版本、分母和独立验收协议。</li></ul></section>
 <!-- READING:COURSE -->
 <section id="findings">
-<h2>掌握检查：能否解释四个边界</h2>
+<h2>掌握检查：四个关键边界</h2>
 <section id="citation-sources-3" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.20050" title="Let&#x27;s Verify Step by Step · Lightman, Hunter, Kosaraju, Vineet, Burda, Yura 等 · 2023/05/31 · 2305.20050">Process supervision</a>。</p></section>
 
 <ul><li><strong>状态边界：</strong>能区分学生访问、教师接管和新增continuation，并说明各自监督位置。<a href="#ref-30">[30]</a><a href="#ref-34">[34]</a><a href="#ref-35">[35]</a></li>

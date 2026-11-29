@@ -34,7 +34,7 @@ u_t(x)&=\mathbb E[u_t(x\mid y)\mid x_t=x].
 =\mathbb E\|u_\theta-\bar U\|^2
 +\mathbb E\|U-\bar U\|^2.\]</div>
 <p>这是 conditional FM 能实际训练的原因；要求可积性与微分/期望交换等条件。<strong>不是每条条件直线都等于网络推理轨迹。</strong>许多条件路径会经过同一点，网络学习的是平均速度。</p>
-<h3 id="flow-full-example">完整高斯算例：条件监督怎样变成边际速度与一步输出</h3>
+<h3 id="flow-full-example">完整高斯算例：条件监督、边际速度与一步输出</h3>
 <p><strong>给定分布：</strong>一维数据 \(y\sim\mathcal N(2,1)\)，独立噪声 \(\epsilon\sim\mathcal N(0,1)\)，线性路径 \(x_t=ty+(1-t)\epsilon\)，故 \(x_t\sim\mathcal N(2t,t^2+(1-t)^2)\)。这是可解析的连续教学分布，不是语言模型训练实测；时间从噪声0走向数据1。</p>
 <table><thead><tr><th>步骤</th><th>计算</th><th>得到什么</th></tr></thead><tbody>
 <tr><td>一条训练配对</td><td>取 \(y=2,\epsilon=-2,t=0.5\)</td><td>\(x_{0.5}=0\)，条件监督 \(U=y-\epsilon=4\)</td></tr>

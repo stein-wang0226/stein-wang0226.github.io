@@ -30,7 +30,7 @@ ProtAgent 研究紧凑蛋白领域智能体能否学习调用真实生物信息�
 </figure>
 <!-- WORK:KNOWLEDGE:END -->
 
-## 工具、轨迹和监督怎样组织
+## 工具、轨迹与监督数据的组织 {#_2}
 <p class="math-notation"><strong>符号：</strong>\(x,q\) 为蛋白输入和问题，\(a_t,o_t\) 为第 \(t\) 步动作/环境观察，\(h_t\) 为动作前历史，\(\pi_\theta\) 为可训练策略。SFT 式中 \(u\) 索引输出 token，\(y_u\) 为示范，\(c\) 为任务条件，\(S_{\rm assistant}\) 为监督位置集合；\(\mathbb E\) 表示按所注明策略采样后平均。</p>
 
 输入含 `sample_id`、instruction、sequence、任务类型与 metadata。历史由初始输入、已执行动作和真实观察组成；skill policy 约束可见工具、必要证据及答案形状。[1](#ref-1)[2](#ref-2)
@@ -62,7 +62,7 @@ a_t&\sim\pi_\theta(\cdot\mid h_t)
 
 这要求 tokenizer、chat template、loss mask 和 next-token label shift 对齐。论文配方为 Qwen3-8B-Instruct、1 epoch、LR `1e−6`、cosine、weight decay `0.01`、长度 8192、bf16；Megatron 使用 TP2/PP2/CP2。局部 batch 和梯度累积为 1×1，不能据此猜测全局 batch。[1](#ref-1)[3](#ref-3)
 
-## 逐步回报怎样进入策略梯度
+## 逐步回报与策略梯度 {#_3}
 <p class="math-notation">\(r_t\) 为即时奖励，\(G_t\) 为未来回报，\(H\) 为动作步数，\(\gamma\) 为折扣；\(\tau\) 为完整轨迹，\(p_\theta(\tau)\) 为路径概率。actor 式的 \(m_{t,u}\) 为策略 token mask，\(A_{t,u}\) 为固定优势，\(Z\) 为所选聚合分母，\(\beta\) 为 KL 系数，ref 为冻结参考策略；\(\nabla_\theta\) 对策略参数求梯度。</p>
 
 每个 prompt 采样 K=4 条 on-policy 轨迹。相关工具首次成功、重复调用、格式错误、截断和终止答案分别产生局部奖励。主方法是无 critic 的 REINFORCE，按同一轨迹从后向前累加：[1](#ref-1)[3](#ref-3)
@@ -79,7 +79,7 @@ G_t&=r_t+\gamma G_{t+1},\quad G_{H+1}=0\\
 identity return normalization 只表示该层不做组相对变换。后续仍可 whiten 优势并裁剪到 ±0.2；这里的 advantage clip 与 PPO 的概率比 clip 不是一回事。episode 方法把整条轨迹的 return 赋给各动作，step 方法保留当前位置之后的回报，因此不会让后续重复动作继承此前已获得的局部奖励。
 
 <!-- WORK:EXAMPLE:START -->
-### 一个有重复调用的轨迹怎样计算信用 {#work-example}
+### 重复工具调用轨迹的信用分配 {#work-example}
 
 用论文附录的实际局部权重作算式示例；以下是教学轨迹，不是新增 rollout 实测。第一次正确相关工具调用得 `+0.25`，下一次重复调用得 `−0.30`，第三步回答的终止奖励记为 R，γ=λ=1。[3](#ref-3)
 
@@ -112,7 +112,7 @@ L_{\rm actor}&=L_{\rm pg}
 mask 排除非策略与 padding token；**token mean 与 trajectory mean 不等价**。组相对 return 先减组均值、再除组标准差；组和统计轴以配置为准。Identity 后仍可 whitening；**优势裁剪 ±0.2、概率比 clip、KL anchor 控制不同对象**。[4](#ref-4)
 <!-- WORK:EXAMPLE:END -->
 
-### Reward 的正确性为什么仍需要独立评价
+### 奖励正确性的独立评价 {#reward}
 
 终止 reward 包括注释覆盖、工具覆盖、格式、效率与 same-rollout fidelity 等项。论文中的完成工具 guard `−0.45×1[m=0]` 用于抵消纯 schema 增量：`0.45=2×0.15+0.5×0.30`。首次相关调用、重复/无关/malformed 调用及截断在不同 attachment point 计分，不能把终止 reward 复制到每一个原始动作上。[3](#ref-3)
 

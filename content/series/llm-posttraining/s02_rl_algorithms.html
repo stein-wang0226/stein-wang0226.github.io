@@ -91,7 +91,7 @@ R(\tau)&=\sum_{t=0}^{T-1}\gamma^t r_t,\\
 J(\theta)&=\sum_\tau p_\theta(\tau)R(\tau).
 \end{aligned}
 \]</div>
-<h3 id="reinforce-log-derivative">REINFORCE：每个等号为什么成立</h3>
+<h3 id="reinforce-log-derivative">REINFORCE 的策略梯度推导</h3>
 <p>先固定一条轨迹 \(\tau\)。即使奖励由模型所选动作间接决定，在<strong>固定这条轨迹</strong>求导时，奖励 \(R(\tau)\)、初态分布和环境因子都不直接依赖 \(\theta\)。在正概率、稳定支持上，自然对数的导数给出 \(\nabla_\theta\log p_\theta(\tau)=\nabla_\theta p_\theta(\tau)/p_\theta(\tau)\)，因此可以乘回采样概率，把概率导数改写成期望：</p>
 <div class="reading-math" role="math" aria-label="REINFORCE逐步推导">\[
 \begin{aligned}
@@ -121,7 +121,7 @@ g_t&=\nabla_\theta\log\pi_\theta(a_t\mid h_t),\\
 \end{aligned}
 \]</div>
 <p>乘积取 log 后变成求和；两个 0 分别来自固定初态和固定环境机制。梯度只穿过策略动作的概率，不穿过 shell、浏览器、verifier 或工具观察。这就是 score-function 估计，不要求环境测试可微。<a href="index.html#ref-80">[80]</a></p>
-<h4 id="reinforce-mc-estimator">N 条独立轨迹如何成为梯度估计和负号 loss</h4>
+<h4 id="reinforce-mc-estimator">独立轨迹的梯度估计与损失符号</h4>
 <p>令 \(\theta_0\) 是生成本批数据的固定策略参数，从 \(p_{\theta_0}\) 独立采样 \(N\) 条轨迹组成 \(\mathcal D\)。上标 \((m)\) 标识第 \(m\) 条，\(T^{(m)}\) 是它的决策数。用样本均值替换期望：</p>
 <div class="reading-math" role="math" aria-label="独立轨迹 Monte Carlo 梯度与固定权重 actor loss">\[
 \begin{aligned}
@@ -137,7 +137,7 @@ g_t&=\nabla_\theta\log\pi_\theta(a_t\mid h_t),\\
 \end{aligned}
 \]</div>
 <p>每条独立轨迹的贡献都有同一目标梯度的期望，因此除以 \(N\) 的均值也是无偏估计；有限样本仍有噪声。loss 的负号使梯度下降对应目标上升，sg 保证回报只是固定权重。<strong>这个样本 loss 不是对所有 \(\theta\) 都等于 \(-J(\theta)\)</strong>：上面的期望对应关系在采样参数 \(\theta_0\) 处成立，多轮改参数后复用旧数据要另讨论<a href="#ppo-ratio">PPO 局部代理</a>。下一段把每个动作的整轨迹权重 \(R\) 换成 \(\gamma^tG_t\)，再可按<a href="#baseline-proof">baseline 证明</a>换成 \(\gamma^t(G_t-b(h_t))\)。</p>
-<h3 id="reward-to-go">为什么只用当前动作之后的奖励</h3>
+<h3 id="reward-to-go">当前动作之后的奖励与策略梯度</h3>
 <!-- READING:RL-DIAGRAM:2 -->
 <p>动作 \(a_t\) 不可能改变已经发生的奖励。把初态折扣总回报拆成两部分：\(C_t\) 是当前动作之前的奖励和，\(G_t\) 是从当前步重新起算折扣的未来回报，空和 \(C_0=0\)：</p>
 <div class="reading-math" role="math" aria-label="总回报分为过去奖励与折扣未来回报">\[
@@ -146,7 +146,7 @@ G_t=\sum_{k=t}^{T-1}\gamma^{k-t}r_k,\qquad
 R(\tau)=C_t+\gamma^tG_t.
 \]</div>
 <p>给定完整已知历史 \(h_t\)，过去奖励与时间已经确定，因此 \(C_t\) 是历史函数；即使 actor 的实际上下文没有输入全部奖励记录，也可按这份完整历史条件化。能删掉过去奖励，靠的是下面的零均值，而不是“过去奖励数值很小”。</p>
-<h4 id="reward-score-lemma">score lemma：动作概率约分后为什么只剩零</h4>
+<h4 id="reward-score-lemma">Score lemma：得分函数的期望为零</h4>
 <p>令 \(c(h_t)\) 是不依赖当前动作的固定标量，\(a\) 遍历给定历史下稳定的动作支持。期望按该历史下的策略概率加权，不是把不同状态或动作等权平均：</p>
 <div class="reading-math" role="math" aria-label="去除过去奖励后的梯度">\[
 \begin{aligned}
@@ -174,7 +174,7 @@ R(\tau)=C_t+\gamma^tG_t.
 \end{aligned}
 \]</div>
 <p>这是有限时域折扣回报的精确形式，外面的 \(\gamma^t\) 不能随意省略。LLM终局奖励教学常取 \(\gamma=1\)，或算法另定义状态加权目标；应说明具体口径。工具观察参与下一历史，但不是策略生成的动作。</p>
-<h3 id="baseline-proof">baseline为什么能减，critic又学什么</h3>
+<h3 id="baseline-proof">基线扣除与 Critic 的学习目标</h3>
 <style>
 .rl-baseline-diagram-canvas > figure[data-rl-diagram="1"] > svg {
   display: block;
@@ -242,7 +242,7 @@ A^\pi(h,a)=Q^\pi(h,a)-V^\pi(h).
 \end{aligned}
 \]</div>
 <p>最后一项说明 critic 误差改变了“优势估计”的条件均值；但它仍只是历史函数，因此<strong>满足 baseline 条件的完整 MC 回报减近似 value，仍保持此 on-policy 梯度的期望</strong>。这不等于任意 TD / GAE 都无偏：bootstrap 还用近似 value 替换了尚未采样的未来回报，误差来源不同。下一节继续说明<a href="#gae-full-example">两步 GAE 的固定目标与损失</a>。</p>
-<h4 id="critic-mse-proof">critic 为什么做 MSE：从平方展开到条件期望</h4>
+<h4 id="critic-mse-proof">Critic 的 MSE 目标与条件期望</h4>
 <p>固定历史 \(h_t=h\) 和生成回报的策略 \(\pi\)，把预测看作待选标量 \(c\)，而不是先假设网络一定能拟合真值。设 \(\mu(h)=\mathbb E[G_t\mid h_t=h]=V^\pi(h)\)，并假定 \(\mathbb E[G_t^2\mid h_t=h]&lt;\infty\)。平方误差的条件期望为：</p>
 <div class="reading-math" role="math" aria-label="MSE 最优预测的平方展开与一二阶导数">\[
 \begin{aligned}
@@ -418,7 +418,7 @@ A_t^{(n)}&=G_t^{(n)}-V(h_t).
 </ol>
 <p class="mechanism-note">图中的暂停采用上表“不拼接续段”的处理。若续段被合法拼接，须重新确定 c；b=1 还要求下一状态 value 有效。b/c 是本文教学开关，不是框架字段名。</p>
 </figure>
-<h3 id="ppo-ratio">旧策略采样，当前策略怎样复用数据</h3>
+<h3 id="ppo-ratio">行为策略样本的复用与重要性比率</h3>
 <!-- READING:RL-DIAGRAM:4 -->
 <!-- READING:RL-DIAGRAM:5 -->
 <h4 id="ppo-change-of-measure">固定历史下，概率比只换当前动作的测度</h4>
@@ -442,7 +442,7 @@ J_{\rm clip}&=\mathbb E_{\rm old}
 \left[\min(\rho_t\hat A_t,\bar\rho_t\hat A_t)\right].
 \end{aligned}
 \]</div>
-<h3 id="ppo-piecewise">为什么clip要看优势正负</h3>
+<h3 id="ppo-piecewise">优势符号与裁剪方向</h3>
 <p>记 \(l_{\rm clip}=1-\epsilon_{\rm low}&gt;0\)、\(u_{\rm clip}=1+\epsilon_{\rm high}\)，并取 \(0\le\epsilon_{\rm low}&lt;1,\epsilon_{\rm high}\ge0\)。裁剪值 \(\bar\rho\) 在原比率低于下界时变成 \(l_{\rm clip}\)，高于上界时变成 \(u_{\rm clip}\)，区间内保持 \(\rho\)。关键不是“所有越界都截断”，而是乘上优势后，min 究竟选择哪一项：</p>
 <div class="reading-math" role="math" aria-label="乘上正负优势后 min 转成 min 或 max">\[
 \begin{aligned}
