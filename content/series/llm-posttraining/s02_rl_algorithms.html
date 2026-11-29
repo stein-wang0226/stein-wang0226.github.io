@@ -11,7 +11,12 @@
 <!-- READING:FRAGMENT:START -->
 <section class="integration-overview" id="reading-guide">
 <h2>本章阅读路径：原理、变体、配方、诊断</h2>
-<ul><li><strong>原理：</strong>轨迹概率 → 动作梯度 → baseline/GAE → PPO → GRPO。</li><li><strong>变体：</strong>逐项区分优势、ratio、裁剪、分母和采样。</li><li><strong>应用：</strong>论文配方 → 参数联动 → 训练诊断；数字连同条件一起记。</li></ul>
+<ol>
+<li><a href="#policy-gradient">策略梯度</a>。把轨迹回报分配给动作，再从动作概率得到参数梯度。公式记号集中在<a href="#rl-symbols">符号表</a>。</li>
+<li><a href="#ppo-gae">PPO 与 GAE</a>和<a href="#rloo-grpo">RLOO 与 GRPO</a>。先比较价值模型与同题候选怎样提供优势，再看旧样本怎样参与更新。</li>
+<li><a href="#normalization">损失归约</a>与<a href="#ratio-methods">概率比率</a>。用同一批 token 对照分母，用同一条回答对照裁剪粒度。</li>
+<li><a href="#rlvr-recipe">训练配方</a>与<a href="#case-diagnosis">诊断案例</a>。把参数连回实际观测量，定位奖励、样本或更新环节的问题。</li>
+</ol>
 </section>
 <section id="policy-gradient">
 <h2>从最终成败到动作梯度，中间隔着信用分配</h2>
@@ -256,8 +261,22 @@ c^\ast(h)&=\mu(h)=V^\pi(h).
 \end{aligned}
 \]</div>
 <p>第一步展开平方，用期望的线性性把固定 \(c\) 提出；补上再减去 \(\mu^2\)，得到“不可约回报方差 + 预测偏离条件均值的平方”。一阶导数为零时 \(c=\mu\)，正二阶导数保证它是唯一全局最小值。这证明的是<strong>固定分布、可自由选择预测值时的理想 MSE 目标</strong>，不保证有限样本、受限网络、优化未收敛或持续变动的策略能达到 \(V^\pi\)；也不证明它是梯度方差最优 baseline。</p>
-<p>实际 critic 用 \(V_\phi(h_t)\) 对固定标签 \(y_t\) 回归，常取 \(\mathcal L_{\rm critic}=\frac12\operatorname{mean}_t(V_\phi(h_t)-\operatorname{sg}(y_t))^2\)。完整 MC 标签是 \(y_t=G_t\)；TD 标签包含冻结下一 value；lambda-return 标签可取 \(\hat V_t=V_{\rm rollout}(h_t)+\hat A_t\)。只有在标签条件均值确为 \(V^\pi\) 的口径下，上述最优预测才等于真实 value；近似 bootstrap 标签的 MSE 最优值首先是<strong>该标签</strong>的条件均值。</p>
-<p>actor 的单决策 MC loss 项可写成 \(-\gamma^t\operatorname{sg}(\hat A_t^{\rm MC})\log\pi_\theta(a_t\mid h_t)\)。在生成该批数据的策略参数处，对这些固定权重项求负梯度并按轨迹聚合，其期望对应上述 on-policy 表达式；多轮改变参数后复用数据则需另外讨论代理目标。它不是对环境反传。critic loss 只对当前预测求导，标签停止梯度。共享 backbone 可以分别接收 actor 和 critic 两种参数梯度，但不通过 actor 的优势权重反传到 critic 标签。</p>
+<ul>
+<li><strong>Critic 的固定标签</strong>。\(y_t\) 可取完整回报 \(G_t\)、含冻结下一价值的 TD 标签，或 lambda-return 标签 \(\hat V_t=V_{\rm rollout}(h_t)+\hat A_t\)。这里 \(V_{\rm rollout}\) 是采样时冻结的价值预测，\(\hat A_t\) 为估计优势。MSE 最优预测是所选标签的条件均值。</li>
+<li><strong>Actor 的固定权重</strong>。以 \(\ell_{{\rm actor},t}\) 记单步策略损失。完整回报减近似价值给出 \(\hat A_t^{\rm MC}\)。沿用停止梯度算子 \(\operatorname{sg}\)，将优势和折扣乘到动作 log-prob 上。</li>
+</ul>
+<div class="reading-math" role="math" aria-label="Critic 回归损失与 Actor 的单步 MC 损失">\[
+\begin{aligned}
+\mathcal L_{\rm critic}
+ &=\tfrac12\operatorname{mean}_t\bigl[V_\phi(h_t)-\operatorname{sg}(y_t)\bigr]^2,\\
+\ell_{{\rm actor},t}
+ &=-\gamma^t\operatorname{sg}(\hat A_t^{\rm MC})\log\pi_\theta(a_t\mid h_t).
+\end{aligned}
+\]</div>
+<ul>
+<li><strong>反传路径</strong>。前者只对当前价值预测 \(V_\phi\) 求导，后者只对当前策略 \(\pi_\theta\) 求导。共享主干可以接收两种梯度。</li>
+<li><strong>复用样本的边界</strong>。在生成该批数据的参数处按轨迹聚合，给出上面的 on-policy 估计。改变参数后继续复用这批数据时，转入<a href="#ppo-ratio">概率比率的代理目标</a>。</li>
+</ul>
 <h4 id="baseline-variance-example">比较的是梯度估计方差，不是回报平移</h4>
 <p>分析对象为 \(X_b=(G_t-b)g_t\)。固定历史下，减去常数不会改变标量回报的方差：\(\operatorname{Var}(G_t-b)=\operatorname{Var}(G_t)\)；但乘上与动作、回报相关的 score 后，\(X_b\) 的二阶矩会变。一个好的 baseline 通常降方差；<strong>任意 baseline 都不保证降方差</strong>，真实 value 也不一定是 score 加权意义下的最优值。</p>
 <p>保留单步 Bernoulli 构造：\(p=\sigma(\theta)=1/(1+e^{-\theta})=0.25\)，成功奖励 2、失败奖励 0；单步 \(G_0=R\)，无后续环境随机奖励。成功 score 为 \(1-p=0.75\)，失败 score 为 \(-p=-0.25\)，真实价值 \(V=2p=0.5\)。以下都是精确枚举的<strong>解析教学值</strong>，不是训练实测。</p>
@@ -594,18 +613,36 @@ P(\text{组内有成败差异})=1-p^G-(1-p)^G.
 </table>
 <p>一项 <code>loss_type="dapo"</code> 不等于复现动态采样、reward shaping 和完整训练 recipe。TRL 暴露 reward scaling、loss aggregation 与 ratio 等不同选项，使用时逐项核对实际代码和版本。<a href="index.html#ref-50">[50]</a></p>
 <div class="reading-math" role="math" aria-label="三个长度分母">\[
-L_{\rm seq}=\frac1G\sum_i\frac1{T_i}\sum_t\ell_{it},\quad
-L_{\rm token}=\frac{\sum_i\sum_t\ell_{it}}{\sum_iT_i},\quad
-L_{\rm fixed}=\frac{\sum_i\sum_t\ell_{it}}{G T_{\rm fixed}}.
+\begin{aligned}
+L_{\rm seq}&=\frac1G\sum_i\frac1{T_i}\sum_t\ell_{it},\\
+L_{\rm token}&=\frac{\sum_i\sum_t\ell_{it}}{\sum_iT_i},\\
+L_{\rm fixed}&=\frac{\sum_i\sum_t\ell_{it}}{G T_{\rm fixed}}.
+\end{aligned}
 \]</div>
-<p><strong>两条轨迹算例：</strong>长度2/8，每token损失分别1/3，\(T_{\rm fixed}=10\)。序列平均为2，token平均为2.6，固定分母为1.3；短轨迹每token权重分别是0.25、0.1、0.05，长轨迹是0.0625、0.1、0.05。序列平均让每条轨迹总权重相等，token平均让每token权重相等；固定分母同时改变绝对梯度尺度。</p>
-<p>上述是聚合示意，<code>ℓ</code> 还包含 advantage、ratio、mask 和正则。只改分母的对照能解释权重变化；与改 baseline、过滤、任务配额一起上线则只能评价组合方案。</p>
-<p class="math-notation"><strong>索引与分母：</strong>\(i\) 索引候选，\(t=1,\ldots,T_i\) 仅遍历有效策略 token；\(T_i\) 是该候选的有效长度，\(T_{\rm fixed}\) 是预先固定的长度标尺。padding 和工具观察不因物理存在就计入分母。GSPO 的 \(s_i\) 对这些 token 的 log-ratio 取平均再指数化；CISPO 的 \(\ell_{it}\) 在下节专指 log-prob，与本节泛指 loss 的 \(\ell_{it}\) 含义不同。</p>
+<p>固定两条轨迹。短轨迹有 2 个有效 token，每个损失为 1。长轨迹有 8 个，每个损失为 3。固定长度标尺取 \(T_{\rm fixed}=10\)。两条轨迹的损失总和分别是 2 和 24。</p>
+<table id="loss-reduction-example"><caption>同一批 token 损失的三种归约结果</caption>
+<thead><tr><th scope="col">归约方式</th><th scope="col">代入计算</th><th scope="col">短轨迹每 token 权重</th><th scope="col">长轨迹每 token 权重</th></tr></thead>
+<tbody>
+<tr><td>序列平均</td><td>\((2/2+24/8)/2=2\)</td><td>\(0.25\)</td><td>\(0.0625\)</td></tr>
+<tr><td>Token 平均</td><td>\((2+24)/(2+8)=2.6\)</td><td>\(0.1\)</td><td>\(0.1\)</td></tr>
+<tr><td>固定分母</td><td>\((2+24)/(2\times10)=1.3\)</td><td>\(0.05\)</td><td>\(0.05\)</td></tr>
+</tbody>
+</table>
+<p>序列平均令两条轨迹总权重相同，token 平均令所有有效 token 权重相同。固定分母在这批数据上保留相同的 token 相对权重，并改变更新尺度。要单独检验分母的影响，应固定优势、比率、掩码和任务配比。</p>
 </section>
 <section id="ratio-methods">
 <h2>GSPO、CISPO、Soft SAPO：控制更新的对象不同</h2>
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1707.06347" title="Proximal Policy Optimization Algorithms · Schulman, John, Wolski, Filip, Dhariwal, Prafulla 等 · 2017/07/20 · 1707.06347">PPO</a>；<a href="https://arxiv.org/abs/2507.18071" title="Group Sequence Policy Optimization · Zheng, Chujie, Liu, Shixuan, Li, Mingze 等 · 2025/07/24 · 2507.18071">GSPO</a>；<a href="https://arxiv.org/abs/2506.13585v1" title="MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention · 2025/06/16 · 2506.13585v1">CISPO / MiniMax-M1</a>。</p></section>
 
+<figure class="mechanism-map" id="ratio-control-paths">
+<figcaption>同一个概率比率进入三种更新规则</figcaption>
+<ol class="mechanism-chain mechanism-options">
+<li><b>沿用已采样的动作与优势</b><small>计算当前策略与旧策略对同一个动作的概率比率。</small></li>
+<li><b>GSPO · 序列级裁剪</b><small>先把 token 比率聚合为序列的几何比率，再做裁剪。</small></li>
+<li><b>CISPO · 裁剪后的固定权重</b><small>裁剪 token 比率后停止梯度，再乘 token 的 log-prob 与优势。</small></li>
+<li><b>Soft SAPO · 平滑门控</b><small>用 sigmoid 变换比率，逐渐减弱远离 1 的更新。</small></li>
+</ol>
+</figure>
 <p>本节仍用 \(i\) 索引候选、\(t\) 索引有效策略 token，\(a_{it},h_{it}\) 是目标动作与其历史，\(A_i\) 是固定候选优势。</p>
 <p>GSPO 的 \(s_i\) 是 token log-ratio 平均后指数化的无单位几何比率，\(\bar s_i\) 是裁剪值，\(J_{\rm GSPO}\) 是候选平均代理目标。</p>
 <p>CISPO 中 \(\rho_{it}\) 是 token 概率比，\(w_{it}\) 是裁剪后停止梯度的权重，\(A_{it}\) 是固定 token 优势；\(\ell_{it}\) 在 CISPO <strong>重新表示 log-prob</strong>，不同于上节逐 token loss。mean 沿有效候选/token 聚合，具体权重与 clip 边界由原配方决定；sg 保留数值并阻断梯度。</p>
@@ -633,8 +670,7 @@ f(\rho)=\frac4\tau\sigma(\tau(\rho-1)),\quad
 J=\operatorname{mean}[f(\rho)A],\quad
 \frac{df}{d\rho}=4u(1-u),\quad u=\sigma(\tau(\rho-1)).
 \]</div>
-<p class="math-notation">\(\sigma\) 是 sigmoid，\(u\in(0,1)\) 是门控值；此处 \(\tau&gt;0\) 是门控斜率参数，区别于前面的轨迹 \(\tau\) 和生成 temperature。\(f(\rho)\) 是代理目标中的 ratio 变换，\(A\) 是固定优势。\(\rho=1\) 时 \(df/d\rho=1\)；\(\tau\) 越大，导数在远离 1 时衰减越快。正负优势可以选择不同的 \(\tau\)。</p>
-<p>Soft Adaptive Policy Optimization 在远离 1 的 ratio 上平滑减弱梯度，而不是硬截断；正负优势可使用不同温度。原报告偏向对负优势采用更强抑制，但这是实验设置，不能宣称“soft”消除了所有偏差。缺失 A 或把 <code>f</code> 直接说成 log-prob loss 都会改变目标。<a href="index.html#ref-9">[9]</a></p>
+<p>\(\rho=1\) 时 \(df/d\rho=1\)，\(\tau\) 越大，导数在远离 1 时衰减越快。原报告给负优势设置更强的抑制。<a href="index.html#ref-9">[9]</a></p>
 </section>
 <section id="ppo-to-gspo">
 <h2>PPO 与 GSPO 的裁剪粒度对照</h2>
