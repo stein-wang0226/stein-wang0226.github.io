@@ -521,7 +521,8 @@
     },
     {
       "source": "content/series/llm-architecture/s02_attention_position_cache.html",
-      "sha256": "138135f5108b49d512846062e238a48746a0589b851d09b96855be189aa9ca9b",
+      "sha256": "81c09eb059e162e237bac439d73976c304710651dc414f45ff884c0c87952ca8",
+      "attention_readability_update": "Turn the overview into a four-part chapter navigation, show the scaled-dot-product example in a comparison table, and define cache dimensions in place.",
       "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "overview_update_20261129": {"sha256_before": "bb0a55585e5495f1a7a87e0b254c0bc65219d759293bca497162a909e5160e6a", "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."},
       "reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补齐单query从Q/K/V、整行softmax到两块最大值/指数和/加权和及输出的完整复算，解释两项同步重缩放与浮点边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q,k\\in\\mathbb R^{d_h}、\\ell=1,\\ldots,d_h、s、{}^\\top、s_j,p_i、j），公式、标题、锚点与引用未改。",

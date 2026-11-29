@@ -7,9 +7,14 @@
 <section id="purpose"><h2 id="reading-section-1">历史状态、读取范围与计算实现</h2>
 <section id="citation-sources-1" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.13245" title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints · Ainslie, Joshua, Lee-Thorp, James, de Jong, Michiel 等 · 2023/05/22 · 2305.13245">GQA</a>；<a href="https://arxiv.org/abs/1911.02150" title="Fast Transformer Decoding: One Write-Head is All You Need · Shazeer, Noam · 2019/11/06 · 1911.02150">MQA</a>；<a href="https://arxiv.org/abs/2205.14135" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness · Dao, Tri, Fu, Daniel Y., Ermon, Stefano 等 · 2022/05/27 · 2205.14135">FlashAttention</a>；<a href="https://arxiv.org/abs/2309.06180" title="Efficient Memory Management for Large Language Model Serving with PagedAttention · Kwon, Woosuk, Li, Zhuohan, Zhuang, Siyuan 等 · 2023/09/12 · 2309.06180">PagedAttention</a>。</p></section>
 
-<p class="lead">Attention 的查询仍是“当前位置读哪些历史表示”。MHA/MQA/GQA 改变 query 与 KV 的共享关系；MLA 压缩历史表示；SWA/稀疏检索限制读取集合；FlashAttention 改变精确计算的 IO；PagedAttention 改变状态分配。这些可以组合，但不产生同一种复杂度或质量保证。</p>
-<p><strong>一次解码的算法链：</strong>当前 token 的隐藏表示投影出 Q、K、V，位置方法作用于对应表示；新 K/V 与此前各层缓存组成可见历史，当前 Q 与允许读取的 K 计算分数，经缩放、mask 和 softmax 得到权重，再对 V 加权得到本层输出。新 K/V 留给后续 token，当前 Q 通常无需缓存。下文先解释分数与头的组织，再讨论缓存容量、访问范围和实现。</p>
-<p>先修：<a href="s01_transformer_foundations.html#attention-mask">QKV 与 causal mask</a>。本文 B 为并发序列数、T 为保存的历史 token 数、L 为采用该机制的层数、Hq/Hkv 为 query/KV heads、dh 为每个 K/V head 的宽度。K/V 宽度相同只是本节基础假设。</p>
+<p class="lead">当前 token 用 Q 和可见的 K 计算分数，再按 softmax 权重读取 V。新生成的 K/V 留给下一步。后续设计可以分别改变分数、历史状态、读取范围或执行方式。</p>
+<ul>
+<li><strong>分数</strong>由<a href="#attention-scaling">缩放点积</a>和<a href="#position">位置编码</a>决定。</li>
+<li><strong>历史状态</strong>由<a href="#head-sharing">KV 头共享或 latent 压缩</a>决定，容量按<a href="#kv-bytes">缓存字节公式</a>计算。</li>
+<li><strong>读取范围</strong>由<a href="#local-sparse">局部窗口或稀疏索引</a>限制。稀疏索引仍可能依赖完整候选状态。</li>
+<li><strong>执行方式</strong>可以优化同一注意力计算的内存读写，或改变缓存的物理分配。见 <a href="#implementation">FlashAttention 与 PagedAttention</a>。</li>
+</ul>
+<p>先修内容见 <a href="s01_transformer_foundations.html#attention-mask">QKV 与因果掩码</a>。</p>
 </section>
 <section id="attention-scaling"><h2 id="course-heading-1">缩放点积注意力</h2>
 <figure id="causal-attention"><img src="../assets/research/causal-attention.svg" width="420" height="280" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="Q 和 K 进入缩放点积，经因果掩码与 softmax 获得权重。V 在最后一步按权重聚合。">
@@ -23,11 +28,21 @@ s=q^\top k=\sum_{\ell=1}^{d_h}q_\ell k_\ell,\qquad
 \]</div>
 <p>未缩放的score会随维度变大，使softmax更尖。其Jacobian为 \(\partial p_i/\partial s_j=p_i(\mathbf1[i=j]-p_j)\)，接近0/1的概率会让许多导数变小。缩放缓解该初始化尺度问题；真实Q/K不一定独立或单位方差，还需Norm、初始化与数值监控。</p>
 <p>后面的 RoPE 段落用 \(p\) 表示位置，不再表示 softmax 概率，并在该段重新定义。</p>
-<p><strong>两候选例：</strong>\(d_h=4\)，score为[2,0]。未缩放权重为[0.8808,0.1192]；除以2后为[0.7311,0.2689]。value为[2,4]时输出分别约2.2384、2.5379。缩放改变读取分布，不能省略后再声称与原Attention等价。<a href="index.html#ref-1">[1] §3.2</a></p>
+<table>
+<caption>缩放点积算例 · 两个可见位置，头宽 \(d_h=4\)，对应 value 为 2 和 4</caption>
+<thead><tr><th scope="col">计算阶段</th><th scope="col">未缩放</th><th scope="col">除以 \(\sqrt{d_h}=2\)</th></tr></thead>
+<tbody>
+<tr><th scope="row">输入 softmax 的分数</th><td>[2, 0]</td><td>[1, 0]</td></tr>
+<tr><th scope="row">两个位置的读取权重</th><td>[0.8808, 0.1192]</td><td>[0.7311, 0.2689]</td></tr>
+<tr><th scope="row">加权输出</th><td>2.2384</td><td>2.5379</td></tr>
+</tbody>
+</table>
+<p>缩放减小了两项分数的差距。第二个位置的权重从 0.12 升到 0.27，加权输出也更接近它的 value 4。<a href="index.html#ref-1">[1] §3.2</a></p>
 </section>
 <section id="head-sharing"><h2>MHA、MQA、GQA：写入头和读取头可以不同</h2>
 <section id="citation-sources-2" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2104.09864" title="RoFormer: Enhanced Transformer with Rotary Position Embedding · Su, Jianlin, Lu, Yu, Pan, Shengfeng 等 · 2021/04/20 · 2104.09864">RoPE</a>；<a href="https://arxiv.org/abs/2305.13245" title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints · Ainslie, Joshua, Lee-Thorp, James, de Jong, Michiel 等 · 2023/05/22 · 2305.13245">GQA</a>；<a href="https://arxiv.org/abs/1911.02150" title="Fast Transformer Decoding: One Write-Head is All You Need · Shazeer, Noam · 2019/11/06 · 1911.02150">MQA</a>。</p></section>
 
+<p class="math-notation">\(H_{\rm q}\) 和 \(H_{\rm kv}\) 分别是 query 头数和 KV 头数。表中用 <code>Hq</code> 和 <code>Hkv</code> 简写。</p>
 <table><thead><tr><th>机制</th><th>共享关系</th><th>KV 存储/投影</th><th>边界</th></tr></thead><tbody>
 <tr><td>MHA</td><td>Hkv=Hq，每个 query 对应一组 KV</td><td>独立 KV 较多</td><td>表达容量与内存都较大</td></tr>
 <tr><td>MQA</td><td>Hkv=1，所有 query 共享一组 KV</td><td>KV 存储显著减少</td><td>query 仍多头；质量影响取决于训练</td></tr>
@@ -47,7 +62,11 @@ s=q^\top k=\sum_{\ell=1}^{d_h}q_\ell k_\ell,\qquad
 <figcaption><strong>单层 KV Cache 的一次解码。</strong>Prefill 已写入提示词的 K/V。第 t 步只投影当前 token 的 Q/K/V，把新 K/V 追加到本层缓存，再用当前 Q 读取截至位置 t 的全部 K/V。按 <a href="index.html#ref-8">Llama 实现</a> 自绘，示例采用完整因果注意力。</figcaption></figure>
 <section id="citation-sources-3" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2104.09864" title="RoFormer: Enhanced Transformer with Rotary Position Embedding · Su, Jianlin, Lu, Yu, Pan, Shengfeng 等 · 2021/04/20 · 2104.09864">RoPE</a>。</p></section>
 
-<p>每层的K为 \([B,T,H_{\rm kv},d_K]\)，V为 \([B,T,H_{\rm kv},d_V]\)，\(d_K,d_V\) 分别为 key/value 的每头宽度。\(M_{\rm KV}\) 是全部 \(B\) 条等长历史、\(L\) 层的缓存总字节，不是 attention mask；\(b\) 是 byte/元素，区别于并发序列数 \(B\)。元素数分别乘每值字节 \(b\)，再累加层数；\(M_{\rm KV}/(BT)\) 是每条序列每个历史 token 的 byte/token。宽度相同时得到熟悉的系数2：</p>
+<ul class="math-notation">
+<li>\(B\) 是等长序列的条数，\(T\) 是每条序列已保存的历史 token 数，\(L\) 是按此布局保存缓存的层数。</li>
+<li>每层 K 和 V 的形状分别为 \([B,T,H_{\rm kv},d_K]\) 和 \([B,T,H_{\rm kv},d_V]\)。\(d_K,d_V\) 是各自的每头宽度。宽度相同时记作 \(d_h\)。</li>
+<li>\(b\) 是每个元素的字节数，\(M_{\rm KV}\) 是缓存总字节数。除以 \(BT\) 得每条序列每个历史 token 的字节数。</li>
+</ul>
 <div class="reading-math" role="math">\[
 \begin{aligned}
 M_{\rm KV}&=BTLH_{\rm kv}(d_K+d_V)b,\\
@@ -55,9 +74,9 @@ M_{\rm KV}&=2BTLH_{\rm kv}d_hb\quad(d_K=d_V=d_h),\\
 \frac{M_{\rm KV}}{BT}&=2LH_{\rm kv}d_hb.
 \end{aligned}
 \]</div>
-<p><strong>小形状例：</strong>单请求、3个token、2层、2个KV头、每头宽4、每值2B，则K与V各有48个元素，各96B，总192B。query头数量不直接出现在持久KV式中，已经由KV共享关系决定。</p>
+<p><strong>单请求缓存算例。</strong>取 3 个历史 token、2 层、2 个 KV 头、每头 4 个元素、每元素 2 字节。K 和 V 分别占 96 字节，合计 192 字节。持久缓存容量直接取决于 KV 头数。</p>
 <p>这是状态容量推导，排除分页、workspace、权重和复制；TP的本地布局也可能复制KV头。70B/32K及GB/GiB的完整预算放在<a href="../llm-serving/s03_capacity_cost.html">服务容量章</a>统一维护。</p>
-<p>长上下文不同机制要逐层加总：full KV 随 T 增长，SWA 可按实现截到 window，recursive state 按 state shape 算；训练 SWA 并不保证服务只分配 window 大小。量化还要加 scale、零点、对齐和高精度例外。容量表和完整预算见<a href="../llm-serving/s03_capacity_cost.html">部署第03章</a>。</p>
+<p>混合架构要逐层汇总。完整 KV 按历史长度计，滑动窗口按实际保存的长度计，递归状态按张量形状计。量化缓存还需计算缩放因子、零点和对齐开销。</p>
 <p>MLA 的关键是保存比完整多头 KV 更窄的 latent；RoPE 的位置相关部分常需单独处理，以免破坏投影吸收。DeepSeek V4.1 又使用 CED、CSA2 与缓存共享，其报告的 890 B/token 属于特定压缩/组共享口径，不是所有 MLA 的常数。<a href="../llm-research-map-2026/s03_base_architecture.html#cache">V4.1 分项推导与排除项</a>保留为具体案例。</p>
 </section>
 <section id="position"><h2>RoPE 让内积包含相对位移</h2>
