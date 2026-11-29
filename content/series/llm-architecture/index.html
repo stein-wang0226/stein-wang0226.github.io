@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="../assets/site/training-lifecycle.css"></head>
 <body><main class="training-lifecycle">
 <section id="purpose"><p class="eyebrow">Architecture · 2026-11-14</p>
-<h2>先理解模型怎样计算，再理解新结构改变什么</h2>
+<h2>计算主线与架构演进</h2>
 <section id="citation-sources-1" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1706.03762" title="Attention Is All You Need · Vaswani, Ashish, Shazeer, Noam, Parmar, Niki 等 · 2017/06/12 · 1706.03762">Transformer</a>。</p></section>
 
 <p class="lead">先抓住一条主线：token 变成向量，反复经过解码层，最后预测下一个 token。架构变化可以定位到层内的历史读取、每个位置的计算、跨层信息传递，以及推理时保存的状态。</p>
-<figure class="mechanism-map"><figcaption>统一框架：一次预测经过什么，每一层又做什么</figcaption><ol class="mechanism-chain"><li><b>输入 → 表示</b><small>token ID → embedding；训练时对齐预测目标</small></li><li><b>读取历史</b><small>Attention 或递归状态，让当前位置利用上下文</small></li><li><b>更新表示</b><small>FFN / MoE 处理通道；残差与 Norm 连接各子层</small></li><li><b>输出 → 下一步</b><small>logits → 概率；解码时复用兼容的历史状态</small></li></ol><p class="mechanism-return">中间两个步骤组成解码层的核心工作，逐层重复；残差和 Norm 穿过子层，而不是仅在最后执行。</p></figure>
+<figure class="mechanism-map"><figcaption>统一框架：从输入到预测</figcaption><ol class="mechanism-chain"><li><b>输入 → 表示</b><small>token ID → embedding；训练时对齐预测目标</small></li><li><b>读取历史</b><small>Attention 或递归状态，让当前位置利用上下文</small></li><li><b>更新表示</b><small>FFN / MoE 处理通道；残差与 Norm 连接各子层</small></li><li><b>输出 → 下一步</b><small>logits → 概率；解码时复用兼容的历史状态</small></li></ol><p class="mechanism-return">中间两个步骤组成解码层的核心工作，逐层重复；残差和 Norm 穿过子层，而不是仅在最后执行。</p></figure>
 <p><strong>按三个层次阅读：</strong></p>
 <ol><li><strong>先走通一遍：</strong><a href="#architecture-transformer">基础结构</a>说明输入、因果关系和训练目标；<a href="#transformer-decoder-flow">完整前向算例</a>追踪张量、loss 与缓存解码。</li>
 <li><strong>再拆解模块：</strong><a href="#architecture-attention">Attention、位置和 KV</a>回答如何读取历史；<a href="#architecture-moe">FFN 与 MoE</a>回答如何变换表示；<a href="#architecture-residual">残差与归一化</a>回答如何跨层传递。<a href="#architecture-hybrid">递归和混合架构</a>再介绍另一类历史状态。</li>
@@ -33,7 +33,7 @@
 </details>
 </section>
 <!-- READING:COURSE -->
-<section id="connections"><h2>读完应能做到</h2><ul>
+<section id="connections"><h2>核心能力检查</h2><ul>
 <li><strong>解释计算：</strong>说出一个block的输入输出、mask、shift与四类状态。</li>
 <li><strong>写出推导：</strong>Attention尺度、RoPE相对位置、残差Jacobian与外积/delta更新。</li>
 <li><strong>比较机制：</strong>分开参数、激活、KV/state、派发通信与服务等待。</li>

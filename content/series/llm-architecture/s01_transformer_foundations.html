@@ -14,7 +14,7 @@
 <p>先修：矩阵乘法、softmax 与链式法则。本文默认稠密、causal、pre-norm decoder；不含 cross-attention。原始 Transformer 是 encoder-decoder，本章的现代 decoder 示例依据固定 Llama 实现。<a href="index.html#ref-1">[1]</a><a href="index.html#ref-8">[8]</a></p>
 <ul><li><strong>形状：</strong>\(B\)为序列数，\(S\)为长度，\(d\)为hidden size，\(V\)为词表大小。</li><li><strong>层内尺寸：</strong>\(H\)为query heads，\(d_h\)为head dimension，\(f\)为FFN宽度，\(L\)为block数；基础例取 \(d=Hd_h\)。</li><li><strong>矩阵约定：</strong>行向量，\(X\in\mathbb R^{B\times S\times d}\)右乘 \(W\in\mathbb R^{d\times d_{\rm out}}\)。</li></ul>
 </section>
-<section id="tensor-flow"><h2>从 ID 到 logits：各步读写什么</h2>
+<section id="tensor-flow"><h2 id="reading-section-2">Token 到 Logits 的数据流</h2>
 <section id="citation-sources-2" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.13245" title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints · Ainslie, Joshua, Lee-Thorp, James, de Jong, Michiel 等 · 2023/05/22 · 2305.13245">GQA</a>；<a href="https://arxiv.org/abs/2205.14135" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness · Dao, Tri, Fu, Daniel Y., Ermon, Stefano 等 · 2022/05/27 · 2205.14135">FlashAttention</a>。</p></section>
 
 <figure><div class="flow">
@@ -52,7 +52,7 @@ M_{ij}=\begin{cases}0&j\leq i\\-\infty&j>i\end{cases},\qquad
 <details><summary>实现中的布尔 mask 与浮点 mask</summary><p>有的接口以 True 表示允许，有的表示屏蔽。浮点 mask 常以 0/负无穷相加；布尔张量的语义必须对照 API。整行没有可见 key 时 softmax 可能产生 NaN，padding query 的处理要和 loss mask 分开。packed 样本还要防止跨样本 attention。</p></details>
 <p>科学 Agent 阅读实验说明时，上下文内的每个位置也受同样约束。能读到文本不代表具备文件权限、事实验证或完整长期记忆；这些由<a href="../agent-harness-guide.html">Harness</a>和<a href="../agent-systems/">Agent 系统</a>处理。</p>
 </section>
-<section id="block"><h2>一个 block 如何保留旧表示并加入新信息</h2>
+<section id="block"><h2 id="reading-section-4">Decoder Block 与残差更新</h2>
 <p>此处恢复 batch 轴：\(X\) 是本 block 的输入，\(U\) 是 Attention 支路输出与旧输入相加后的中间表示，\(Y\) 是 FFN 支路更新后的 block 输出，三者都是 \([B,S,d]\)。RMSNorm 逐位置沿 \(d\) 轴归一；Attention 包含各 head 的拼接与输出投影，FFN 也投影回 \(d\)，因此两处加号都是同形状逐元素相加。下一 block 接收 \(Y\)，第二个支路读取的是 \(U\)。</p>
 <div class="reading-math" role="math">\[
 U=X+\operatorname{Attention}(\operatorname{RMSNorm}(X)),\qquad
@@ -130,7 +130,7 @@ L&=\frac{\sum_{b,i}m_{b,i}\ell_{b,i}}{\sum_{b,i}m_{b,i}}.
 <p>相同权重可以服务很多请求，每个请求通常有自己的历史状态。KV 来自当前权重对指定 token 的计算，不能在权重改变后无条件复用。训练常关闭增量 cache；训练的内存压力也不能直接由推理 KV 推出。</p>
 <p>忽略 bias/Norm，MHA Attention 约 4d² 参数；普通两矩阵 FFN 为 2df，三矩阵 SwiGLU 为 3df。总量再乘实际层数、加入 embedding/head 与其他模块。这是规格推导；不同 head dimension、共享权重和 MoE 会改变公式。</p>
 </section>
-<section id="evaluation"><h2>先检查不变量，再设计性能对照</h2>
+<section id="evaluation"><h2 id="reading-section-7">正确性与性能检查</h2>
 <ul><li><strong>因果与边界：</strong>修改未来token不改变此前logits；packed样本不可跨边界读取。</li><li><strong>对齐：</strong>shift只执行一次；padding不计目标；attention mask与loss mask分别检查。</li><li><strong>实现一致性：</strong>关闭dropout，对比full forward和逐步KV解码，记录精度与允许误差。</li></ul><p class="note">以上是待执行的模型检查协议；本轮仅验证博客内容与排版。</p>
 <p>任务评测要另看 held-out loss、生成质量、工具格式、长依赖和科学任务成功率。低 CE 不等于统计设计正确。以<a href="../agent-data-benchmarks/s03_scientific_task_family.html">科学 Harbor 任务</a>为例，模型既要生成合法脚本，也要保留配对供体和正确 contrast；最终由独立 verifier 验收。</p>
 <details><summary>自测：为什么训练同时预测，推理仍逐 token？</summary><p>训练已经知道每个位置的历史，mask 可以并行计算所有条件预测。推理时下一个输入取决于本步采样结果，普通 AR 生成的这条依赖不能靠 batch 消除。投机解码通过候选与验证改变执行方式，但目标分布保持需要额外条件。</p></details>

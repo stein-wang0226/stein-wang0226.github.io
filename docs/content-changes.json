@@ -482,14 +482,16 @@
     },
     {
       "source": "content/series/llm-architecture/index.html",
-      "sha256": "314a9475c9955ad99014ddd536d0871b8b3e2591675613762da807d9ae202a08",
+      "sha256": "face19cab5cef563eb3c29ad8062fb1a65499ee59d5fbdf50bcf7f6c08c2a14d",
+      "heading_update_20261129": "Make overview headings and the diagram caption direct topic labels.",
       "architecture_reading_update_20261129": {"sha256_before": "d8ee60f341a89d0d8f7a7aef04d46154fa9e27affb0e8882088b0159009ee627", "prior_recorded_sha256": "2db0164659fbb9d7e19e57ad4643ea430afdc8610829c778e53b01f5b6769dcb", "reason": "Reorganize the introduction around the decoder data flow and three reading levels, preserving both historical diagrams and their anchors. The prior receipt hash differed from the actual pre-edit source."},
       "reason": "逐页审阅：架构入口、六章装配、状态/计算关系与掌握清单。原理与算例：表示→选择→更新→恢复。精简与证据：删除旧重复目录；源稿分章维护，正文连续阅读。 完整算例与主题整合：按基础、完整forward、模块、前沿机制、家族、缓存案例装配10节；显式入口直达完整算例，核心计算默认展开，代码按需展开。 讲解连贯性续轮审阅：保留。入口职责、完整forward定位及证据边界已清楚，新增内容会重复子章主讲。",
       "prior_reason": "逐页审阅：架构入口、六章装配、状态/计算关系与掌握清单。原理与算例：表示→选择→更新→恢复。精简与证据：删除旧重复目录；源稿分章维护，正文连续阅读。"
     },
     {
       "source": "content/series/llm-architecture/s01_transformer_foundations.html",
-      "sha256": "7d3f22932b5edd75a0807f7643f7511bbbabae09ad585800bc5f6a2ea7b6ca8a",
+      "sha256": "b32e486edcbe9b639aa4fe60c0cec31a22313bf52ef2a63e03be64e29bba8771",
+      "heading_update_20261129": "Replace question-like headings with direct topic labels; retain section IDs and existing content.",
       "blog_readability_update_20261119": {
         "sha256_before": "babd9b0da7c4226b82ebae2217b160cbc01e05b8a87fa45df1361852573e6319",
         "reason": "Split the attention tensor and logits-gradient notation into short paragraphs by input/projection, QKV, output and vocabulary/batch roles. Apart from paragraph boundaries and whitespace, all source bytes are unchanged; preserve all mathematical objects, dimensions, formulas and examples."
