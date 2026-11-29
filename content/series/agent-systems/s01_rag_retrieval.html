@@ -9,6 +9,7 @@
 <section id="overview"><p class="eyebrow">Retrieval &amp; evidence · 2026-11-14</p><h2>RAG的输出应该是一组可追溯的证据</h2>
 <p class="lead">RAG把当前任务需要的外部信息放入模型上下文。检索器找候选，reranker缩小候选，生成器解释证据；Agentic RAG进一步让策略选择何时检索、改写哪个查询、何时结束。它不能自动解决来源错误、权限泄露或引用不支持结论的问题。</p>
 <p><strong>先记住职责：</strong>召回找候选，重排判断局部相关性，生成组织答案，引用检查回到原文。上图的每一步都可能独立失败。</p>
+<p><strong>本章阅读顺序：</strong><a href="#objects">区分知识对象</a> → <a href="#ingestion">建立可追溯索引</a> → <a href="#retrieval">比较召回与重排</a> → <a href="#agentic">理解多轮检索决策</a>；最后再看评测与来源。</p>
 </section>
 <section id="objects"><h2>知识库、会话摘要与长期memory保存不同对象</h2>
 <table><thead><tr><th>对象</th><th>来源与作用</th><th>正确性约束</th></tr></thead><tbody>
@@ -38,8 +39,16 @@
 <section id="retrieval"><h2>BM25、dense、融合与rerank分别解决什么</h2>
 <section id="citation-sources-4" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://www.nowpublishers.com/article/Details/INR-019" title="BM25 · 官方文档 / 原始出版页">BM25</a>；<a href="https://doi.org/10.1145/1571941.1572114" title="RRF · 官方文档 / 原始出版页">RRF</a>。</p></section>
 
+<figure class="mechanism-map"><figcaption>一条查询，两路召回，再汇合成可检查的证据</figcaption><ol class="mechanism-chain mechanism-compare">
+<li><b>一条查询 → 可见语料</b><small>先限定权限和版本，再并行召回候选。</small></li>
+<li><b>关键词召回 · BM25</b><small>查询与文档按词项匹配，得到一份排名。</small></li>
+<li><b>语义召回 · Dense</b><small>同一查询编码为向量，得到另一份排名；两路并行。</small></li>
+<li><b>融合 → 重排 → 核对原文</b><small>RRF 合并排名；reranker 判断相关性，再检查来源、版本和上下文。</small></li>
+</ol><p class="mechanism-note">中间两格是并行候选来源，结果汇合后再重排和核对；相关性分数不等于事实正确概率。</p></figure>
 <h3>BM25：词频饱和与长度归一</h3>
-<p class="math-notation">下面 \(q\) 是查询词项集合，\(d\) 是文档，\(t\) 是词项；\(|d|\) 为文档词项数，avgdl 为语料平均文档长度，\(\ell_d\) 为无量纲长度调整项；\(k_1&gt;0\) 控制词频饱和，\(b\in[0,1]\) 控制长度归一。IDF 衡量词项的稀有程度，不是事实可信度。</p>
+<ul class="math-notation"><li><strong>查询和文档：</strong>\(q\) 是查询词项集合，\(d\) 是文档，\(t\) 是词项；\(f_{t,d}\) 是该词在文档中的出现次数。</li>
+<li><strong>语料统计：</strong>\(N\) 是文档总数，\(n_t\) 是包含词项 \(t\) 的文档数；\(|d|\) 是文档词项数，avgdl 是平均文档长度。</li>
+<li><strong>参数：</strong>\(\ell_d\) 是无量纲长度调整项；\(k_1&gt;0\) 控制词频饱和，\(b\in[0,1]\) 控制长度归一。IDF 衡量稀有程度，不是事实可信度。</li></ul>
 <p>同一关键词多出现几次有帮助，但重复一百次不该得到一百倍分数。BM25用饱和词频项处理这一点，再按文档长度调整。以下是常用的无查询词频扩展形式；不同实现的IDF约定需单独核对。</p>
 <div class="reading-math">\[
 \begin{aligned}
@@ -50,7 +59,7 @@
 \operatorname{IDF}(t)&amp;=\log\left(1+\frac{N-n_t+0.5}{n_t+0.5}\right).
 \end{aligned}
 \]</div>
-<p>\(N\)为文档数，\(n_t\)为包含词项的文档数，\(f_{t,d}\)为词频；\(k_1&gt;0\)控制饱和，\(b\in[0,1]\)控制长度归一。固定长度时，词频趋于无穷，词频项趋于\(k_1+1\)；\(b=0\)则取消长度影响。</p>
+<p>固定长度时，词频趋于无穷，词频项趋于\(k_1+1\)；\(b=0\)则取消长度影响。</p>
 <p><strong>教学算例：</strong>取\(k_1=1.2,b=0.75,\operatorname{avgdl}=100,f=2\)。100词文档的\(\ell=1\)，词频项为\(4.4/3.2=1.375\)；200词文档的\(\ell=1.75\)，为\(4.4/4.1\approx1.073\)。同样出现两次，长文相对少得分。它适合精确对象匹配，仍不判断句子是否真实。</p>
 <h3>Dense：向量关系需要明确度量</h3>
 <p class="math-notation">\(u,v\in\mathbb R^d\) 是同维查询/文档 embedding；这里 \(d\) 改指向量宽度。\({}^\top\) 为转置，\(u^\top v\) 是内积，\(\|\cdot\|_2\) 是欧氏长度；cosine 要求两个向量都非零，单位向量指长度为 1。</p>
@@ -62,11 +71,11 @@
 \]</div>
 <p>取\(u=(1,0),v=(0.8,0.6)\)，两者单位长度，cosine为0.8、平方L2距离为0.4。将\(v\)放大10倍，cosine不变，内积变为8。<strong>只有归一化条件成立时，cosine、内积和L2才有这里的排序对应；分数不是事实正确概率。</strong></p>
 <h3>RRF：先融合排名，再用重排器判断</h3>
-<p class="math-notation">\(L_j\) 是第 \(j\) 路检索的有序候选列表，\(r_j(d)\) 是文档在该列表中的名次；求和只遍历召回该文档的列表。参数 \(c\) 是排名平滑常数，与科学检验的成功计数 \(c\) 无关。</p>
+<p class="math-notation">\(L_j\) 是第 \(j\) 路检索的有序候选列表，\(r_j(d)\) 是文档在该列表中从 1 开始的名次；求和只遍历召回该文档的列表。\(c&gt;0\) 是排名平滑常数，与科学检验的成功计数 \(c\) 无关。</p>
 <div class="reading-math">\[
 \operatorname{RRF}(d)=\sum_{j:\,d\in L_j}\frac{1}{c+r_j(d)}.
 \]</div>
-<p>\(r_j\)从1开始，\(c&gt;0\)平滑头部排名；某表未召回的候选在该表不贡献分数。教学取\(c=60\)：A在两表排1、3，得\(1/61+1/63\approx0.03227\)；B排2、1，得\(1/62+1/61\approx0.03252\)，B略优。这样避开原始分数尺度，但高度相关的两路仍可能重复放大同一偏差。</p>
+<p>教学取\(c=60\)：A在两表排1、3，得\(1/61+1/63\approx0.03227\)；B排2、1，得\(1/62+1/61\approx0.03252\)，B略优。这样避开原始分数尺度，但高度相关的两路仍可能重复放大同一偏差。</p>
 <p><strong>rerank的作用：</strong>cross-encoder联合读query与chunk，在较小候选集做昂贵判断。之后按来源、版本和span去重、补原文上下文，保留必要的冲突证据；局部相关仍不等于完整答案充分。</p>
 <table><thead><tr><th>步骤</th><th>优化对象</th><th>容易遗漏的失败</th></tr></thead><tbody>
 <tr><td>BM25 / dense</td><td>在可见语料中取得相关候选</td><td>tokenization、版本错误、ANN漏召回、查询分布偏移</td></tr>

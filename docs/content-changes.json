@@ -367,7 +367,8 @@
     },
     {
       "source": "content/series/agent-systems/s01_rag_retrieval.html",
-      "sha256": "9c5881641326999631a191c73963c965087ea0ab4fc8909fb3313a2710322018",
+      "sha256": "eb9f8dc5a5c187d0f384855d22b75b654b701b8631fbcec5da32313df3a3396e",
+      "readability_update_20261129": "Add a linked chapter reading route and parallel retrieval diagram; place BM25 and RRF notation before the equations and remove repeated definitions.",
       "reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 图示补充审阅：The existing overview taught evidence sufficiency but did not visualize the policy-action versus external-observation interface used by the nearby SFT/RL mask explanation. All original outside-figure content is preserved.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q、d、t、|d|、\\ell_d、k_1&gt;0），公式、标题、锚点与引用未改。",
       "prior_reason": "逐页审阅：对象、索引、检索、Agentic、分层评测、论文结果、追问、来源全部审阅。原理与算例：BM25饱和/长度项；单位向量与cosine；两路RRF；Recall/MRR。精简与证据：删除第二幅同义总流程；索引经验分点；保留Faiss固定提交与未运行状态、PROGRESS退化/成本边界。"
     },
