@@ -3,7 +3,7 @@
 <title>分布式训练实现参考：DeepSpeed、FSDP 与 Megatron</title>
 <meta name="description" content="按状态和通信瓶颈选择框架，保留DeepSpeed、FSDP1/2、Accelerate、Megatron配置与LoRA示例，精简故障诊断并明确版本与验证边界。">
 <link rel="stylesheet" href="assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
-<section id="overview"><h2>选框架前，先确认要切分什么</h2>
+<section id="overview"><h2 id="reading-topic-7">选框架前，先确认要切分什么</h2>
 <p><strong>本页用于实现与排查。</strong>状态容量、ZeRO推导、batch与普通/专家进程组在<a href="llm-training-lifecycle/#training-methods-systems--state-sharding">训练主题</a>主讲；这里保留 API、配置和故障定位。源码/API片段是参考，未在本机执行 GPU 集群训练。</p>
 <figure class="mechanism-map"><figcaption>一次分布式训练更新：数据、状态、通信与恢复</figcaption><ol class="mechanism-chain">
 <li><b>输入与进程组</b><small>切分样本，按拓扑组织数据、张量与流水线并行</small></li>
@@ -11,15 +11,34 @@
 <li><b>同步与更新</b><small>归约梯度或梯度分片，更新对应参数及优化器状态</small></li>
 <li><b>保存与恢复</b><small>保存权重、优化器、进度与随机状态，按实际格式恢复</small></li>
 </ol><p class="mechanism-return">下一批数据重复此循环；具体通信时机、状态分片与进程组由框架配置决定。</p></figure>
-<p>算法思路是先明确每个 rank 持有哪些参数、梯度和优化器状态，再决定哪些状态需要复制、分片或卸载。DeepSpeed ZeRO 与 FSDP 主要围绕训练状态的分片和通信组织；Megatron 还将模型计算划入张量、流水线等并行域。下面的配置和算例分别说明这些选择如何落地。</p>
+<p>先列出每个 rank 持有的参数、梯度和优化器状态，再选分片或卸载方式。若单层计算或长序列本身已超出单卡预算，再考虑张量、流水线和上下文并行。</p>
+<ul>
+<li><a href="#deepspeed">DeepSpeed</a>。按训练状态选择 ZeRO 阶段，对齐引擎、Trainer 和保存配置。</li>
+<li><a href="#fsdp">FSDP</a>。按模块查看参数聚合、梯度归约和检查点格式。</li>
+<li><a href="#megatron">Megatron</a>。从进程组推导数据副本和每次更新的 microbatch 数。</li>
+<li><a href="#troubleshooting">故障诊断</a>。先按症状定位状态、通信或恢复，再看配置示例。</li>
+</ul>
 <table><thead><tr><th>候选</th><th>适合的现有工作流</th><th>要核对的约束</th></tr></thead><tbody>
 <tr><td>DeepSpeed</td><td>HF/自定义训练，需要ZeRO或offload</td><td>JSON和Trainer参数、引擎初始化、保存与恢复</td></tr>
 <tr><td>FSDP</td><td>PyTorch/Accelerate，层级分片</td><td>版本、wrap/shard粒度、optimizer构造、state dict</td></tr>
 <tr><td>Megatron Core/LM</td><td>模型已适配多维并行、MoE/长序列</td><td>逻辑矩阵、拓扑、数据格式、权重转换与kernel</td></tr></tbody></table>
 <ul><li><strong>不按参数规模划硬界：</strong>长度、训练状态、激活、互联和更新范围共同决定容量。</li><li><strong>没有通用最快排名：</strong>原稿未附条件的tokens/s、GB和“FP8固定提升50%”从当前教学稿移除，原件仍可查。</li><li><strong>分片和卸载不同：</strong>前者减少副本，后者把状态移到CPU/NVMe并引入传输。</li></ul>
 </section>
-<section id="deepspeed"><h2>DeepSpeed：配置、引擎与 Trainer 保持一致</h2>
-<p>stage1分片optimizer，stage2再分梯度，stage3再分参数。容量节省取决于分片数、dtype、master与临时buffer，不是固定33%/50%。<strong>“auto”是集成层解析约定</strong>，自定义原生启动需要提供具体参数或对应处理。</p>
+<section id="deepspeed"><h2 id="reading-topic-8">DeepSpeed：配置、引擎与 Trainer 保持一致</h2>
+<p>选择 ZeRO 阶段时，先看哪类训练状态占用最多，再决定为分片引入哪些通信。</p>
+<table>
+<caption>ZeRO 各阶段的持久训练状态</caption>
+<thead><tr><th scope="col">阶段</th><th scope="col">优化器状态</th><th scope="col">梯度</th><th scope="col">参数</th></tr></thead>
+<tbody>
+<tr><th scope="row">ZeRO-1</th><td>分片</td><td>复制</td><td>复制</td></tr>
+<tr><th scope="row">ZeRO-2</th><td>分片</td><td>分片</td><td>复制</td></tr>
+<tr><th scope="row">ZeRO-3</th><td>分片</td><td>分片</td><td>分片，计算时按需聚合</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>容量预算</strong>。以分片组大小、数据类型、权重的高精度副本和临时缓冲区为准。</li>
+<li><strong>配置入口</strong>。<code>auto</code> 由集成层解析。直接调用原生引擎时，需显式给出值或实现相应解析。</li>
+</ul>
 <details open><summary>ZeRO-2 + BF16：HF Trainer 配置片段</summary>
 <pre><code>{
   "train_batch_size": "auto",
@@ -55,12 +74,22 @@ deepspeed --num_gpus=8 train_lora.py
 # 不把某台机器的硬件/环境设置当通用启动命令。</code></pre>
 <p><a href="https://www.deepspeed.ai/docs/config-json/">官方 JSON 字段</a> · <a href="https://arxiv.org/abs/1910.02054v3">ZeRO</a> · <a href="https://arxiv.org/abs/2101.06840">ZeRO-Offload</a> · <a href="https://arxiv.org/abs/2104.07857">ZeRO-Infinity</a>。</p>
 </section>
-<section id="fsdp"><h2>FSDP：先选版本，再选分片与保存接口</h2>
+<section id="fsdp"><h2 id="reading-topic-9">FSDP：先选版本，再选分片与保存接口</h2>
 <table><thead><tr><th>接口</th><th>机制</th><th>实现检查</th></tr></thead><tbody>
 <tr><td>FSDP1 FULL_SHARD</td><td>参数、梯度与optimizer分片</td><td>wrap粒度、all-gather峰值、state dict</td></tr>
 <tr><td>FSDP1 SHARD_GRAD_OP</td><td>梯度/optimizer分片，参数释放时机不同</td><td>不能只写“等价ZeRO-2”推断全部通信行为</td></tr>
 <tr><td>HYBRID_SHARD</td><td>域内分片、域间复制</td><td>互联拓扑与复制梯度归约</td></tr>
 <tr><td>FSDP2 fully_shard</td><td>DTensor、按参数分片</td><td>PyTorch版本、mesh、精度、DCP保存</td></tr></tbody></table>
+<figure class="mechanism-map" id="fsdp-state-cycle">
+<figcaption>FSDP1 FULL_SHARD · 单个包裹模块的计算与通信</figcaption>
+<ol class="mechanism-chain">
+<li><b>前向前聚合参数</b><small>每个 rank 持有参数分片，通过 all-gather 临时得到本模块的完整参数。</small></li>
+<li><b>前向后释放聚合结果</b><small>计算本地样本，并把参数恢复为分片状态。</small></li>
+<li><b>反向前重新聚合</b><small>反向计算需要本模块参数。随后用 reduce-scatter 归约梯度并分发各自的分片。</small></li>
+<li><b>更新本地参数分片</b><small>优化器使用本地梯度和状态更新。保存时根据所选 state dict 格式写出检查点。</small></li>
+</ol>
+<p class="mechanism-note">图按一个 FULL_SHARD 模块说明逻辑依赖。预取、通信重叠和其他分片策略会改变执行时机。</p>
+</figure>
 <details><summary>FSDP1 原生包裹片段：先设置设备，再构造 optimizer</summary>
 <pre><code>import os
 from functools import partial
@@ -108,12 +137,23 @@ accelerate launch --config_file accelerate_config.yaml train.py</code></pre>
 <p>FSDP2不是“任何PyTorch2.4+都具有完全相同公共API”。model.layers、mesh、保存/恢复与compile应按实际版本和模型核对。Accelerator.prepare负责包裹时，不再重复手工FSDP包裹同一模块。</p></details>
 <p><a href="https://docs.pytorch.org/docs/stable/fsdp.html">FSDP1 API</a> · <a href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html">FSDP2</a> · <a href="https://huggingface.co/docs/accelerate/usage_guides/fsdp">Accelerate</a> · <a href="https://arxiv.org/abs/2304.11277">FSDP经验论文</a>。</p>
 </section>
-<section id="megatron"><h2>Megatron：逻辑模型、进程组与配置一起核对</h2>
+<section id="megatron"><h2 id="reading-topic-10">Megatron：逻辑模型、进程组与配置一起核对</h2>
 <ul><li><strong>TP：</strong>层内矩阵/head切分，需要频繁collective；优先高速互联域，跨节点并非数学上禁止。</li>
 <li><strong>PP：</strong>层分段与microbatch调度；气泡、激活传输和阶段负载要一起看。</li>
 <li><strong>SP/CP：</strong>SP在TP域减少部分逐token激活副本；CP切同一长序列，需要历史交换，不能简单当DP。</li>
 <li><strong>EP/ETP：</strong>专家分配/单专家切分，普通层和专家层的DP可不同。</li>
 <li><strong>distributed optimizer：</strong>减少更新状态冗余；不能笼统当作FSDP FULL_SHARD。</li></ul>
+<p>下面只算普通层的进程组与批量。TP、PP、CP 和 DP 分别为张量、流水线、上下文和数据并行的组大小。全局批量按每次参数更新的样本数计，microbatch 按每个数据副本一次送入的样本数计。</p>
+<figure class="mechanism-map" id="megatron-process-layout">
+<figcaption>Megatron 32 卡算例 · 从模型并行到一次参数更新</figcaption>
+<ol class="mechanism-chain">
+<li><b>单个流水线阶段用 8 卡</b><small>取 TP 为 8，层内的矩阵计算由这 8 张卡协作。</small></li>
+<li><b>两个阶段组成一个模型副本</b><small>PP 为 2、CP 为 1，副本占 \(8\times2\times1=16\) 卡。</small></li>
+<li><b>32 卡运行两个数据副本</b><small>普通层的 DP 为 \(32/16=2\)，两个副本处理不同样本。</small></li>
+<li><b>每次更新累计 128 个 microbatch</b><small>全局批量为 256，各副本每个 microbatch 含 1 个样本，故每个副本累计 \(256/(2\times1)=128\) 次。</small></li>
+</ol>
+<p class="mechanism-note">示例只计算进程组和批量。专家组的公式见下方配置，机器放置仍要核对实际互联。</p>
+</figure>
 <details><summary>固定 MCore v0.14.0：进程组与配置骨架</summary>
 <pre><code># 对应23e00ed；普通层视角
 DP = world_size // (TP * PP * CP)
@@ -129,7 +169,7 @@ torchrun --nproc_per_node 8 --nnodes 4 \
   --pipeline-model-parallel-size 2 \
   --micro-batch-size 1 --global-batch-size 256 \
   --sequence-parallel --use-distributed-optimizer --bf16</code></pre>
-<p>32卡、TP8×PP2×CP1对应DP2；每副本microbatch1、global256，需要128个microbatch/逻辑更新。示例只解释拓扑和batch，不是可直接执行的完整70B配方。</p>
+<p>启动参数对应上图。实际训练还需要匹配模型、词表、数据与检查点格式。</p>
 <p><a href="https://github.com/NVIDIA/Megatron-LM/blob/23e00ed0963c35382dfe8a5a94fb3cda4d21e133/megatron/core/parallel_state.py#L647-L728">固定进程组源码</a>。工业规划与普通/专家域算例在训练主讲。</p></details>
 <details><summary>转换与高级 kernel：核对模型支持而不是只改路径</summary>
 <ul><li><strong>HF↔Megatron：</strong>转换器loader/saver、QKV布局、GQA、RoPE与head共享需匹配；转换后检查单步logits或可比输出，不能默认任意模型都兼容。</li>
@@ -138,7 +178,7 @@ torchrun --nproc_per_node 8 --nnodes 4 \
 <li><strong>组合：</strong>已有适配的MCore/FSDP/DeepSpeed组合需按实现验证；不要让两个引擎各管理同一参数的更新状态。</li></ul>
 <p><a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html">MCore文档</a> · <a href="https://arxiv.org/abs/1909.08053">Megatron-LM</a> · <a href="https://arxiv.org/abs/2104.04473">多维并行论文</a>。</p></details>
 </section>
-<section id="troubleshooting"><h2>诊断顺序：看内存对象和关键路径</h2>
+<section id="troubleshooting"><h2 id="reading-topic-11">诊断顺序：看内存对象和关键路径</h2>
 <table><thead><tr><th>症状</th><th>先确认</th><th>调整与验证</th></tr></thead><tbody>
 <tr><td>optimizer初始化/更新OOM</td><td>m/v、master、foreach临时buffer</td><td>状态分片/压缩/offload；比持久容量与峰值</td></tr>
 <tr><td>长序列前向/反向OOM</td><td>激活、logits、Attention与聚合区</td><td>重算、长度/microbatch、CP或聚合粒度；保持目标/batch口径</td></tr>
@@ -148,7 +188,7 @@ torchrun --nproc_per_node 8 --nnodes 4 \
 <tr><td>恢复后曲线改变</td><td>optimizer/scheduler/RNG/sampler/global step</td><td>保存完整状态，检查数据位置和world size兼容</td></tr></tbody></table>
 <p>诊断命令可使用 <code>NCCL_DEBUG=INFO</code>；NCCL_SOCKET_IFNAME 必须是当前主机实际互联接口。降低学习率、增warmup或开offload都有对应对象与代价，不能不看证据套固定值。</p>
 </section>
-<section id="example"><h2>按需完整示例：HF + LoRA + DeepSpeed</h2>
+<section id="example"><h2 id="reading-topic-12">按需完整示例：HF + LoRA + DeepSpeed</h2>
 <details><summary>单个 train_lora.py：教学数据、标签mask、加载与保存</summary>
 <p>需要可访问的模型、Transformers、PEFT、datasets、DeepSpeed和BF16 GPU，使用上面的ds_config.json。版本依赖需固定后小规模验证；本机未执行该GPU示例。教学数据很小，不代表有效能力训练。</p>
 <pre><code>import torch
