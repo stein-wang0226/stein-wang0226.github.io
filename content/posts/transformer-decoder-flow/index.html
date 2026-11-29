@@ -4,16 +4,20 @@
 <meta name="description" content="以MHA、RoPE、RMSNorm和SwiGLU连接张量形状、整段训练与KV增量解码，提供可运行小模型和缓存等价性验证。">
 <link rel="stylesheet" href="assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
 <!-- READING:FRAGMENT:START -->
-<section id="architecture-bridge"><h2>把一次完整 forward 从输入算到输出</h2>
+<section id="architecture-bridge"><h2 id="course-heading-1">解码器前向算例</h2>
 <p class="lead">一次 decoder 前向把输入 token 变成下一 token 的概率。先沿数据流认识每一步做什么，再跟踪张量形状，用两个 token 手算一遍，最后看训练 loss 和缓存生成如何使用同一组参数。</p>
 <p>主体模型采用 bias-free MHA、相邻维配对 RoPE、Pre-RMSNorm、SwiGLU 和独立 LM head。它是便于推导的现代 decoder 示例；原始 Transformer 的 Post-LayerNorm、绝对位置编码和 encoder–decoder 结构需要分别辨认。</p>
+<ul class="math-notation">
+<li><strong>序列：</strong>\(B\) 为批内序列数，\(T\) 为本次输入长度，\(S\) 在图中表示已有缓存长度。训练前向小节用 \(S\) 表示打分矩阵。</li>
+<li><strong>模型：</strong>\(d\) 为隐藏宽度，\(H\) 为注意力头数，\(D=d/H\) 为本例的每头宽度，\(F\) 为 FFN 中间宽度，\(V\) 为词表大小。</li>
+</ul>
 <figure class="mechanism-map"><figcaption>一组参数，两种输入：整段训练与增量解码</figcaption><ol class="mechanism-chain"><li><b>IDs [B,T]</b><small>embedding → [B,T,d]</small></li><li><b>Pre-Norm → QKV/RoPE</b><small>[B,H,T,D]；位置从 S 开始</small></li><li><b>历史 KV + 当前 KV</b><small>Attention [B,H,T,S+T] → 残差</small></li><li><b>Pre-Norm → SwiGLU → head</b><small>[B,T,d] → [B,T,V]；训练计算 CE，推理采样</small></li></ol></figure>
 <p><strong>一层 decoder 的思路：</strong>Attention 让当前位置按因果约束读取已有位置，输出经残差加回输入；FFN 再逐位置处理通道，结果经第二条残差交给下一层。重复多层后，LM head 将最后的表示映射到词表分数。</p>
 <p><strong>两条使用路径：</strong>训练时整段输入并行计算，位置 t 的 logits 与位置 t+1 的真实 token 计算 loss；生成时先处理 prompt，之后每次输入新 token，并复用每层已经计算的 KV。刚采样的 token 在下一次前向执行后才进入缓存。</p>
-<p>下文先用 B=2、T=3 的例子追踪形状，再用 B=1、T=2 的小模型复算数值。完整 PyTorch 代码使用更大的教学尺寸。B 为样本数，T 为本次输入长度，S 为此前缓存长度，d 为隐藏维度，H 为头数，D=d/H，F 为 FFN 中间维度，V 为词表大小。<a href="assets/archive/blog-before-learning-rework-20261115/posts/transformer-decoder-flow/index.html.txt" download>原始页面源码</a>可供查证。</p>
+<p>先用两条长度为 3 的序列追踪张量，再用两个 token 手算概率。最后以相同流程阅读完整 PyTorch 实现。<a href="assets/archive/blog-before-learning-rework-20261115/posts/transformer-decoder-flow/index.html.txt" download>原始页面源码</a></p>
 </section>
-<section><h2 id="training-forward">训练前向：整段输入怎样一步步变成 loss</h2>
-<p><strong>固定一组贯穿全节的尺寸：</strong>B=2、T=3、d=4、H=2、D=2、F=8、V=5、L=2。B是样本数，T是输入token数，d是表示宽度，H/D是头数/每头宽度，F是FFN中间宽度，V是词表大小，L是层数。下方可运行代码采用更大的 d=32；计算顺序完全相同。</p>
+<section><h2 id="training-forward">训练前向与张量形状</h2>
+<p>本节取 \(B=2,T=3,d=4,H=2,D=2,F=8,V=5\)，解码层数为 \(L=2\)。实现示例使用更大的 \(d=32\)，计算顺序相同。</p>
 <h3 id="forward-embedding">1. IDs → embedding → 第一个 Pre-Norm</h3>
 <p>取一个样本的输入ID为 [1,2,3]，另一个为 [2,4,1]。查表不做token之间的混合：每个整数选出一行可学习向量。每层有独立的Norm缩放参数，统计沿最后一维进行。</p>
 <p class="math-notation">\(I\) 是 ID 张量，\(E\) 是 embedding 表，\(X_0=E[I]\) 是嵌入后的输入，\(X=X_{\ell-1}\) 是第 \(\ell\) 层的输入，\(U\) 是它经过第一次 RMSNorm 的结果。</p>
@@ -101,7 +105,7 @@ p_{b,t}&amp;=\operatorname{softmax}(Z_{{\rm lm},b,t}),\\
 <p>PyTorch的Linear存储转置权重，因此head.weight为 [5,4]；这是存储约定差异。训练用真实前缀并行计算，不在每个位置采样再喂回。loss.backward()随后把梯度传回head、各block与embedding，optimizer.step()才更新参数。</p>
 <figure class="mechanism-map"><figcaption>完整forward的检查点：每一站都能拿到具体张量</figcaption><ol class="mechanism-chain"><li><b>IDs → X₀</b><small>[2,3] → [2,3,4]</small></li><li><b>Q/K/V → A</b><small>[2,2,3,2] → [2,2,3,3]</small></li><li><b>两条残差 → X₂</b><small>Attention与FFN都回到 [2,3,4]</small></li><li><b>head → CE</b><small>[2,3,5] → 4个有效目标 → 标量</small></li></ol></figure>
 </section>
-<section><h2 id="numerical-forward">完整数值算例：从两个token算到下一token的概率</h2>
+<section><h2 id="numerical-forward">双 Token 数值算例</h2>
 <p><strong>教学假设：</strong>B=1、T=2、d=D=F=2、H=L=1，词表为[A,B,EOS]。输入[A,B]，embedding为x₀=(1,0)、x₁=(0,1)；Q/K/V/O和gate/up/down矩阵均取2×2单位阵，所有Norm的γ=(1,1)。为使手算聚焦计算链，本例单独关闭RoPE并令ε=0；各Norm输入非零。下方完整代码仍使用RoPE和ε=10⁻⁶。</p>
 <p>LM head取行向量右乘矩阵 \(W_{\rm lm}=\begin{bmatrix}1&amp;0&amp;0\\0&amp;1&amp;0\end{bmatrix}\)。它把最终表示的两维作为A/B logits，EOS logit设为0。数值保留6位，计算过程不提前四舍五入。</p>
 <div class="reading-math">\[
@@ -123,7 +127,7 @@ S=\begin{bmatrix}\sqrt2&amp;0\\0&amp;\sqrt2\end{bmatrix}.
 <p><strong>输出解释：</strong>贪心会选B；按概率采样则仍可能输出A或EOS。若额外给定第二位置的监督目标为EOS，这一项NLL为 −log(0.160944586)=<strong>1.826695</strong>。这是人为指定的下一token目标；仅拿两token输入自移位，只能计算第一位置预测B的loss，不能凭空获得EOS标签。</p>
 <p><strong>复核条件：</strong>每行Attention权重和为1；第一个位置不读B；两条残差形状一致；词表概率和为1。修改B的embedding不应改变第一位置输出，却会改变第二位置输出。数值由标准库公式复算，不代表任何训练后模型的能力。</p>
 </section>
-<section><h2 id="decode-forward">同一组参数的推理：prefill → 采样 → 缓存decode</h2>
+<section><h2 id="decode-forward">Prefill 与增量解码</h2>
 <p>恢复含RoPE的主例尺寸B=2、d=4、H=2、D=2、L=2。设prompt长度为3；缓存长度S只统计<strong>已经经过模型前向</strong>的token，刚采样出来的token还没有K/V。</p>
 <table><thead><tr><th>环节</th><th>输入与位置</th><th>逐层Attention形状</th><th>输出与缓存状态</th></tr></thead><tbody>
 <tr><td>Prefill</td><td>ID [2,3]；位置0/1/2</td><td>Q/K/V [2,2,3,2]；scores [2,2,3,3]，用因果mask</td><td>每层缓存K/V [2,2,3,2]；末位置logits [2,5]采样得到token3</td></tr>

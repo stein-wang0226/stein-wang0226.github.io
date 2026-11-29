@@ -199,7 +199,8 @@
     },
     {
       "source": "content/posts/transformer-decoder-flow/index.html",
-      "sha256": "b39d5d90af352e5e1a8c7a512628ef38ce16eadffb818eaadb7adc37340f4b86",
+      "sha256": "87284175395b2fb150168e6cb2fe3005dd00d13e4207753332b839a995820c84",
+      "architecture_navigation_update_20261129": "Define tensor dimensions before the flow diagram, streamline repeated notation and retain anchors, equations and code.",
       "formula_render_update_20261129": {"sha256_before": "1ab1e2dd9628221fccd90ce456be18e673ec7e678021d1827626751dff63b187", "reason": "Render mathematical notation in explanatory prose while preserving the underlying derivations."},
       "formula_visual_update_20261129": {"sha256_before": "28ae52339448ed1593dc92d8cd9dfdc85c2337c82bb26afe2edea2f7e169b4fa", "reason": "Render inline notation and add tensor-flow and KV accounting diagrams with stepwise explanations."},
       "overview_update_20261129": {"sha256_before": "5b6d2794e15c8a771967247d6f9c1453a9dea400ba56f68f48c711c9b35b2762", "reason": "Clarify the decoder algorithm and training versus generation paths before the existing complete examples."},
@@ -490,7 +491,8 @@
     },
     {
       "source": "content/series/llm-architecture/s01_transformer_foundations.html",
-      "sha256": "b32e486edcbe9b639aa4fe60c0cec31a22313bf52ef2a63e03be64e29bba8771",
+      "sha256": "e3eb9cb505ca47e98ff931c0c647455a0b857f9c72a067b47fd9e0154fffd518",
+      "architecture_navigation_update_20261129": "Correct the next-chapter handoff to point to the full forward example.",
       "heading_update_20261129": "Replace question-like headings with direct topic labels; retain section IDs and existing content.",
       "blog_readability_update_20261119": {
         "sha256_before": "babd9b0da7c4226b82ebae2217b160cbc01e05b8a87fa45df1361852573e6319",

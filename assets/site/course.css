@@ -4,6 +4,8 @@
 .reading-content .course-toc ol { padding-left:1.25em; margin:12px 0 0; }
 .reading-content .course-toc li { margin:0 0 12px; line-height:1.6; }
 .reading-content .course-toc a { color:#0f766e; }
+.reading-content .course-toc .course-group { margin:16px 0 4px; padding-top:8px; border-top:1px solid #d6d3cd; color:#52666b; font-size:.85rem; font-weight:650; }
+.reading-content .course-toc .course-group + ol { margin-top:4px; }
 .reading-content .course-toc .course-focus { padding-left:12px; margin:8px 0 16px; border-left:1px solid #d6d3cd; list-style:none; }
 .reading-content .course-toc .course-focus li { margin:6px 0; font-size:.86rem; }
 .reading-content .course-body { min-width:0; }

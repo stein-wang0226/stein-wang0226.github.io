@@ -11,6 +11,14 @@ from render import rel, route_path
 START = "<!-- READING:FRAGMENT:START -->"
 END = "<!-- READING:FRAGMENT:END -->"
 
+DIRECTORY_GROUPS = {
+    "llm-architecture": {
+        "architecture-transformer": "模型基础与完整算例",
+        "architecture-attention": "核心模块与状态",
+        "architecture-comparison": "架构比较与案例",
+    },
+}
+
 # Short, editorially selected links keep derivation and review in one directory.
 FOCUS = {
     "transformer-decoder-flow": [("training-forward", "逐步训练前向"), ("numerical-forward", "完整数值算例"), ("decode-forward", "Prefill → decode"), ("code", "完整 PyTorch")],
@@ -332,6 +340,19 @@ def anchors(root, entry, entries):
     return found
 
 
+def directory_lists(entry, children, chapter_links):
+    labels = DIRECTORY_GROUPS.get(entry["id"], {})
+    if not labels:
+        return "<ol>" + "".join(map(chapter_links, children)) + "</ol>"
+    groups = []
+    for child in children:
+        if not groups or child["id"] in labels:
+            label = html.escape(labels.get(child["id"], "基础章节"))
+            groups.append([f'<p class="course-group">{label}</p><ol start="{child["order"]}">'])
+        groups[-1].append(chapter_links(child))
+    return "".join("".join(group) + "</ol>" for group in groups)
+
+
 def assemble(ctx, entry, text):
     if text.count("<!-- READING:COURSE -->") != 1:
         raise ValueError(f"course: {entry['id']} requires one course assembly marker")
@@ -351,8 +372,8 @@ def assemble(ctx, entry, text):
         return (f'<li data-chapter="{child["id"]}"><a href="#{child["id"]}">'
                 f'{short_title(child)}</a><ul class="course-focus">{links}</ul></li>')
     directory = ('<details class="course-toc" id="course-toc" open>'
-                 '<summary>本页目录</summary><nav aria-label="页内课程目录"><ol>' +
-                 "".join(chapter_links(e) for e in children) + "</ol></nav></details>")
+                 '<summary>本页目录</summary><nav aria-label="页内课程目录">' +
+                 directory_lists(entry, children, chapter_links) + "</nav></details>")
     text = text.replace("<!-- READING:COURSE -->",
                         '<div class="course-layout">' + directory +
                         '<div class="course-body">' + contents + '</div></div>')

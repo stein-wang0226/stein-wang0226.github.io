@@ -134,7 +134,7 @@ L&=\frac{\sum_{b,i}m_{b,i}\ell_{b,i}}{\sum_{b,i}m_{b,i}}.
 <ul><li><strong>因果与边界：</strong>修改未来token不改变此前logits；packed样本不可跨边界读取。</li><li><strong>对齐：</strong>shift只执行一次；padding不计目标；attention mask与loss mask分别检查。</li><li><strong>实现一致性：</strong>关闭dropout，对比full forward和逐步KV解码，记录精度与允许误差。</li></ul><p class="note">以上是待执行的模型检查协议；本轮仅验证博客内容与排版。</p>
 <p>任务评测要另看 held-out loss、生成质量、工具格式、长依赖和科学任务成功率。低 CE 不等于统计设计正确。以<a href="../agent-data-benchmarks/s03_scientific_task_family.html">科学 Harbor 任务</a>为例，模型既要生成合法脚本，也要保留配对供体和正确 contrast；最终由独立 verifier 验收。</p>
 <details><summary>自测：为什么训练同时预测，推理仍逐 token？</summary><p>训练已经知道每个位置的历史，mask 可以并行计算所有条件预测。推理时下一个输入取决于本步采样结果，普通 AR 生成的这条依赖不能靠 batch 消除。投机解码通过候选与验证改变执行方式，但目标分布保持需要额外条件。</p></details>
-<p>下一章从同一 Attention 数学出发，分析 KV 共享、位置编码、压缩与缓存；部署专题再把这些对象放进调度与容量模型。</p>
+<p>下一章用<a href="/llm-architecture/#transformer-decoder-flow">完整前向算例</a>把本章的形状、因果约束和标签对齐连起来。随后进入模块章，深入分析 Attention、位置编码和缓存。</p>
 </section>
 <section id="sources"><h2>来源与边界</h2><p><a href="index.html#ref-1">[1] Transformer §3</a>、<a href="index.html#ref-8">[8] 固定 Llama 源码</a>支持主要计算结构；现代训练目标连接<a href="../llm-training-lifecycle/s01_pretraining.html#objective">训练章原始来源</a>。本文形状、伪代码与检查协议为解释性归纳；没有新的实测曲线。</p></section>
 <section id="frontier-evidence" data-frontier-audit="20261114"><h2>从基础结构进入受控实验</h2><p><a href="s02_attention_position_cache.html#frontier-comparison">Kimi Linear 的同 token 能力对照</a>连接注意力原理与实验；本章形状、复杂度仍是限定假设下的推导。</p></section>
