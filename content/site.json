@@ -518,7 +518,13 @@
     },
     {
       "id": "agent",
-      "label": "Agent 系统"
+      "label": "Agent 系统",
+      "article_groups": [
+        {
+          "label": "Agent Harness",
+          "entries": ["agent-harness-architectures", "agent-harness-guide"]
+        }
+      ]
     },
     {
       "id": "multimodal",

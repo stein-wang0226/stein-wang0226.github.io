@@ -120,7 +120,7 @@ def learning_routes(ctx):
     main, *branches = routes
     directory = [route for route in branches if route.get("directory")]
     branches = [route for route in branches if not route.get("directory")]
-    body = '<section id="knowledge-map" class="learning-paths"><h2>按知识结构查找</h2>' \
+    body = '<section id="knowledge-map" class="learning-paths"><h2>模型生命周期学习路线</h2>' \
            '<p>模型架构 → 训练 → 推理构成模型的生命周期；数据贯穿每个阶段。</p><div class="route-directory">'
     for route in directory:
         node = route["stages"][0]
@@ -159,6 +159,43 @@ def learning_routes(ctx):
         url = ctx.rel("/blog/", target) + ("#" + anchor if anchor else "")
         body += f'<li><a href="{esc(url)}">{esc(owner["label"])}</a>：{esc(entry["title"])}</li>'
     return body + "</ul></details>"
+
+
+def directory_link(ctx, entry, label=None):
+    path, anchor = public_target(entry, "", ctx.by_id)
+    url = ctx.rel("/blog/", path) + ("#" + anchor if anchor else "")
+    return f'<a href="{esc(url)}">{esc(label or entry["title"])}</a>'
+
+
+def directory_series(ctx, row):
+    chapters = chapters_of(row, ctx.entries)
+    links = "".join(f'<li>{directory_link(ctx, chapter)}</li>' for chapter in chapters)
+    return (f'<details class="directory-series"><summary>{esc(row["title"])}'
+            f' <small>（{len(chapters)} 章）</small></summary>'
+            f'<p>{directory_link(ctx, row, "打开系列总览")}</p><ol>{links}</ol></details>')
+
+
+def directory_topic(ctx, topic, rows):
+    series = [row for row in rows if row["kind"] == "series"]
+    posts = {row["id"]: row for row in rows if row["kind"] == "post"}
+    body = ""
+    if series:
+        body += "<h3>系列与章节</h3>" + "".join(directory_series(ctx, row) for row in series)
+    for group in topic.get("article_groups", []):
+        items = "".join(f'<li>{directory_link(ctx, posts.pop(key))}</li>' for key in group["entries"])
+        body += f'<h3>{esc(group["label"])}</h3><ol>{items}</ol>'
+    if posts:
+        items = "".join(f'<li>{directory_link(ctx, row)}</li>' for row in posts.values())
+        body += f'<h3>独立文章</h3><ul>{items}</ul>'
+    return (f'<details id="directory-{esc(topic["id"])}" class="directory-topic">'
+            f'<summary>{esc(topic["label"])} <small>（{len(rows)} 项）</small></summary>{body}</details>')
+
+
+def blog_directory(ctx, rows):
+    topics = [directory_topic(ctx, topic, [r for r in rows if r["topic"] == topic["id"]])
+              for topic in ctx.site["topics"]]
+    return ('<section id="directory" aria-labelledby="directory-heading"><h2 id="directory-heading">'
+            '全站目录</h2><div class="directory-topics">' + "".join(topics) + '</div></section>')
 
 
 def grouped_catalog(ctx, rows):
@@ -313,7 +350,7 @@ def render_blog(ctx):
             '<div class="catalog-intro"><h2>博客与研究笔记</h2>'
             '<p>从原理推导到训练工程，记录 LLM、Agent 与扩散模型的学习和实践。'
             '选一个主题，或从感兴趣的问题开始。</p>'
-            '<p><a href="#all-notes">全部笔记</a> · <a href="#knowledge-map">知识结构</a> · <a href="#learning-paths">完整学习主线</a> · '
+            '<p><a href="./#directory">全站目录</a> · <a href="#catalog-form">搜索笔记</a> · <a href="#learning-paths">完整学习主线</a> · '
             '<a href="#research-focus">按需研究与复习</a> · <a href="references/">文献查阅</a></p>'
             f'<div class="catalog-stats"><span><strong>{len(local)}</strong>笔记集合</span>'
             f'<span><strong>{sum(e["kind"] == "chapter" and e["status"] == "published" for e in ctx.entries)}</strong>教学小节</span>'
@@ -340,8 +377,8 @@ def render_blog(ctx):
             '</form><p id="catalog-notice" role="status"></p>'
             '<noscript><p>当前未启用 JavaScript。以下列出全部文章；'
             '系列卡片内可直接浏览章节，筛选需启用 JavaScript。</p></noscript>'
-            + learning_routes(ctx) +
-            '<section aria-label="本地文章" id="all-notes"><div class="catalog-heading"><h2>按主题浏览笔记</h2>'
+            + blog_directory(ctx, local) + learning_routes(ctx) +
+            '<section aria-label="本地文章" id="all-notes"><div class="catalog-heading"><h2>文章摘要与检索结果</h2>'
             f'<p id="result-count" aria-live="polite">{len(local)} 个笔记集合</p></div>'
             '<div id="catalog-results" class="catalog-groups">' + grouped_catalog(ctx, local) +
             '</div><p id="no-results" class="no-results" hidden>没有匹配内容。'

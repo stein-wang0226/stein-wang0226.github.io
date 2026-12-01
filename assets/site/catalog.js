@@ -126,7 +126,7 @@
           `<section class="catalog-group"><h3>${esc(g.label)}</h3><div class="note-grid">${g.entries.map(renderCard).join('')}</div></section>`).join('');
       }
       for (const section of document.querySelectorAll('.supplemental')) section.hidden = !!query;
-      for (const section of document.querySelectorAll('.learning-paths, .research-focus, .concept-index')) section.hidden = !!(query || state.topic || state.type);
+      for (const section of document.querySelectorAll('#directory, .learning-paths, .research-focus, .concept-index')) section.hidden = filtered;
       document.querySelector('#result-count').textContent = `${rows.length} 项匹配内容`;
       document.querySelector('#no-results').hidden = !!rows.length;
     }
