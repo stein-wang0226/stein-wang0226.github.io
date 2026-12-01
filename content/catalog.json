@@ -1910,7 +1910,7 @@
       "id": "agent-harness-architectures",
       "kind": "post",
       "title": "主流 Agent Harness 架构对照",
-      "summary": "按运行循环、工具边界、会话与交付比较 Claude Code、Codex、mini-SWE-agent、Pi、Hermes Agent 和 Claude Cowork，区分通用、编码与工作 Agent。",
+      "summary": "按运行循环、工具边界、会话与交付比较 Claude Code、Codex、mini-SWE-agent、Pi、Hermes Agent、Claude Cowork 与 Terminus‑2，结合 Terminal-Bench 2.1 对照同模型成功率、token、费用与耗时。",
       "source": "content/posts/agent-harness-architectures/index.html",
       "url": "/agent-harness-architectures.html",
       "topic": "agent",
@@ -1924,6 +1924,8 @@
         "Pi",
         "mini-SWE-agent",
         "Hermes Agent",
+        "Terminus-2",
+        "Terminal-Bench",
         "Claude Cowork"
       ],
       "origin": "local",

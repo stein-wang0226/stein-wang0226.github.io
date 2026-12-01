@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>主流 Agent Harness 架构对照</title>
-<meta name="description" content="按执行循环、上下文、工具边界、会话和交付比较 Codex、Claude Code、mini-SWE-agent、Pi、Hermes Agent 与 Claude Cowork。">
+<meta name="description" content="按执行循环、上下文、工具边界、会话和交付比较 Codex、Claude Code、mini-SWE-agent、Pi、Hermes Agent、Claude Cowork 与 Terminus‑2。">
 <link rel="stylesheet" href="assets/site/training-lifecycle.css">
 </head><body><main class="training-lifecycle">
 <p class="lead">同一个模型接上仓库、终端或文档连接器，会形成不同的工作系统。Harness 决定模型看见什么、动作在哪里执行、失败后如何恢复，以及用户拿到什么可验收的产物。</p>
-<p><a href="#runtime">运行框架</a> → <a href="#families">三类 Agent</a> → <a href="#implementations">六种实现</a> → <a href="#worked-example">交付案例</a>。上下文压缩、换窗与长期记忆的细节见<a href="/agent-harness-guide.html#codex-context">原有 Harness 深读</a>。</p>
+<p><a href="#runtime">运行框架</a> → <a href="#families">三类 Agent</a> → <a href="#implementations">七种实现</a> → <a href="#worked-example">交付案例</a> → <a href="#terminal-bench">同模型评测</a>。上下文压缩、换窗与长期记忆的细节见<a href="/agent-harness-guide.html#codex-context">原有 Harness 深读</a>。</p>
 <section id="runtime"><h2>共同架构：上下文、工具执行与交付</h2>
 <figure class="mechanism-map"><figcaption>参考架构 · 一次工具调用穿过哪些组件</figcaption>
 <ol class="mechanism-chain">
@@ -41,14 +41,23 @@ return report_budget_exhausted()</code></pre></details>
 </tbody></table>
 <p>这些类别按产品的默认工作面划分。同一个 Code Agent 可以写报告，通用 Agent 也可以接工具改代码。判断架构差异时，看它默认如何隔离任务、持久化哪些状态，以及哪一步需要用户确认。</p>
 </section>
-<section id="implementations"><h2>六种 Harness 的实现与协议</h2>
+<section id="implementations"><h2>七种 Harness 的实现与协议</h2>
 <p>开源部分链接到本次核对的固定提交。Claude Code 和 Cowork 使用官方文档描述公开行为。下列路径是阅读路线，产品默认策略与可用工具随部署和配置变化。</p>
-<table><caption>同一层次看六种实现 · 点击名称进入架构图</caption><thead><tr><th scope="col">Harness</th><th scope="col">运行控制中心</th><th scope="col">工具与状态的边界</th></tr></thead><tbody><tr><th scope="row"><a href="#mini-swe-agent">mini-SWE-agent</a></th><td>DefaultAgent<br>最小可追踪循环</td><td>Environment → 轨迹与补丁</td></tr><tr><th scope="row"><a href="#pi">Pi</a></th><td>AgentSession / runLoop<br>可嵌入的运行内核</td><td>工具与钩子 → 事件与后续消息</td></tr><tr><th scope="row"><a href="#codex">Codex</a></th><td>线程与轮次<br>可观察的客户端协议</td><td>执行与审批 → 活动事件与工作树</td></tr><tr><th scope="row"><a href="#claude-code">Claude Code</a></th><td>模型与工具选择<br>项目级工作流</td><td>权限与工具 → 结果与检查点</td></tr><tr><th scope="row"><a href="#hermes">Hermes Agent</a></th><td>会话与 AIAgent<br>跨渠道会话归属</td><td>工具与运行环境 → 持续状态与送达</td></tr><tr><th scope="row"><a href="#cowork">Claude Cowork</a></th><td>云端任务<br>跨应用产物交付</td><td>资源访问分支 → 文档与目标应用</td></tr></tbody></table>
+<table><caption>同一层次看七种实现 · 点击名称进入架构图</caption><thead><tr><th scope="col">Harness</th><th scope="col">运行控制中心</th><th scope="col">工具与状态的边界</th></tr></thead><tbody><tr><th scope="row"><a href="#mini-swe-agent">mini-SWE-agent</a></th><td>DefaultAgent<br>最小可追踪循环</td><td>Environment → 轨迹与补丁</td></tr><tr><th scope="row"><a href="#pi">Pi</a></th><td>AgentSession / runLoop<br>可嵌入的运行内核</td><td>工具与钩子 → 事件与后续消息</td></tr><tr><th scope="row"><a href="#codex">Codex</a></th><td>线程与轮次<br>可观察的客户端协议</td><td>执行与审批 → 活动事件与工作树</td></tr><tr><th scope="row"><a href="#claude-code">Claude Code</a></th><td>模型与工具选择<br>项目级工作流</td><td>权限与工具 → 结果与检查点</td></tr><tr><th scope="row"><a href="#hermes">Hermes Agent</a></th><td>会话与 AIAgent<br>跨渠道会话归属</td><td>工具与运行环境 → 持续状态与送达</td></tr><tr><th scope="row"><a href="#cowork">Claude Cowork</a></th><td>云端任务<br>跨应用产物交付</td><td>资源访问分支 → 文档与目标应用</td></tr><tr><th scope="row"><a href="#terminus-2">Terminus‑2</a></th><td>终端交互循环</td><td>按键批次 → tmux 屏幕 → 下一轮观察</td></tr></tbody></table>
 <h3 id="mini-swe-agent">mini-SWE-agent：最小修复循环</h3>
 <figure class="mechanism-map"><figcaption>mini-SWE-agent · 最小可追踪循环</figcaption><ol class="mechanism-chain"><li><b>任务与模板</b><small>运行器配置模型和环境，初始化消息列表。</small></li><li><b>DefaultAgent</b><small>run 重复调用 step；query 读取消息并检查步数、成本和时间预算。</small></li><li><b>Environment</b><small>execute_actions 取出动作，调用 env.execute，再由模型适配器格式化观察。</small></li><li><b>轨迹与补丁</b><small>每步保存轨迹；退出消息携带状态与提交内容，评测器另验补丁。</small></li></ol></figure>
 <p><strong>实现要点</strong>　替换环境适配器即可改变命令执行位置；替换评测器会改变成功标准。</p>
 <p><code>step()</code> 的核心就是 <code>return self.execute_actions(self.query())</code>。<code>query()</code> 先检查预算并追加模型消息。<code>execute_actions()</code> 调用 <code>env.execute()</code>，再通过模型适配器把输出转换成观察消息。</p>
 <p><a href="https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/src/minisweagent/agents/default.py#L88-L157">默认 Agent 源码</a> · <a href="https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/docs/advanced/control_flow.md">官方控制流</a></p>
+<h3 id="terminus-2">Terminus‑2：以持久终端为操作界面</h3>
+<p>Terminus‑2 是 Terminal-Bench 团队用于终端任务的参考 Agent。它把屏幕当作观察，把按键和等待时间当作动作。与上节 mini-SWE-agent 的环境调用相比，理解这里的状态要看当前前台进程、光标、提示符和仍在运行的会话。</p>
+<figure class="mechanism-map"><figcaption>一轮终端交互 · 以 JSON 模式为例</figcaption><ol class="mechanism-chain">
+<li><b>读取现场</b><small>把任务说明、对话历史和终端输出交给模型。</small></li>
+<li><b>生成动作批次</b><small>模型给出分析、计划和 commands。每项动作指定 keystrokes 与 duration。</small></li>
+<li><b>向 tmux 发送按键</b><small>命令、换行或控制键作用于同一会话。等待指定时长后重新读取屏幕。</small></li>
+<li><b>观察并继续</b><small>根据新输出决定补输入、等待或提交。首次声明完成后进入确认轮次。</small></li></ol></figure>
+<p><strong>例：等待一个测试。</strong>发送测试命令后，屏幕可能只显示进度。下一步可以发送空按键并等待，保留正在运行的进程。过早重发命令可能把文本送给前台程序。这个设计把交互式程序纳入同一接口，也让等待策略、屏幕截取和长输出处理直接影响效率。</p>
+<p><strong>完成边界。</strong>所读实现会记录动作和观察，并在连续确认完成后退出。任务是否得分由环境外的评测器检查。架构取自固定源码，下面的成绩另按实际参评版本列示。<a href="https://github.com/harbor-framework/harbor/blob/560d472f2ff27a4d489098894b8121f0959d1915/src/harbor/agents/terminus_2/terminus_2.py#L1618-L1752">主循环与完成确认</a> · <a href="https://github.com/harbor-framework/harbor/blob/560d472f2ff27a4d489098894b8121f0959d1915/src/harbor/agents/terminus_2/tmux_session.py">终端会话</a> · <a href="https://github.com/harbor-framework/harbor/blob/560d472f2ff27a4d489098894b8121f0959d1915/src/harbor/agents/terminus_2/templates/terminus-json-plain.txt">动作协议</a></p>
 <h3 id="pi">Pi：可扩展的事件循环与编码会话</h3>
 <figure class="mechanism-map"><figcaption>Pi · 可嵌入的运行内核</figcaption><ol class="mechanism-chain"><li><b>编码界面或宿主</b><small>宿主创建 AgentSession，选择模型、工具与扩展。</small></li><li><b>AgentSession / runLoop</b><small>会话层承接交互，通用循环发起流式推理并发出事件。</small></li><li><b>工具与钩子</b><small>工具调用进入执行器；beforeToolCall、afterToolCall 提供调用前后的扩展位置。</small></li><li><b>事件与后续消息</b><small>工具结果回到上下文。steering 可在运行中介入，follow-up 在当前工作收尾时检查。</small></li></ol></figure>
 <p><strong>实现要点</strong>　要把编码代理嵌入自定义界面，先接会话事件；要改变某个工具的行为，再看工具钩子。</p>
@@ -86,7 +95,7 @@ return report_budget_exhausted()</code></pre></details>
 <tr><th scope="row">Claude Code</th><td>项目上下文、生命周期 hooks、权限</td><td>编辑差异、测试输出、外部操作回执</td></tr>
 <tr><th scope="row">Hermes Agent</th><td>消息网关、会话路由、工具与长期状态</td><td>目标会话、工具结果、产物与送达记录</td></tr>
 <tr><th scope="row">Claude Cowork</th><td>任务运行面、桌面桥接、应用访问</td><td>文档或工作应用中的实际产物与记录</td></tr>
-</tbody></table>
+<tr><th scope="row">Terminus‑2</th><td>持久终端、按键批次、完成确认</td><td>屏幕观察、任务终态、独立 verifier 分数</td></tr></tbody></table>
 <h3 id="worked-example">同一任务的三种交付路径</h3>
 <p>任务设定：从仓库读取测试失败记录并整理周报，先保留草稿供人审阅。</p>
 <figure class="mechanism-map">
@@ -100,4 +109,12 @@ return report_budget_exhausted()</code></pre></details>
 </figure>
 <p>如果要做实测，固定模型与版本、输入、任务数据、工具和资源预算，用同一个独立验收协议记录完成率、失败原因、用量和外部副作用。上表比较可观察的设计，未运行跨产品性能基准。</p>
 </section>
+<section id="terminal-bench"><h2>同模型评测：Terminal-Bench 2.1 的成功率与开销</h2>
+<p>固定同一数据集版本、模型标识与推理档位，在官方提交中找到两组可直接并排阅读的记录。每个 Harness 名称链接到该行的原始 JSON。成功率取 <code>accuracy</code>，耗时取 <code>avg_trial_duration_sec</code>；每次尝试的用量和费用用提交总量除以 <code>n_trials</code>，包含失败尝试。</p>
+<table><caption>按模型分组 · 耗时为平均每次尝试的分钟数，费用为美元</caption><thead><tr><th>模型 / 推理档</th><th>Harness / 版本</th><th>成功率</th><th>token / 次</th><th>美元 / 次</th><th>分钟 / 次</th></tr></thead><tbody><tr><th scope="row">GPT-5.5 / xhigh</th><td><a href="https://github.com/harbor-framework/terminal-bench-2-1/blob/12b7565679ce5006230b820666353673a133db93/leaderboard/submissions/gh-2026-05-01-openai-gpt-5-5-xhigh-codex.json">Codex 0.125.0</a></td><td>83.15%</td><td>1652.1k</td><td>4.63</td><td>8.0</td></tr><tr><th scope="row">GPT-5.5 / xhigh</th><td><a href="https://github.com/harbor-framework/terminal-bench-2-1/blob/12b7565679ce5006230b820666353673a133db93/leaderboard/submissions/gh-2026-05-01-openai-gpt-5-5-xhigh-terminus-2.json">Terminus 2 2.0.0</a></td><td>77.98%</td><td>207.3k</td><td>1.11</td><td>12.1</td></tr><tr><th scope="row">Opus 4.7 / max</th><td><a href="https://github.com/harbor-framework/terminal-bench-2-1/blob/12b7565679ce5006230b820666353673a133db93/leaderboard/submissions/gh-2026-05-01-anthropic-claude-opus-4-7-max-claude-code.json">Claude Code 2.1.123</a></td><td>68.90%</td><td>1909.1k</td><td>1.34</td><td>13.3</td></tr><tr><th scope="row">Opus 4.7 / max</th><td><a href="https://github.com/harbor-framework/terminal-bench-2-1/blob/12b7565679ce5006230b820666353673a133db93/leaderboard/submissions/gh-2026-05-01-anthropic-claude-opus-4-7-max-terminus-2.json">Terminus 2 2.0.0</a></td><td>66.07%</td><td>820.8k</td><td>1.31</td><td>17.4</td></tr></tbody></table>
+<ul><li><strong>GPT-5.5 / xhigh。</strong>同为 445 次尝试，Codex 高 5.17 个百分点，平均每次快约 4.1 分钟，总 token 约为 Terminus‑2 的 8 倍。缓存输入也计入 token 总数。</li>
+<li><strong>Opus 4.7 / max。</strong>Claude Code 高 2.83 个百分点，平均每次快约 4.1 分钟。它的缓存输入更多，但两行按次平均费用接近。两份提交的尝试数分别为 447 和 445。</li></ul>
+<details><summary>展开输入、缓存、输出与整次提交费用</summary><table><caption>三类 token 均以百万为单位</caption><thead><tr><th>配置</th><th>尝试数</th><th>非缓存输入</th><th>缓存输入</th><th>输出</th><th>总美元</th></tr></thead><tbody><tr><th scope="row">GPT-5.5 / xhigh · Codex</th><td>445</td><td>336.80</td><td>392.43</td><td>5.97</td><td>2,059.19</td></tr><tr><th scope="row">GPT-5.5 / xhigh · Terminus 2</th><td>445</td><td>81.47</td><td>0.00</td><td>10.77</td><td>493.85</td></tr><tr><th scope="row">Opus 4.7 / max · Claude Code</th><td>447</td><td>31.87</td><td>806.58</td><td>14.90</td><td>599.52</td></tr><tr><th scope="row">Opus 4.7 / max · Terminus 2</th><td>445</td><td>16.65</td><td>336.16</td><td>12.45</td><td>582.26</td></tr></tbody></table></details>
+<p><strong>比较范围。</strong>这些是完整系统的提交成绩，受提示词、超时、缓存计数和执行环境共同影响。费用沿用提交记录，耗时包含工具执行与等待。当前这份榜单快照还收录了 mini-SWE-agent 搭配 Muse Spark 1.1 的成绩，但缺少同模型的 Terminus‑2 行。Pi、Hermes Agent 和 Cowork 也缺少可在此配对的记录。终端榜单能衡量仓库和终端任务，跨应用文档交付还需要对应任务集。</p>
+<p><a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench-2-1?leaderboard=main&amp;tab=leaderboard">官方榜单</a> · <a href="https://github.com/harbor-framework/terminal-bench-2-1/tree/12b7565679ce5006230b820666353673a133db93/leaderboard/submissions">固定版本的全部提交</a></p></section>
 </main></body></html>
