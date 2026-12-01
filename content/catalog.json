@@ -2,6 +2,37 @@
   "schema_version": 1,
   "entries": [
     {
+      "id": "base-model-evaluation",
+      "kind": "post",
+      "title": "基模评测综述：能力分类、代表性基准与评分方法",
+      "summary": "从语言建模出发，梳理 General、Coding、Agent 的能力范围与交叉关系，用真实题目说明各类基准的运行流程、评分方法和可比条件。",
+      "source": "content/posts/base-model-evaluation/index.md",
+      "url": "/base-model-evaluation.html",
+      "topic": "llm-foundations",
+      "type": "principles",
+      "tags": [
+        "MMLU",
+        "GSM8K",
+        "HumanEval",
+        "LiveCodeBench",
+        "WebArena",
+        "SWE-bench",
+        "模型评测"
+      ],
+      "origin": "local",
+      "status": "published",
+      "review_status": "reviewed",
+      "updated": "2026-12-02",
+      "updated_source": null,
+      "series": null,
+      "order": null,
+      "featured": false,
+      "related": [
+        "agent-data-benchmarks",
+        "agent-harness-guide"
+      ]
+    },
+    {
       "id": "my-work-holon",
       "reading_revision": "learning-20261115",
       "kind": "post",
