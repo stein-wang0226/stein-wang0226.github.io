@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="assets/site/training-lifecycle.css"></head><body><main class="training-lifecycle">
 <section id="what"><h2>Harness 把模型的一次输出接成可持续任务</h2>
 <p class="lead">模型决定生成什么；Harness 组织输入、执行工具、控制权限与预算、保存状态，并决定继续、暂停或结束。理解运行侧不要求先掌握 RL。本文用“修复仓库中的一个失败测试”贯穿运行、换窗与记忆。</p>
+<p>横向比较见<a href="/agent-harness-architectures.html">主流 Agent Harness 架构对照</a>，涵盖通用、编码和工作 Agent 的运行边界与交付。</p>
 <ul><li><strong>运行：</strong>模型→调用→检查→执行→观察→继续；工具完成不等于任务完成。</li><li><strong>恢复：</strong>当前输入、原始历史、短笔记、工作文件分别保存，换窗后按证据恢复。</li><li><strong>记忆：</strong>跨任务仍有效的经验经提炼和整理后按需读取；它不会自动改变模型参数。</li><li><strong>先修：</strong>Python、一次 LLM 请求及工具调用；本页的代码和任务轨迹是教学示例。</li></ul>
 <p>Codex 源码核对固定到 <a href="https://github.com/openai/codex/tree/c2c1ebba0a7985ebee065c5492233a843b84c4c6">c2c1ebb（2026-11-14 02:55 UTC）</a>。下面的控制流与版本默认值来自该提交；产品可用性还取决于配置、模型、provider 和 backend。</p>
 </section>

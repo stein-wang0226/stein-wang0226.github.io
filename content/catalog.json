@@ -1907,6 +1907,40 @@
       ]
     },
     {
+      "id": "agent-harness-architectures",
+      "kind": "post",
+      "title": "主流 Agent Harness 架构对照",
+      "summary": "按运行循环、工具边界、会话与交付比较 Claude Code、Codex、mini-SWE-agent、Pi、Hermes Agent 和 Claude Cowork，区分通用、编码与工作 Agent。",
+      "source": "content/posts/agent-harness-architectures/index.html",
+      "url": "/agent-harness-architectures.html",
+      "topic": "agent",
+      "type": "system-guide",
+      "tags": [
+        "Harness",
+        "Code Agent",
+        "Work Agent",
+        "Codex",
+        "Claude Code",
+        "Pi",
+        "mini-SWE-agent",
+        "Hermes Agent",
+        "Claude Cowork"
+      ],
+      "origin": "local",
+      "status": "published",
+      "review_status": "reviewed",
+      "updated": "2026-12-01",
+      "updated_source": null,
+      "series": null,
+      "order": null,
+      "featured": false,
+      "related": [
+        "agent-harness-guide",
+        "agent-systems",
+        "agent-task-synthesis"
+      ]
+    },
+    {
       "id": "agent-harness-guide",
       "reading_revision": "learning-20261115",
       "prerequisites": [
@@ -1945,6 +1979,7 @@
       "order": null,
       "featured": true,
       "related": [
+        "agent-harness-architectures",
         "agent-systems",
         "llm-posttraining",
         "agent-task-synthesis",

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主流 Agent Harness 架构对照</title>
+<meta name="description" content="按执行循环、上下文、工具边界、会话和交付比较 Codex、Claude Code、mini-SWE-agent、Pi、Hermes Agent 与 Claude Cowork。">
+<link rel="stylesheet" href="assets/site/training-lifecycle.css">
+</head><body><main class="training-lifecycle">
+<p class="lead">同一个模型接上仓库、终端或文档连接器，会形成不同的工作系统。Harness 决定模型看见什么、动作在哪里执行、失败后如何恢复，以及用户拿到什么可验收的产物。</p>
+<p><a href="#runtime">运行框架</a> → <a href="#families">三类 Agent</a> → <a href="#implementations">六种实现</a> → <a href="#worked-example">交付案例</a>。上下文压缩、换窗与长期记忆的细节见<a href="/agent-harness-guide.html#codex-context">原有 Harness 深读</a>。</p>
+<section id="runtime"><h2>共同架构：上下文、工具执行与交付</h2>
+<figure class="mechanism-map"><figcaption>参考架构 · 一次工具调用穿过哪些组件</figcaption>
+<ol class="mechanism-chain">
+<li><b>入口与会话</b><small>CLI、聊天网关或应用接收目标，定位用户、线程和可访问的工作区。</small></li>
+<li><b>上下文与模型</b><small>会话历史、项目规则和工具声明组成输入。模型返回工具请求或最终答复。</small></li>
+<li><b>调度与执行</b><small>工具调度器解析参数，检查权限，交给命令进程、文件工具或连接器。需审批时暂停。</small></li>
+<li><b>观察与交付</b><small>工具返回退出码、输出或对象标识。观察写入历史，再进入下一次模型请求。</small></li>
+</ol>
+<p><strong>反馈回路</strong>　执行失败 → 错误进入上下文 → 模型调整调用。执行成功 → 检查产物 → 继续工作或结束。</p>
+<p><strong>状态归属</strong>　会话层记住说过什么，执行环境保存实际文件和进程，外部系统保存已写入的对象。恢复会话后，可根据路径、对象 ID 或回执重新核对交付状态。</p>
+</figure>
+<details><summary>展开一次工具调用的循环伪代码</summary>
+<pre><code># Conceptual pseudocode. Persistence and verification are application policy.
+while budget.allows_next_step():
+    reply = model.request(context.build(history, tool_specs))
+    if reply.has_tool_calls():
+        for call in reply.tool_calls:
+            outcome = runtime.validate_authorize_execute(call)
+            history.record(call, outcome)
+        continue
+    return deliver(reply, verify(artifacts))
+return report_budget_exhausted()</code></pre></details>
+<p>用这个骨架读源码时，优先找三处：模型输出怎样变成工具请求，执行结果怎样回到下一次推理，退出信号由谁生成。上面的伪代码把多个状态压在一起，实际实现还会处理流式事件、审批挂起和中断。</p>
+</section>
+<section id="families"><h2>通用 Agent、Code Agent 与 Work Agent</h2>
+<table>
+<caption>按默认工作对象、运行边界与交付形式分类</caption>
+<thead><tr><th scope="col">类别与代表</th><th scope="col">工作对象与能力</th><th scope="col">架构重心与验收</th></tr></thead>
+<tbody>
+<tr><th scope="row">通用 Agent<br>Hermes Agent</th><td>跨任务会话、消息渠道、工具和长期协助。</td><td>渠道入口、用户与会话映射、记忆和后台任务。验收看任务结果、送达对象与隔离边界。</td></tr>
+<tr><th scope="row">Code Agent<br>Claude Code、Codex、Pi、mini-SWE-agent</th><td>仓库、工作树、终端、补丁和测试。mini-SWE-agent 侧重可重复的修复实验。</td><td>文件与命令执行、差异审查、环境隔离。验收看 diff、测试结果与实际工作树。</td></tr>
+<tr><th scope="row">Work Agent<br>Claude Cowork</th><td>文件、文档、浏览器与工作应用。可跨应用收集材料并生成交付物。</td><td>任务空间、连接器身份、文件访问和对外写入。验收看文件内容、来源、目标对象与变更回执。</td></tr>
+</tbody></table>
+<p>这些类别按产品的默认工作面划分。同一个 Code Agent 可以写报告，通用 Agent 也可以接工具改代码。判断架构差异时，看它默认如何隔离任务、持久化哪些状态，以及哪一步需要用户确认。</p>
+</section>
+<section id="implementations"><h2>六种 Harness 的实现与协议</h2>
+<p>开源部分链接到本次核对的固定提交。Claude Code 和 Cowork 使用官方文档描述公开行为。下列路径是阅读路线，产品默认策略与可用工具随部署和配置变化。</p>
+<table><caption>同一层次看六种实现 · 点击名称进入架构图</caption><thead><tr><th scope="col">Harness</th><th scope="col">运行控制中心</th><th scope="col">工具与状态的边界</th></tr></thead><tbody><tr><th scope="row"><a href="#mini-swe-agent">mini-SWE-agent</a></th><td>DefaultAgent<br>最小可追踪循环</td><td>Environment → 轨迹与补丁</td></tr><tr><th scope="row"><a href="#pi">Pi</a></th><td>AgentSession / runLoop<br>可嵌入的运行内核</td><td>工具与钩子 → 事件与后续消息</td></tr><tr><th scope="row"><a href="#codex">Codex</a></th><td>线程与轮次<br>可观察的客户端协议</td><td>执行与审批 → 活动事件与工作树</td></tr><tr><th scope="row"><a href="#claude-code">Claude Code</a></th><td>模型与工具选择<br>项目级工作流</td><td>权限与工具 → 结果与检查点</td></tr><tr><th scope="row"><a href="#hermes">Hermes Agent</a></th><td>会话与 AIAgent<br>跨渠道会话归属</td><td>工具与运行环境 → 持续状态与送达</td></tr><tr><th scope="row"><a href="#cowork">Claude Cowork</a></th><td>云端任务<br>跨应用产物交付</td><td>资源访问分支 → 文档与目标应用</td></tr></tbody></table>
+<h3 id="mini-swe-agent">mini-SWE-agent：最小修复循环</h3>
+<figure class="mechanism-map"><figcaption>mini-SWE-agent · 最小可追踪循环</figcaption><ol class="mechanism-chain"><li><b>任务与模板</b><small>运行器配置模型和环境，初始化消息列表。</small></li><li><b>DefaultAgent</b><small>run 重复调用 step；query 读取消息并检查步数、成本和时间预算。</small></li><li><b>Environment</b><small>execute_actions 取出动作，调用 env.execute，再由模型适配器格式化观察。</small></li><li><b>轨迹与补丁</b><small>每步保存轨迹；退出消息携带状态与提交内容，评测器另验补丁。</small></li></ol></figure>
+<p><strong>实现要点</strong>　替换环境适配器即可改变命令执行位置；替换评测器会改变成功标准。</p>
+<p><code>step()</code> 的核心就是 <code>return self.execute_actions(self.query())</code>。<code>query()</code> 先检查预算并追加模型消息。<code>execute_actions()</code> 调用 <code>env.execute()</code>，再通过模型适配器把输出转换成观察消息。</p>
+<p><a href="https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/src/minisweagent/agents/default.py#L88-L157">默认 Agent 源码</a> · <a href="https://github.com/SWE-agent/mini-swe-agent/blob/04d809ceab9df28f9adaed044884180159172930/docs/advanced/control_flow.md">官方控制流</a></p>
+<h3 id="pi">Pi：可扩展的事件循环与编码会话</h3>
+<figure class="mechanism-map"><figcaption>Pi · 可嵌入的运行内核</figcaption><ol class="mechanism-chain"><li><b>编码界面或宿主</b><small>宿主创建 AgentSession，选择模型、工具与扩展。</small></li><li><b>AgentSession / runLoop</b><small>会话层承接交互，通用循环发起流式推理并发出事件。</small></li><li><b>工具与钩子</b><small>工具调用进入执行器；beforeToolCall、afterToolCall 提供调用前后的扩展位置。</small></li><li><b>事件与后续消息</b><small>工具结果回到上下文。steering 可在运行中介入，follow-up 在当前工作收尾时检查。</small></li></ol></figure>
+<p><strong>实现要点</strong>　要把编码代理嵌入自定义界面，先接会话事件；要改变某个工具的行为，再看工具钩子。</p>
+<p><a href="https://github.com/badlogic/pi-mono/blob/a5b95c12185dc0f1e0579fff5be4dab4fad27343/packages/agent/src/agent-loop.ts#L172-L324">agent-loop.ts</a> · <a href="https://github.com/badlogic/pi-mono/blob/a5b95c12185dc0f1e0579fff5be4dab4fad27343/packages/coding-agent/src/core/agent-session.ts#L431">agent-session.ts</a></p>
+<h3 id="codex">Codex：线程协议、任务事件与执行控制</h3>
+<figure class="mechanism-map"><figcaption>Codex · 可观察的客户端协议</figcaption><ol class="mechanism-chain"><li><b>客户端</b><small>终端或编辑器通过 App Server 访问线程，以 turn/start 发起一轮工作。</small></li><li><b>线程与轮次</b><small>服务端关联线程历史、用户请求与本轮活动项，向客户端流式报告进展。</small></li><li><b>执行与审批</b><small>命令和文件操作遵循沙箱及审批策略；需要确认时，请求返回客户端等待答复。</small></li><li><b>活动事件与工作树</b><small>客户端显示命令结果、文件变化及轮次结束。恢复线程后还可检查磁盘上的实际差异。</small></li></ol></figure>
+<p><strong>实现要点</strong>　自建界面时，可分别显示“等待审批”“命令结束”和“本轮结束”，让用户看见工作停在哪里。</p>
+<p><a href="https://github.com/openai/codex/blob/494c43b0c53d946a7e9ea7226116413fa5b74af5/codex-rs/app-server/README.md">App Server 协议</a> · <a href="/agent-harness-guide.html#codex-loop">固定旧提交的运行循环与上下文深读</a></p>
+<h3 id="claude-code">Claude Code：项目上下文、工具与生命周期扩展</h3>
+<figure class="mechanism-map"><figcaption>Claude Code · 项目级工作流</figcaption><ol class="mechanism-chain"><li><b>项目会话</b><small>从终端或编辑器进入项目，项目说明和会话历史参与上下文组装。</small></li><li><b>模型与工具选择</b><small>模型在收集上下文、操作和验证之间迭代，可将独立调查交给子代理。</small></li><li><b>权限与工具</b><small>公开 hook 事件连接生命周期逻辑；权限规则约束调用。内置工具操作工作区，MCP 可接外部服务。</small></li><li><b>结果与检查点</b><small>工具返回值进入下一步推理。文件编辑可按检查点恢复，外部写入要查询目标服务。</small></li></ol></figure>
+<p><strong>实现要点</strong>　例如编辑结束后触发格式化，再运行测试。定位问题时分别查看 hook 输出、命令状态和最终 diff。</p>
+<p><a href="https://code.claude.com/docs/en/how-claude-code-works">官方工作原理</a> · <a href="https://code.claude.com/docs/en/hooks">Hooks 参考</a> · <a href="https://code.claude.com/docs/en/permissions">权限规则</a></p>
+<h3 id="hermes">Hermes Agent：渠道网关与持续会话</h3>
+<figure class="mechanism-map"><figcaption>Hermes Agent · 跨渠道会话归属</figcaption><ol class="mechanism-chain"><li><b>渠道网关</b><small>消息来自不同渠道，网关定位用户、会话与结果应送回的位置。</small></li><li><b>会话与 AIAgent</b><small>载入对应历史和可用工具；run_conversation 管理本轮输入、输出和轮次边界。</small></li><li><b>工具与运行环境</b><small>模型按当前工具集请求执行；实际环境和工具能力由部署配置决定。</small></li><li><b>持续状态与送达</b><small>本轮结果经渠道返回。历史用于接续对话，长期记忆与技能可在以后任务中复用。</small></li></ol></figure>
+<p><strong>实现要点</strong>　同一助手为多个会话工作时，结果应回到发起任务的会话；检查会话标识和送达记录。</p>
+<p><a href="https://github.com/NousResearch/hermes-agent/blob/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed/gateway/run.py">网关源码</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed/agent/conversation_loop.py#L1820">会话循环</a> · <a href="https://github.com/NousResearch/hermes-agent/tree/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed">项目说明</a></p>
+<h3 id="cowork">Claude Cowork：云端任务与本地资源桥接</h3>
+<figure class="mechanism-map"><figcaption>Claude Cowork · 跨应用产物交付</figcaption><ol class="mechanism-chain"><li><b>任务空间</b><small>用户指定目标、资料与可用资源，例如从测试日志生成可编辑周报。</small></li><li><b>云端任务</b><small>官方公开运行面负责持续执行；任务可从不同客户端查看。</small></li><li><b>资源访问分支</b><small>云端资源通过已授权的连接访问；使用本地文件或浏览器时由桌面应用桥接。</small></li><li><b>文档与目标应用</b><small>生成草稿后核对内容与访问设置。若任务涉及外部写入，还需检查目标对象的状态。</small></li></ol></figure>
+<p><strong>实现要点</strong>　桌面桥接是否可用，影响任务能否取得本地资料。文档可编辑、可访问才满足这项交付要求。</p>
+<p><a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">官方 Cowork 指南</a> · <a href="https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile">云端与桌面访问说明</a></p>
+</section>
+<section id="comparison"><h2>架构差异与选型对照</h2>
+<table>
+<caption>按任务起点、控制点和验收证据比较</caption>
+<thead><tr><th scope="col">Harness</th><th scope="col">显式控制点</th><th scope="col">适用的验收证据</th></tr></thead>
+<tbody>
+<tr><th scope="row">mini-SWE-agent</th><td>消息循环、环境适配器、提交信号</td><td>轨迹、补丁、独立测试</td></tr>
+<tr><th scope="row">Pi</th><td>工具事件、steering、follow-up、会话扩展</td><td>事件顺序、会话记录、最终 diff</td></tr>
+<tr><th scope="row">Codex</th><td>线程和轮次、活动项事件、执行审批</td><td>审批结果、命令退出状态、工作树差异</td></tr>
+<tr><th scope="row">Claude Code</th><td>项目上下文、生命周期 hooks、权限</td><td>编辑差异、测试输出、外部操作回执</td></tr>
+<tr><th scope="row">Hermes Agent</th><td>消息网关、会话路由、工具与长期状态</td><td>目标会话、工具结果、产物与送达记录</td></tr>
+<tr><th scope="row">Claude Cowork</th><td>任务运行面、桌面桥接、应用访问</td><td>文档或工作应用中的实际产物与记录</td></tr>
+</tbody></table>
+<h3 id="worked-example">同一任务的三种交付路径</h3>
+<p>任务设定：从仓库读取测试失败记录并整理周报，先保留草稿供人审阅。</p>
+<figure class="mechanism-map">
+<figcaption>相同输入与任务，三条交付分支</figcaption>
+<ul class="mechanism-chain mechanism-options">
+<li><b>输入：测试失败记录</b><small>输出要求：生成草稿，保留可回查的证据。</small></li>
+<li><b>Code Agent</b><small>仓库与测试日志 → 工作树中的报告。核对路径、差异与测试记录。</small></li>
+<li><b>通用 Agent</b><small>渠道消息与日志工具 → 原会话中的草稿。核对产物与收件会话。</small></li>
+<li><b>Work Agent</b><small>获准资料 → 任务空间的可编辑草稿。核对来源、内容与访问设置。</small></li>
+</ul>
+</figure>
+<p>如果要做实测，固定模型与版本、输入、任务数据、工具和资源预算，用同一个独立验收协议记录完成率、失败原因、用量和外部副作用。上表比较可观察的设计，未运行跨产品性能基准。</p>
+</section>
+</main></body></html>
