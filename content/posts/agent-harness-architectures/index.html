@@ -52,22 +52,27 @@ return report_budget_exhausted()</code></pre></details>
 <h3 id="pi">Pi：可扩展的事件循环与编码会话</h3>
 <figure class="mechanism-map"><figcaption>Pi · 可嵌入的运行内核</figcaption><ol class="mechanism-chain"><li><b>编码界面或宿主</b><small>宿主创建 AgentSession，选择模型、工具与扩展。</small></li><li><b>AgentSession / runLoop</b><small>会话层承接交互，通用循环发起流式推理并发出事件。</small></li><li><b>工具与钩子</b><small>工具调用进入执行器；beforeToolCall、afterToolCall 提供调用前后的扩展位置。</small></li><li><b>事件与后续消息</b><small>工具结果回到上下文。steering 可在运行中介入，follow-up 在当前工作收尾时检查。</small></li></ol></figure>
 <p><strong>实现要点</strong>　要把编码代理嵌入自定义界面，先接会话事件；要改变某个工具的行为，再看工具钩子。</p>
+<p><code>runLoop</code> 在内层处理工具调用和运行中排队的 steering 消息。工具完成、内层循环准备退出时，外层检查 <code>getFollowUpMessages()</code>。例如用户在编辑过程中补充“只改文档”，与让代理结束后再做第二项任务，进入循环的时机不同。</p>
 <p><a href="https://github.com/badlogic/pi-mono/blob/a5b95c12185dc0f1e0579fff5be4dab4fad27343/packages/agent/src/agent-loop.ts#L172-L324">agent-loop.ts</a> · <a href="https://github.com/badlogic/pi-mono/blob/a5b95c12185dc0f1e0579fff5be4dab4fad27343/packages/coding-agent/src/core/agent-session.ts#L431">agent-session.ts</a></p>
 <h3 id="codex">Codex：线程协议、任务事件与执行控制</h3>
 <figure class="mechanism-map"><figcaption>Codex · 可观察的客户端协议</figcaption><ol class="mechanism-chain"><li><b>客户端</b><small>终端或编辑器通过 App Server 访问线程，以 turn/start 发起一轮工作。</small></li><li><b>线程与轮次</b><small>服务端关联线程历史、用户请求与本轮活动项，向客户端流式报告进展。</small></li><li><b>执行与审批</b><small>命令和文件操作遵循沙箱及审批策略；需要确认时，请求返回客户端等待答复。</small></li><li><b>活动事件与工作树</b><small>客户端显示命令结果、文件变化及轮次结束。恢复线程后还可检查磁盘上的实际差异。</small></li></ol></figure>
 <p><strong>实现要点</strong>　自建界面时，可分别显示“等待审批”“命令结束”和“本轮结束”，让用户看见工作停在哪里。</p>
+<p>以执行命令为例，客户端发出 <code>turn/start</code> 后，服务端可用 <code>item/commandExecution/requestApproval</code> 请求决定。客户端把决定回传，执行端才按策略继续。<code>turn/completed</code> 标记整轮结束，补丁是否解决问题还要结合测试与工作树。</p>
 <p><a href="https://github.com/openai/codex/blob/494c43b0c53d946a7e9ea7226116413fa5b74af5/codex-rs/app-server/README.md">App Server 协议</a> · <a href="/agent-harness-guide.html#codex-loop">固定旧提交的运行循环与上下文深读</a></p>
 <h3 id="claude-code">Claude Code：项目上下文、工具与生命周期扩展</h3>
 <figure class="mechanism-map"><figcaption>Claude Code · 项目级工作流</figcaption><ol class="mechanism-chain"><li><b>项目会话</b><small>从终端或编辑器进入项目，项目说明和会话历史参与上下文组装。</small></li><li><b>模型与工具选择</b><small>模型在收集上下文、操作和验证之间迭代，可将独立调查交给子代理。</small></li><li><b>权限与工具</b><small>公开 hook 事件连接生命周期逻辑；权限规则约束调用。内置工具操作工作区，MCP 可接外部服务。</small></li><li><b>结果与检查点</b><small>工具返回值进入下一步推理。文件编辑可按检查点恢复，外部写入要查询目标服务。</small></li></ol></figure>
 <p><strong>实现要点</strong>　例如编辑结束后触发格式化，再运行测试。定位问题时分别查看 hook 输出、命令状态和最终 diff。</p>
+<p>四种扩展分别落在不同位置。项目说明随上下文参与推理，Skills 按任务提供说明，MCP 服务提供额外工具，hooks 在匹配的生命周期事件触发。子代理适合把调查放到独立上下文，再将结果带回主任务。</p>
 <p><a href="https://code.claude.com/docs/en/how-claude-code-works">官方工作原理</a> · <a href="https://code.claude.com/docs/en/hooks">Hooks 参考</a> · <a href="https://code.claude.com/docs/en/permissions">权限规则</a></p>
 <h3 id="hermes">Hermes Agent：渠道网关与持续会话</h3>
 <figure class="mechanism-map"><figcaption>Hermes Agent · 跨渠道会话归属</figcaption><ol class="mechanism-chain"><li><b>渠道网关</b><small>消息来自不同渠道，网关定位用户、会话与结果应送回的位置。</small></li><li><b>会话与 AIAgent</b><small>载入对应历史和可用工具；run_conversation 管理本轮输入、输出和轮次边界。</small></li><li><b>工具与运行环境</b><small>模型按当前工具集请求执行；实际环境和工具能力由部署配置决定。</small></li><li><b>持续状态与送达</b><small>本轮结果经渠道返回。历史用于接续对话，长期记忆与技能可在以后任务中复用。</small></li></ol></figure>
 <p><strong>实现要点</strong>　同一助手为多个会话工作时，结果应回到发起任务的会话；检查会话标识和送达记录。</p>
+<p>网关层先确定消息属于哪段会话。执行层的 <code>run_conversation()</code> 把历史交给 <code>_run_conversation_turn()</code>，返回时导出本轮消息边界。跨渠道排错可以沿这两层追踪：先核对会话归属，再核对本轮输出与送达位置。</p>
 <p><a href="https://github.com/NousResearch/hermes-agent/blob/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed/gateway/run.py">网关源码</a> · <a href="https://github.com/NousResearch/hermes-agent/blob/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed/agent/conversation_loop.py#L1820">会话循环</a> · <a href="https://github.com/NousResearch/hermes-agent/tree/02e447952c7fe20b7ca9ddbf56d95f48ff98d8ed">项目说明</a></p>
 <h3 id="cowork">Claude Cowork：云端任务与本地资源桥接</h3>
 <figure class="mechanism-map"><figcaption>Claude Cowork · 跨应用产物交付</figcaption><ol class="mechanism-chain"><li><b>任务空间</b><small>用户指定目标、资料与可用资源，例如从测试日志生成可编辑周报。</small></li><li><b>云端任务</b><small>官方公开运行面负责持续执行；任务可从不同客户端查看。</small></li><li><b>资源访问分支</b><small>云端资源通过已授权的连接访问；使用本地文件或浏览器时由桌面应用桥接。</small></li><li><b>文档与目标应用</b><small>生成草稿后核对内容与访问设置。若任务涉及外部写入，还需检查目标对象的状态。</small></li></ol></figure>
 <p><strong>实现要点</strong>　桌面桥接是否可用，影响任务能否取得本地资料。文档可编辑、可访问才满足这项交付要求。</p>
+<p>例如整理一份本地表格并输出云端草稿。输入侧要取得指定文件的访问权，执行侧要能读到该版本的数据，输出侧要在目标应用中生成可打开的文档。若桌面连接中断，已取得的云端材料与尚待访问的本地文件具有不同的可用状态。</p>
 <p><a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">官方 Cowork 指南</a> · <a href="https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile">云端与桌面访问说明</a></p>
 </section>
 <section id="comparison"><h2>架构差异与选型对照</h2>
