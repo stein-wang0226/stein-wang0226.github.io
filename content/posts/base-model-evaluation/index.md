@@ -30,7 +30,11 @@ title: "基模评测综述：能力分类、代表性基准与评分方法"
 | WebArena · 0 和 565 | 指令和网页 → 一串动作及最终回答 | 核对回答，或读取指定页面内容 | 任务成功率 |
 | SWE-bench Verified · Astropy 12907 | issue 和仓库版本 → 补丁 | 修好目标用例，并通过指定回归检查 | resolved % |
 
-下文题意按原题转述。标准答案、实例编号和测试字段来自各节所引的一手资料。示范分数、候选程序和操作路线用于解释协议。文中没有用这些样本估计任何模型的榜单成绩。
+**三道完整实例可直接在本页试做。** 每题先给出模型可见的信息，展开后可对照作答与判分。题面使用中文转述，保留原题的条件和数值。文中的候选答案与浏览器操作路线是教学示例。
+
+- [General · 算出 Janet 每天卖鸭蛋的收入](#instance-gsm8k)
+- [Coding · 提交一份通过六组输入的排序程序](#instance-short-sort)
+- [Agent · 在商店后台查出年度销量冠军](#instance-webarena)
 
 ## General · 通用知识与推理 {#general}
 
@@ -57,17 +61,36 @@ MMLU 的 `abstract_algebra` 测试集首题问：在有理数域中加入 √2�
 
 ### GSM8K · 数学推理与答案提取 {#gsm8k}
 
-OpenAI 原始 `test.jsonl` 首题给出 Janet 每天收到的 16 个鸭蛋。她早餐吃 3 个，烘焙用 4 个，剩下的每个卖 2 美元。模型需要自己生成解答：可出售 16 − 3 − 4 ＝ 9 个，日收入为 9 × 2 ＝ **18 美元**。[OpenAI，GSM8K 测试集第 1 条](https://github.com/openai/grade-school-math/blob/master/grade_school_math/data/test.jsonl)
+#### 完整实例 · Janet 的鸭蛋 {#instance-gsm8k}
 
-同一题用原始仓库的 `is_correct` 判分，会得到以下结果。它寻找第一个符合 `#### 数值` 格式的片段，去掉数字中的逗号后比较字符串。[OpenAI，GSM8K 答案提取与比较](https://github.com/openai/grade-school-math/blob/master/grade_school_math/dataset.py)
+**来源**　GSM8K，main 测试集，`test.jsonl` 第 1 条。[OpenAI 原始样本](https://github.com/openai/grade-school-math/blob/master/grade_school_math/data/test.jsonl)
 
-| 示例输出末尾 | 提取结果 | 本题得分 |
+> **给模型的完整题面（中文转述）**　Janet 家的鸭子每天下 16 个蛋。她每天早饭吃掉 3 个，再拿 4 个烤松饼送给朋友。剩下的鲜鸭蛋当天全部拿到农贸市场，每个卖 2 美元。她每天在市场卖鸭蛋能收入多少美元？
+
+先写一份完整回答，末行用 `#### 数字` 给出结果。题目里有两个可能被当成终值的量：剩余蛋数和销售收入，注意问题所问的单位。
+
+<details markdown="1">
+<summary>查看示例作答、标准答案和三种判分结果</summary>
+
+**示例作答**
+
+```text
+每天拿去卖的鸭蛋有 16 − 3 − 4 = 9 个。
+每个卖 2 美元，所以每天收入 9 × 2 = 18 美元。
+#### 18
+```
+
+**判分**　原始判分器从候选回答和参考解中各取第一个符合 `#### 数值` 格式的片段，移除数字中的逗号，再比较字符串。参考解提取为 `18`。因此上面的回答得 1 分。这项检查只读取匹配到的答案。[OpenAI 答案提取与比较](https://github.com/openai/grade-school-math/blob/master/grade_school_math/dataset.py)
+
+| 候选末尾 | 提取结果 | 本题得分 |
 | --- | --- | ---: |
-| `9 × 2 = 18。#### 18` | `18` | 1 |
-| `9 × 2 = 18，所以是 18 美元。` | 没有匹配项 | 0 |
-| `9 × 2 = 18。#### 18.0` | `18.0` | 0 |
+| `#### 18` | `18` | 1 |
+| `所以是 18 美元。` | 没有匹配项 | 0 |
+| `#### 18.0` | `18.0` | 0 |
 
-最后一行的算术完全正确，差异来自字符串比较。另一个 runner 若允许末尾数字或做数值等价匹配，可能会给后两行不同的分数。比较基模时，示例数、提示词是否展示解题步骤、答案提取器都应随成绩一起记录。
+</details>
+
+同样价值 18 美元，写作整数、小数或自然语言时，原始提取器的结果可能不同。比较基模时，示例数、提示词是否展示解题步骤、答案提取器都应随成绩一起记录。
 
 ## Coding · 程序生成与执行判分 {#coding}
 
@@ -90,7 +113,30 @@ OpenAI 原始 `test.jsonl` 首题给出 Janet 每天收到的 16 个鸭蛋。她
 
 ### LiveCodeBench · 竞赛编程与标准输入输出 {#livecodebench}
 
-LiveCodeBench 的 v5 记录包含 Codeforces 题 `1873_A`，题名 **Short Sort**。每个输入串是 a、b、c 的一个排列，允许至多交换两个位置一次，问能否变成 abc。这里交付的是能从标准输入读入多组数据、逐行输出结果的完整程序。[LiveCodeBench v5 实例记录](https://github.com/LiveCodeBench/livecodebench.github.io/blob/main/build/v5.json) · [Codeforces 1873A 原题及样例](https://codeforces.com/problemset/problem/1873/A)
+#### 完整实例 · Short Sort {#instance-short-sort}
+
+**来源**　LiveCodeBench Code Generation，v5 中的 `1873_A`，对应 Codeforces 1873A。[LiveCodeBench v5 收录记录](https://github.com/LiveCodeBench/livecodebench.github.io/blob/main/build/v5.json) · [Codeforces 原题](https://codeforces.com/problemset/problem/1873/A)
+
+> **给模型的完整题面（中文转述）**　三张牌的字母分别是 a、b、c。给定它们当前从左到右的排列，可以不操作，也可以任选两个位置交换一次。判断能否得到 abc，提交从标准输入读取数据的完整程序。
+
+**输入输出约定**　首行整数 t 满足 1 ≤ t ≤ 6，随后 t 行各给一个长度为 3 的串，a、b、c 各出现一次。按输入顺序为每组单独输出 YES 或 NO，题面允许大小写混用。原赛题时限 1 秒，内存限制 256 MB。
+
+**原题公开输入**
+
+```text
+6
+abc
+acb
+bac
+bca
+cab
+cba
+```
+
+<details markdown="1">
+<summary>查看完整程序、预期输出和失败示例</summary>
+
+**示例提交**
 
 ```python
 for _ in range(int(input())):
@@ -99,7 +145,20 @@ for _ in range(int(input())):
     print("YES" if misplaced <= 2 else "NO")
 ```
 
-`acb` 有两张牌位置错误，交换后即可还原。`bca` 三张牌都错位，一次交换最多纠正两个位置，所以输出 NO。原题公开样例恰好覆盖全部六种排列，依次应输出 **YES、YES、YES、NO、NO、YES**。即使算法正确，漏读第一行的组数、或只输出第一组，也会让整份提交失败。
+**逐行预期输出**
+
+```text
+YES
+YES
+YES
+NO
+NO
+YES
+```
+
+**判分**　例如 `acb` 交换最后两张即可还原。三个位置全错的 `bca` 是一个三循环，一次交换最多纠正两个位置。`abc` 已经就位，零次交换也符合题意。如果把判断写成 `misplaced == 2`，第一行就会误报 NO。正确程序在这组公开输入上六行全对，错误程序五行正确；后者整份提交仍失败。一组输入含六个排列，统计 pass@1 时它们属于同一道编程题。
+
+</details>
 
 这个基准按竞赛收题。比较成绩时要同时写出子任务（这里是 Code Generation）、release 或题目日期范围、采样次数。若要研究训练截止日期之后的新题，可以按发布日期筛选，并记录确切窗口；仅凭 benchmark 名字无法确定两次运行用了相同的题。[LiveCodeBench 项目与评测场景](https://livecodebench.github.io/)
 
@@ -111,14 +170,33 @@ for _ in range(int(input())):
 
 WebArena 把任务放进可重置的网站环境。每一步，模型根据目标及当前页面生成动作，浏览器执行后返回新页面，模型据此继续或停止。下列动作路线是根据任务撰写的示范，验收字段来自官方任务配置。[Zhou 等，WebArena 论文 v4](https://arxiv.org/abs/2307.13854v4) · [WebArena 任务 0 与 565](https://github.com/web-arena-x/webarena/blob/main/config_files/test.raw.json)
 
-| | 任务 0 · 查询商品 | 任务 565 · 写入仓库 |
-| --- | --- | --- |
-| 给模型的目标 | 在商店后台查出 2022 年最畅销的商品 | 在 GitLab 创建名为 TODO 的仓库，在 README 里收录 DIY 论坛最活跃的十个创意链接 |
-| 一条可行路线 | 进入报表 → 设定年份 → 查看销量排名 → 停止并报出商品名 | 打开论坛 → 找到目标帖子并记录链接 → 建仓 → 写入 README 并保存 |
-| 评测器读取 | 最终回答，按 `string_match / exact_match` 核对参考商品名 `Quest Lumaflex™ Band` | 通过 `program_html` 读取指定仓库的 `main/README.md` 原文，检查十条必需链接 |
-| 失败例 | 找到报表，只回复“已查到” | 在最终答复中列全十条链接，仓库 README 仍为空 |
+#### 完整实例 · 查询 2022 年最畅销商品 {#instance-webarena}
 
-任务 0 可以得到一个短字符串，却要经过多轮观察才找得到它。任务 565 则把结果留在外部环境里。同一份最终文字，换一个仓库状态就可能得到另一个分数。这里的成功率以任务为分母，每道任务各自定义验收条件。[WebArena 官方判分器](https://github.com/web-arena-x/webarena/blob/main/evaluation_harness/evaluators.py)
+**来源与起点**　WebArena 原始测试集 `task_id=0`，站点为 `shopping_admin`。框架恢复已登录的商店后台会话，把起始页面作为第一条观察交给模型。[官方实例配置，第 0 条](https://github.com/web-arena-x/webarena/blob/main/config_files/test.raw.json)
+
+> **给模型的完整任务（中文转述）**　查出 2022 年销量排名第一的商品。请给出商品名称。
+
+模型可以操作浏览器。试想最终一步应该提交什么：一句“已查到”、一个销量数字，还是商品全名？
+
+<details markdown="1">
+<summary>查看从页面观察到停止动作的示范，以及官方验收条件</summary>
+
+下表演示一种求解路线。中间操作按语义转述，商品名和验收字段取自官方配置；未执行浏览器轨迹回放。
+
+| 步骤 | 当前可用信息 | 模型动作及其目的 |
+| --- | --- | --- |
+| 1 | 已登录商店管理后台，任务指定年份和排名 | 打开畅销商品报表，取得按销量统计的页面 |
+| 2 | 可设置统计范围 | 选择 2022 年 1 月 1 日至 12 月 31 日并生成报表，使结果与题意对齐 |
+| 3 | 报表给出该时间范围内的商品销量 | 读取销量最高一行的完整商品名，保留名称中的 ™ |
+| 4 | 已得到目标字段 | 提交停止动作 `stop [Quest Lumaflex™ Band]` |
+
+**验收**　此实例配置了 `string_match`，其 `exact_match` 参考值为 `Quest Lumaflex™ Band`。评测器读取停止动作里的回答，清理首尾空白等格式并统一小写后比较。上面的回答得 **1**；若提交 `stop [Quest Lumaflex Band]`，会因缺少 ™ 得 **0**。走到正确页面却只回答“已查到”，也得 **0**。[WebArena 字符串判分器](https://github.com/web-arena-x/webarena/blob/main/evaluation_harness/evaluators.py)
+
+</details>
+
+**换一种验收条件。** 同一套 WebArena 的任务 565 要求在 GitLab 创建 TODO 仓库，并把 DIY 论坛最活跃的十条创意链接写入 README。评测器使用 `program_html` 读取该仓库的 `main/README.md`，核对十条必需链接。即使最终回复列全了链接，README 为空仍会失败。
+
+任务 0 的证据是最终回答，任务 565 的证据是仓库状态。两者都以整道任务为单位统计成功率。
 
 ### SWE-bench Verified · 仓库修复与回归测试 {#swebench}
 
