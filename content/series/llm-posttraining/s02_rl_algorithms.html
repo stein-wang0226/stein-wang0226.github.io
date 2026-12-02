@@ -20,6 +20,8 @@
 </section>
 <section id="policy-gradient">
 <h2>从最终成败到动作梯度，中间隔着信用分配</h2>
+<aside class="algorithm-formula"><strong>REINFORCE · 用回报加权动作梯度</strong><p>\(h_t,a_t\) 是时刻 \(t\) 的历史与动作，\(G_t\) 是该步起的回报。下式取无折扣情形，期望按当前策略的轨迹计算。</p><div class="reading-math" role="math" aria-label="REINFORCE · 用回报加权动作梯度">\[\nabla_\theta J=\mathbb E\!\left[\sum_t G_t\,\nabla_\theta\log\pi_\theta(a_t\mid h_t)\right]\]</div><p>高回报动作对提高自身概率的更新贡献更大。</p></aside>
+
 <p class="lead">Agent episode 包含策略动作和环境观察。模型只控制动作；最后 reward 要转成哪些动作应增加或减少概率的信号，再决定用怎样的概率比、裁剪和分母完成更新。</p>
 <h3 id="rl-problem-definition">先定义学习问题：模型能控制什么，目标又是什么</h3>
 <p>考虑任务 \(x\)，例如“修复仓库并通过测试”。一次决策由策略和环境接力完成，下面的交互图展示整个循环。</p>
@@ -337,8 +339,10 @@ b^\ast
 <p>环境输出不是策略选择，因此通常不进入 policy loss 的 response mask。环境失败是否算任务失败也需先定义；不能让基础设施宕机的 rollout 变成模型“动作不好”的标签。</p>
 </section>
 <section id="ppo-gae">
-<div class="integration-overview"><p><strong>PPO 的分支交接：</strong>πold 采样并保存 reward、动作和 old log-prob；同一轨迹一份送冻结 value → TD / GAE → 固定优势，另一份送当前 actor 重算概率 → current / old ratio。<strong>优势不生成 ratio</strong>，二者在 min / clip 处汇合；critic 另对固定回报标签回归，reference KL 是独立设计项。完整数据与梯度路径见<a href="#rl-training-branches">训练分支图</a>。</p></div>
 <h2>PPO 与 GAE：学习一个状态价值来降低方差</h2>
+<aside class="algorithm-formula"><strong>PPO 与 GAE · 先估优势，再限制策略更新</strong><p>\(\delta_t\) 是一步 TD 残差，\(\gamma,\lambda\) 控制折扣与迹衰减；\(\rho_t\) 是动作的新旧概率比，\(\bar\rho_t\) 是截到允许区间后的比值。</p><div class="reading-math" role="math" aria-label="PPO 与 GAE · 先估优势，再限制策略更新">\[\begin{aligned}\hat A_t &= \delta_t+\gamma\lambda\hat A_{t+1}\\ J_t^{\rm clip}&=\min(\rho_t\hat A_t,\bar\rho_t\hat A_t)\end{aligned}\]</div><p>第一行适用于轨迹内部，终止或截断处按下文处理。第二行是要最大化的单步策略项。</p></aside>
+<div class="integration-overview"><p><strong>PPO 的分支交接：</strong>πold 采样并保存 reward、动作和 old log-prob；同一轨迹一份送冻结 value → TD / GAE → 固定优势，另一份送当前 actor 重算概率 → current / old ratio。<strong>优势不生成 ratio</strong>，二者在 min / clip 处汇合；critic 另对固定回报标签回归，reference KL 是独立设计项。完整数据与梯度路径见<a href="#rl-training-branches">训练分支图</a>。</p></div>
+
 <!-- READING:RL-DIAGRAM:3 -->
 <section id="citation-sources-2" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1707.06347" title="Proximal Policy Optimization Algorithms · Schulman, John, Wolski, Filip, Dhariwal, Prafulla 等 · 2017/07/20 · 1707.06347">PPO</a>；<a href="https://arxiv.org/abs/1506.02438" title="High-Dimensional Continuous Control Using Generalized Advantage Estimation · Schulman, John, Moritz, Philipp, Levine, Sergey 等 · 2015/06/08 · 1506.02438">GAE</a>。</p></section>
 
@@ -501,10 +505,12 @@ A\max(\rho,1-\epsilon_{\rm low}),&A&lt;0.
 <p>多轮 Agent 的 value 位置也要明确：是在动作前、生成 token 内还是回合后估值；tool observation 可以改变状态，但它的随机反馈不应被当成策略生成 token 逐个施加动作梯度。</p>
 </section>
 <section id="rloo-grpo">
+<h2>RLOO 与 GRPO：用同题候选代替 learned baseline</h2>
+<aside class="algorithm-formula"><strong>RLOO 与 GRPO · 从同题奖励构造优势</strong><p>同一题采样 \(G>1\) 个回答。\(R_i\) 是第 \(i\) 个回答的奖励，\(\bar R,s_R\) 是组均值和标准差，\(\epsilon\) 稳定分母。</p><div class="reading-math" role="math" aria-label="RLOO 与 GRPO · 从同题奖励构造优势">\[\begin{aligned}A_i^{\rm RLOO}&=R_i-\frac{1}{G-1}\sum_{j\ne i}R_j\\ A_i^{\rm GRPO}&=\frac{R_i-\bar R}{s_R+\epsilon}\end{aligned}\]</div><p>RLOO 跟其余回答比较；这里的 GRPO 用整组标准化后的优势加权策略更新。</p></aside>
 <figure class="mechanism-map"><figcaption>GRPO 数值链路：同一题的四条候选</figcaption><ol class="mechanism-chain">
 <li><b>同一 prompt，G=4</b><small>采样四条回答；G=4 仅为教学例子</small></li><li><b>verifier → [1,0,0,0]</b><small>测试通过为 1，真实失败为 0</small></li><li><b>中心化 / std → A</b><small>[√3, −1/√3, −1/√3, −1/√3]</small></li><li><b>固定 A + 独立 ratio → clip / 聚合</b><small>current / old 从轨迹动作记录另算，不由 A 生成；按 mask 构造提升胜者、降低失败候选的信号</small></li>
 </ol><p class="mechanism-return">分支：若 reward 全同，组内任务优势为 0；可调整难度或补采。KL 等辅助项仍可能更新。</p></figure>
-<h2>RLOO 与 GRPO：用同题候选代替 learned baseline</h2>
+
 <section id="citation-sources-3" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2402.03300" title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · Shao, Zhihong, Wang, Peiyi, Zhu, Qihao 等 · 2024/02/05 · 2402.03300">GRPO / DeepSeekMath</a>。</p></section>
 
 <p>对同一 prompt \(x\)，在固定采样策略和环境分布下条件独立地生成 \(G&gt;1\) 条候选轨迹，得到回报 \(R_1,\ldots,R_G\)。本段证明中的 \(R_i=R(\tau_i)\) 使用同一回报口径，奖励过程也是轨迹的一部分；其他候选可估计同题 baseline，因此不一定要训练 critic。两种组优势为：</p>
@@ -593,11 +599,13 @@ P(\text{组内有成败差异})=1-p^G-(1-p)^G.
 <p>每题除以自己的标准差还会改变隐式权重：微小但不可靠的奖励差也可能被放大。中心化只处理数值，不会消除任务梯度冲突或 completion bias。需逐域监控全零/全一组、奖励方差、有效动作 token 和错误类型。</p>
 </section>
 <section id="normalization">
+<h2>DAPO、Dr. GRPO：归一化与数据准入也是算法的一部分</h2>
+<aside class="algorithm-formula"><strong>DAPO 与 Dr. GRPO · 一个分母改变样本权重</strong><p>设 \(S\) 为一批有效 token 的损失总和，\(T_i\) 为第 \(i\) 个回答的有效长度，\(G\) 为回答数，\(T_{\rm fixed}\) 为固定长度标尺。</p><div class="reading-math" role="math" aria-label="DAPO 与 Dr. GRPO · 一个分母改变样本权重">\[L_{\rm DAPO}=\frac{S}{\sum_i T_i},\qquad L_{\rm Dr.GRPO}=\frac{S}{G T_{\rm fixed}}\]</div><p>这里只比较归约；Dr. GRPO 的优势保留组内中心化并去掉标准差缩放，DAPO 的采样、裁剪和长度处理见下文。</p></aside>
 <p>先定义聚合图与公式的对象：\(i=1,\ldots,G\) 索引候选，\(t=1,\ldots,T_i\) 只遍历该候选有效策略 token，\(T_i&gt;0\) 是其有效长度，\(\ell_{it}\) 在本节泛指已含优势、ratio、mask/正则的逐 token loss。\(T_{\rm fixed}&gt;0\) 是预先固定的长度标尺，\(L_{\rm seq/token/fixed}\) 是三种替代聚合结果；padding 和工具观察不计入这些有效位置。</p>
 <figure class="mechanism-map"><figcaption>同一批 token loss，分母如何改变样本权重</figcaption><ol class="mechanism-chain mechanism-options">
 <li><b>候选 i 的有效 token</b><small>长度 Tᵢ；逐 token 得到 ℓᵢₜ</small></li><li><b>序列平均</b><small>先除各自 Tᵢ，再对候选取平均</small></li><li><b>Token 平均</b><small>所有 ℓ 求和，除有效 token 总数</small></li><li><b>固定分母</b><small>所有 ℓ 求和，除 G × Tfixed</small></li>
 </ol><p class="mechanism-note">后三个节点是并列选择，不是连续三次归一化；比较时固定优势、ratio 与 mask。</p></figure>
-<h2>DAPO、Dr. GRPO：归一化与数据准入也是算法的一部分</h2>
+
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2402.03300" title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · Shao, Zhihong, Wang, Peiyi, Zhu, Qihao 等 · 2024/02/05 · 2402.03300">GRPO / DeepSeekMath</a>；<a href="https://huggingface.co/docs/trl/index" title="TRL · 官方文档 / 原始出版页">TRL</a>；<a href="https://arxiv.org/abs/2503.14476" title="DAPO: An Open-Source LLM Reinforcement Learning System at Scale · Yu, Qiying, Zhang, Zheng, Zhu, Ruofei 等 · 2025/03/18 · 2503.14476">DAPO</a>；<a href="https://arxiv.org/abs/2503.20783" title="Understanding R1-Zero-Like Training: A Critical Perspective · Liu, Zichen, Chen, Changyu, Li, Wenjun 等 · 2025/03/26 · 2503.20783">Dr. GRPO</a>。</p></section>
 
 <table>
@@ -632,6 +640,8 @@ L_{\rm fixed}&=\frac{\sum_i\sum_t\ell_{it}}{G T_{\rm fixed}}.
 </section>
 <section id="ratio-methods">
 <h2>GSPO、CISPO、Soft SAPO：控制更新的对象不同</h2>
+<aside class="algorithm-formula"><strong>GSPO、CISPO 与 Soft SAPO · 比率作用在哪里</strong><p>\(\rho_t\) 是第 \(t\) 个有效 token 的新旧概率比，\(T\) 为回答长度；\(\operatorname{sg}\) 表示停止梯度，\(\tau>0\) 控制 sigmoid 门控斜率。</p><div class="reading-math" role="math" aria-label="GSPO、CISPO 与 Soft SAPO · 比率作用在哪里">\[\begin{aligned}s_{\rm GSPO}&=\exp\!\left(T^{-1}\sum_t\log\rho_t\right)\\ w_{\rm CISPO}&=\operatorname{sg}(\operatorname{clip}(\rho_t))\\ f_{\rm Soft\ SAPO}(\rho_t)&=(4/\tau)\,\sigma(\tau(\rho_t-1))\end{aligned}\]</div><p>GSPO 裁整条回答的比率；CISPO 用固定权重乘对数概率；Soft SAPO 用平滑函数调节优势项。</p></aside>
+
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1707.06347" title="Proximal Policy Optimization Algorithms · Schulman, John, Wolski, Filip, Dhariwal, Prafulla 等 · 2017/07/20 · 1707.06347">PPO</a>；<a href="https://arxiv.org/abs/2507.18071" title="Group Sequence Policy Optimization · Zheng, Chujie, Liu, Shixuan, Li, Mingze 等 · 2025/07/24 · 2507.18071">GSPO</a>；<a href="https://arxiv.org/abs/2506.13585v1" title="MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention · 2025/06/16 · 2506.13585v1">CISPO / MiniMax-M1</a>。</p></section>
 
 <figure class="mechanism-map" id="ratio-control-paths">

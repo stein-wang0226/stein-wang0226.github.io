@@ -11,6 +11,8 @@
 <!-- READING:FRAGMENT:START -->
 <section id="why-on-policy">
 <h2 id="reading-section-1">OPD 的学生轨迹采样</h2>
+<aside class="algorithm-formula"><strong>OPD · 在学生访问的前缀上对齐教师</strong><p>\(h\) 是学生采样策略访问的前缀，分布记为 \(d_{\rm rollout}\)。\(p_\theta,q\) 是该前缀处学生与教师的下一 token 分布。下式取完整词表反向 KL。</p><div class="reading-math" role="math" aria-label="OPD · 在学生访问的前缀上对齐教师">\[L=\mathbb E_{h\sim d_{\rm rollout}}\!\left[D_{\rm KL}(p_\theta(\cdot\mid h)\Vert q(\cdot\mid h))\right]\]</div><p>先让学生决定会走到哪些状态，再在这些状态比较两份分布。计算这次局部更新时固定采样前缀。</p></aside>
+
 
 
 <p class="lead">静态蒸馏让学生模仿教师访问过的路径；OPD 让学生生成动作和历史，再由教师评估这些真实学生 prefix 的下一步分布。它补的是状态分布偏移，不只是把教师答案换成概率。</p>

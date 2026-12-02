@@ -28,10 +28,12 @@
 <div class="callout"><strong>RFT 必须写全名。</strong>拒绝采样微调先筛数据再监督；OpenAI 的 Reinforcement Fine-Tuning 指 grader 驱动的强化训练。不能因为两者都会“采样和评分”，就把后续优化目标混为一谈。<a href="index.html#ref-17">[17]</a> <a href="index.html#ref-18">[18]</a></div>
 </section>
 <section id="sft-objective">
+<h2>SFT：目标 token、条件历史和样本权重</h2>
+<aside class="algorithm-formula"><strong>SFT · 最小化示范动作的负对数概率</strong><p>在一个有效监督位置，\(h\) 是该位置之前的历史，\(a^*\) 是示范 token，\(\pi_\theta\) 是待训练策略。</p><div class="reading-math" role="math" aria-label="SFT · 最小化示范动作的负对数概率">\[\ell_{\rm SFT}=-\log\pi_\theta(a^*\mid h)\]</div><p>示范 token 越可能，损失越小。整批训练怎样使用掩码和权重，见下方推导。</p></aside>
 <figure class="mechanism-map"><figcaption>Trace SFT：哪些 token 被预测，哪些只提供条件</figcaption><ol class="mechanism-chain">
 <li><b>验证后的示范轨迹</b><small>用户题面、assistant 动作、工具观察</small></li><li><b>模板与角色 mask</b><small>观察作条件；选择 assistant 预测位置</small></li><li><b>next-token CE</b><small>只在有效监督位置比较示范 token</small></li><li><b>独立任务执行</b><small>检查工具协议、恢复能力与最终成功</small></li>
 </ol><p class="mechanism-return">↶ 失败与恢复路径可重新验证并纳入示范；输入 token 数不等于监督 token 数。</p></figure>
-<h2>SFT：目标 token、条件历史和样本权重</h2>
+
 <section id="citation-sources-2" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/1706.03762" title="Attention Is All You Need · Vaswani, Ashish, Shazeer, Noam, Parmar, Niki 等 · 2017/06/12 · 1706.03762">Transformer</a>。</p></section>
 
 <p>令 <code>hᵢ</code> 是预测第 i 个 token 时的历史，<code>mᵢ</code> 是目标 mask。对 Agent，通常学习 assistant 的动作、参数、解释和结束标记；system / user / tool 内容作为条件历史。具体角色边界由真实 chat template 决定。</p>
@@ -103,6 +105,8 @@ audit_truncation_by_role_and_task_family()</code></pre>
 </section>
 <section id="rejection">
 <h2>拒绝采样 RFT：把搜索成本与数据偏移算进去</h2>
+<aside class="algorithm-formula"><strong>拒绝采样 RFT · 在通过验收的样本上做 SFT</strong><p>\(D_{\rm pass}\) 为经验证后保留的输入与回答对；\(L_{\rm SFT}\) 是每个样本的监督损失。</p><div class="reading-math" role="math" aria-label="拒绝采样 RFT · 在通过验收的样本上做 SFT">\[L=\mathbb E_{(x,y)\sim D_{\rm pass}}[L_{\rm SFT}(x,y)]\]</div><p>筛选改变训练集，保留下来的回答提供监督目标。</p></aside>
+
 <figure><div class="flow" aria-label="拒绝采样微调链路">
 <div class="stage"><b>候选搜索</b><small>固定任务、模型、温度<br>每题多次尝试</small></div>
 <div class="stage"><b>独立验证</b><small>产物、测试、违规检查<br>成功与拒绝原因</small></div>
@@ -121,10 +125,12 @@ P(\text{至少一个成功}\mid x)=1-(1-p_x)^K,\qquad
 </section>
 <section id="preference">
 <h2>偏好优化：从 DPO 到无需成对标签的 KTO</h2>
+<aside class="algorithm-formula"><strong>DPO · 最小化一对回答的偏好损失</strong><p>同一输入 \(x\) 下，\(y^+\) 是偏好回答，\(y^-\) 是另一回答。\(u_+,u_-\) 分别衡量当前策略相对冻结参考策略对两者的提升；\(\beta>0\) 控制尺度，\(\sigma\) 为 sigmoid。</p><div class="reading-math" role="math" aria-label="DPO · 最小化一对回答的偏好损失">\[\begin{aligned}u_\pm &= \log\frac{\pi_\theta(y^\pm\mid x)}{\pi_{\rm ref}(y^\pm\mid x)}\\ L_{\rm DPO} &= -\log\sigma\!\left(\beta(u_+-u_-)\right)\end{aligned}\]</div><p>两者提升相同时，损失是 \(\log 2\)。偏好回答的相对提升越大，损失越小。下方用一对回答逐 token 验算。</p></aside>
+
 <section id="citation-sources-6" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2305.18290" title="Direct Preference Optimization: Your Language Model is Secretly a Reward Model · Rafailov, Rafael, Sharma, Archit, Mitchell, Eric 等 · 2023/05/29 · 2305.18290">DPO</a>；<a href="https://arxiv.org/abs/1707.06347" title="Proximal Policy Optimization Algorithms · Schulman, John, Wolski, Filip, Dhariwal, Prafulla 等 · 2017/07/20 · 1707.06347">PPO</a>；<a href="https://arxiv.org/abs/2402.03300" title="DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · Shao, Zhihong, Wang, Peiyi, Zhu, Qihao 等 · 2024/02/05 · 2402.03300">GRPO / DeepSeekMath</a>。</p></section>
 
-<p>设 <code>y+</code> 与 <code>y−</code> 是同一任务的偏好轨迹。DPO 将相对于参考策略的对数概率差转成偏好分类，标准离线版本没有每步环境探索。<a href="index.html#ref-12">[12]</a></p>
 <h3 id="dpo-derivation">从KL正则最优策略到偏好分类</h3>
+<details><summary>展开最优策略、偏好概率与梯度的推导</summary>
 <p>先对同一prompt \(x\) 的文本候选分布推导。简记 \(p_y=\pi(y\mid x)\)、\(q_y=\pi_{\rm ref}(y\mid x)\)、\(r_y=r(x,y)\)。参考策略在候选支持上概率非零，\(\beta&gt;0\) 控制KL正则；优化期望reward并约束 \(\sum_y p_y=1\)：</p>
 <p>这里 \(y\) 遍历完整回答候选，\(\pi\) 是待优化策略，\(\pi_{\rm ref}\) 是冻结参考，\(r_y\) 是标量奖励；星号表示最优概率。拉格朗日乘子 \(\eta\) 对应概率和为1的约束，\(Z(x)\) 是候选上的有限正归一常数，求和对象为 \(q_y\exp(r_y/\beta)\)。\(\beta\) 与奖励同尺度，使 \(r_y/\beta\) 无单位；log 是自然对数。</p>
 <div class="reading-math" role="math" aria-label="KL正则最优策略">\[
@@ -145,6 +151,7 @@ L_{\rm DPO}&=-\log\sigma(z),\\
 \frac{\partial L}{\partial z}&=\sigma(z)-1.
 \end{aligned}
 \]</div>
+</details>
 <h3 id="dpo-full-example">完整偏好对：从 token 概率到损失和更新方向</h3>
 <p><strong>输入：</strong>同一 prompt 的 chosen / rejected 各有两个回答 token，第二个包含结束边界。表内是各自真实历史下，已选 token 的条件概率；prompt 与 padding 不计入回答似然。教学取 \(\beta=0.2\)，reference 冻结，使用原始 DPO 的<strong>回答 log-prob 求和</strong>，不做长度平均。<a href="index.html#ref-12">[12] §4、式7</a></p>
 <p>\(i=1,2\) 索引各候选内回答 token，\(p_{\theta,i}^{\pm}\) 是这个已选 token 在自身候选前缀上的条件概率，上标 \(+\!/-\) 标识 chosen/rejected，不是正负数或乘方。这里 \(L\) 简记该偏好对的 \(L_{\rm DPO}\)；后面的 \(c\) 是 \(\beta[1-\sigma(z)]\) 给出的局部梯度系数，不是 token 概率增量。</p>
@@ -178,6 +185,7 @@ c&\approx0.089058,\\
 <figure class="mechanism-map"><figcaption>偏好标签进入梯度的完整链路</figcaption><ol class="mechanism-chain"><li><b>同题偏好对</b><small>分别构造真实前缀与回答 mask</small></li><li><b>当前 / 参考 log-prob</b><small>回答位置求和；参考冻结</small></li><li><b>差值 → sigmoid → loss</b><small>β 缩放相对偏好差</small></li><li><b>链式法则 → 更新</b><small>重算似然；另做独立任务验收</small></li></ol></figure>
 <p>推导依赖偏好模型、参考支持和数据覆盖；\(\beta\) 的含义要与实现约定一致。交互Agent沿历史累加可控动作log-prob时，应明确采用的轨迹代理目标与环境协议，不能把工具观察当成模型采样token。</p>
 <p>教学 chosen 是函数入口检查空输入且回归通过；rejected 是直接把所有异常吞掉、返回 0。标签应反映任务约束，而非回复更礼貌。Agent 的 <code>log π(y|x)</code> 只累计策略生成动作的概率，工具输出作为条件；不能把环境观察也当作模型选择。</p>
+<aside class="algorithm-formula"><strong>SimPO、ORPO 与 KTO · 三种偏好信号</strong><p>同一输入下，令 \(s_y\) 为回答的平均 token 对数概率，\(o_y=e^{s_y}/(1-e^{s_y})\) 为对应赔率。正负号标记偏好与非偏好回答。</p><div class="reading-math" role="math" aria-label="SimPO、ORPO 与 KTO · 三种偏好信号">\[\begin{aligned}L_{\rm SimPO}&=-\log\sigma(\beta(s_+-s_-)-\gamma)\\ L_{\rm ORPO}&=-s_+-\lambda\log\sigma(\log o_+-\log o_-)\end{aligned}\]</div><p>SimPO 用尺度 \(\beta\) 和间隔 \(\gamma\) 衡量分差；ORPO 用 \(\lambda\) 加权赔率项，同时拟合偏好回答。KTO 使用单条好坏标签：设 \(u\) 为当前相对参考的回答对数概率比，\(z\) 为参考 KL 基线，好样本提高 \(\sigma(\beta(u-z))\)，坏样本提高 \(\sigma(\beta(z-u))\)，两类可分别加权。</p></aside>
 <table>
 <thead><tr><th>方法</th><th>反馈与关键机制</th><th>参考模型</th><th>使用时的边界</th></tr></thead>
 <tbody>
