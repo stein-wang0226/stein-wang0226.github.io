@@ -125,3 +125,8 @@
 }
 @media print{.reading-content .mechanism-map{break-inside:avoid}}
 .reading-content .codex-flow{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+
+.reading-content .algorithm-formula{margin:1.25rem 0;padding:1rem 1.25rem;background:#eef5f1;color:#172d35;border-inline-start:4px solid #0f766e;border-radius:4px;min-width:0}
+.reading-content .algorithm-formula>strong{color:#115e56;font-size:1.06em}
+.reading-content .algorithm-formula p{margin:.5rem 0}
+.reading-content .algorithm-formula .reading-math{margin:.5rem 0;padding:.65rem;overflow-x:auto;background:#fff;border-radius:4px}
