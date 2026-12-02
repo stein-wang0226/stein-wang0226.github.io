@@ -432,7 +432,7 @@
     },
     {
       "source": "content/series/llm-posttraining/s01_supervision_preference.html",
-      "sha256": "80ed4a6ac554e04cbaa068362a4c58e35baaaddfb669e0406e165bcf96cbe321",
+      "sha256": "528d07c537ed36ba9262d3e7300b5c5046d76905f23efe7b8a48635c7e989cc4",
       "formula_revision": "先呈现核心公式、符号与直观解释，再进入推导与算例。",
       "chapter_examples_20261129": {"sha256_before":"1b6236c4a2f43c7fd4dc7f7d7e9edf6790ecf2cfb40d26e6065b184bd11657c3","reason":"Compare assistant-only and tool-observation SFT masks using the existing example."},
       "reason": "逐页审阅：SFT、模板/packing、恢复、拒绝采样、偏好、反馈与准入全部审阅。原理与算例：mask 梯度；KL 正则最优策略→DPO 分类目标。精简与证据：方法结论分点，保留KTO/恢复训练来源与退化，偏好细讲唯一主讲。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 更新与状态链路复查：补DPO从回答token条件概率、似然求和、reference差值到loss/梯度；以共享首位置的三参数模型复算一步SGD。 讲解连贯性续轮审阅：仅消除有效轨迹集合与N分母的局部歧义；完整DPO、mask、恢复和拒绝采样算例已充分。 变量前置定义：补n=1,\\ldots,N、i、a_{ni}、h_{ni}、\\pi_\\theta、\\theta等首次使用前的说明，公式未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
@@ -440,7 +440,7 @@
     },
     {
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
-      "sha256": "7c7d0370f83f0966d4afb5fe5adbcce5b9f55f4e14580abffbd5e59a3515425b",
+      "sha256": "7213a41dbae6cfc9f940e76906bfc04e863653b6813bf01e254d1873d1f62387",
       "formula_revision": "先呈现核心公式、符号与直观解释，再进入推导与算例。",
       "clipping_example_20261129": {"sha256_before":"bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e","reason":"Insert an interactive fixed-advantage comparison of token and sequence clipping, with a static example and original-paper links. Preserve the existing sections, formulas and anchors."},
       "readability_update_20261129": {"sha256_before": "b6564ceb14519bc5562c5939b0989555c51f6f9788a5a7b30f0f2a46e569a5cb", "reason": "Organize the existing interaction definitions by policy input, environment feedback and decision unit."},
@@ -453,7 +453,7 @@
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
-      "sha256": "4a7289f3e91dd7ed617781d4b3e29e8bba8b3883aa190d9949895e03721fa331",
+      "sha256": "959d0b44332cc56518fb749609b6fd8ce542683d6d56b8c27f4e1d63c336fbe9",
       "formula_revision": "先呈现核心公式、符号与直观解释，再进入推导与算例。",
       "chapter_examples_20261129": {"sha256_before":"2b21e47539d6a0e65309f379901c30bd2dd2eb9c85ea7737a30ef629bf4c2bcb","reason":"Visualize how reverse and forward KL logit gradients change with student probability."},
       "readability_update_20261129": {"sha256_before": "46e0ac789cd32ce2ef6a7ab7c2f53031c61bfa396745e6451486c5c49f9d9f66", "reason": "Group sampling, comparison and update definitions before the objective and remove their duplicate."},
