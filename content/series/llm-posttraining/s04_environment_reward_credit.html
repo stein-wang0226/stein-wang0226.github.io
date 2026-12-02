@@ -115,6 +115,8 @@ w_i=\frac{\exp(-r_i/T)}{\sum_j\exp(-r_j/T)},\qquad r_i^*=w_i r_i.
 </section>
 <section id="credit-frontier">
 <h2>2026 信用分配趋势：从整轨迹广播到环境证据</h2>
+<p>主线是把整条轨迹的结果拆成更贴近动作的证据。扩展方案分别利用状态、子任务或环境反馈。</p>
+<details class="posttraining-depth"><summary>展开逐轮信用的研究方案</summary>
 <p>当前前沿不是简单再造一个 GRPO 缩写，而是在回答“中间步骤的信用证据从哪里来”。下表按证据结构归类；这些论文主要在 ALFWorld、WebShop 等环境验证，尚不能直接外推到开放代码仓库、浏览器或科学任务。</p>
 <table>
 <thead><tr><th>趋势簇</th><th>代表方法</th><th>新增证据</th><th>适用边界</th></tr></thead>
@@ -129,6 +131,7 @@ w_i=\frac{\exp(-r_i/T)}{\sum_j\exp(-r_j/T)},\qquad r_i^*=w_i r_i.
 <ul><li><strong>GraphGPO/MileGPO：</strong>用重复状态和分支图估边级信用；先验证状态判等与图覆盖。</li><li><strong>ReBel：</strong>用显式belief与后续观察检查状态误解；belief格式也改变训练。</li><li><strong>EFCA：</strong>用即时进展与历史重复模式调整信用；先验证反馈解析。</li></ul>
 <p><strong>共同取舍：</strong>复用环境证据减少额外标注，但没有免除状态、schema与反馈质量的假设。</p>
 <div class="callout"><strong>面试选型：</strong>可可靠判等且同题多 rollout 重合多，用图/分支路线；部分可观测且错误来自状态误解，考虑 belief 信号；环境返回可解析反馈，考虑多时间尺度信用；轨迹极贵且重复状态少，评估 critic / 单轨迹路线。最终都保留 terminal verifier 作为任务语义锚点。</div>
+</details>
 </section>
 <section id="gar">
 <h2>MiMo GAR：同样通过的代码路径，质量仍有差别</h2>
@@ -148,6 +151,8 @@ A_i'=\lambda f_iA_i,\qquad
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>RLDS：密集信号的收益与每步开销</h2>
+<p>评估稠密反馈时，将成功率和新增的逐步评分成本一起核算。</p>
+<details class="posttraining-depth"><summary>展开 RLDS 的实验与调用开销</summary>
 <p><a href="https://arxiv.org/html/2609.27035v1">RLDS v1，Table 1、§5.2</a>使用 Qwen3-4B-Instruct-2507、8 张 H100 80GB，比较 RLVR 与 RLDS。Lift（%）和 ± 沿用原表，不能改写为成功率增加的百分点。奖励收益按固定训练步数报告，论文明确把预算匹配对照留待后续工作。</p>
 <table><thead><tr><th>环境</th><th>RLVR 秒/训练步</th><th>RLDS 秒/训练步</th><th>原表 Lift</th></tr></thead><tbody>
 <tr><td>HotpotQA</td><td>69.5</td><td>157.0</td><td>1.9 ± 5.1%</td></tr>
@@ -156,6 +161,7 @@ A_i'=\lambda f_iA_i,\qquad
 <tr><td>DeepResearch</td><td>163.4</td><td>267.9</td><td>0.7 ± 1.7%</td></tr>
 </tbody></table>
 <p>密集评分并非总能提高性价比。原实验使用 best-validation checkpoint，GRPO 组大小 RLVR/RLDS 通常为 10/6，DeepResearch 为 8/6，不能视为严格同 batch 的单因素实验。DeepResearch 的附录另报 267.3 秒，本表保持 Table 1 的 267.9 秒，不把差异静默合并。外部搜索与 judge 调用还产生 API 成本；调用量不是货币成本，需记录实际价格、失败重试和所有尝试。</p>
+</details>
 </section>
 <section id="cases">
 <h2>三个任务的奖励漏洞与过程检查</h2>

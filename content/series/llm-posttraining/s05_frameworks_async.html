@@ -63,6 +63,8 @@
 </section>
 <section id="config-map">
 <h2>从算法配方映射到框架配置</h2>
+<p>先确定算法所需的采样、优势、比率与归约口径，再映射到当前版本的配置。</p>
+<details class="posttraining-depth"><summary>展开框架字段与版本对照</summary>
 <p>先写一份框架无关的实验契约，再翻译成 TRL 参数、verl Hydra 配置、slime flags 或 NeMo RL recipe。否则同名 <code>GRPO</code> 可能在 reward scaling、loss 分母、ratio 粒度、动态采样和 KL 上完全不同。</p>
 <table>
 <thead><tr><th>语义字段</th><th>配置时查什么</th><th>运行后留什么证据</th></tr></thead>
@@ -86,6 +88,7 @@ assert frozen_eval_uses_a_declared_decoding_budget
 assert opd_teacher_signal_matches_tokenizer_and_prefix
 assert async_samples_carry_policy_and_segment_versions</code></pre>
 <p>TRL 文档适合核对 <code>num_generations</code>、长度、reward scaling 和 loss 类型等算法选项；verl / slime / NeMo RL 等还需核对角色资源、rollout 后端、参数同步和 teacher 服务。字段名会随版本变化，本站不提供一份假装跨版本可运行的统一 YAML。第二章给出<a href="s02_rl_algorithms.html#rlvr-recipe">RLVR 配方与诊断</a>，第三章给出<a href="s03_opd_self_distillation.html#opd-recipe">OPD 配方与诊断</a>。</p>
+</details>
 </section>
 <section id="async">
 <h2>同步、解耦、完全异步：吞吐和新鲜度的取舍</h2>
@@ -204,6 +207,8 @@ C_i\propto\frac{B_i\,t_i}{a_i}.
 </section>
 <section id="slime-opd">
 <h2 id="reading-section-9">固定源码实例：slime 的教师信号与优势项</h2>
+<p>把教师信号写进 RL 的优势项时，先核对它与原优势的符号、掩码和 token 对齐。</p>
+<details class="posttraining-depth"><summary>展开 slime 源码与配置细节</summary>
 <section id="citation-sources-9" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2312.07104" title="SGLang: Efficient Execution of Structured Language Model Programs · Zheng, Lianmin, Yin, Liangsheng, Xie, Zhiqiang 等 · 2023/12/12 · 2312.07104">SGLang / RadixAttention</a>；<a href="https://arxiv.org/abs/1909.08053" title="Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism · Shoeybi, Mohammad, Patwary, Mostofa, Puri, Raul 等 · 2019/09/17 · 1909.08053">Megatron-LM</a>；<a href="https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html" title="Megatron Core · 官方文档 / 原始出版页">Megatron Core</a>。</p></section>
 
 <p>本次核对 commit <code>79aa41a884ab0bf65222c94418f6357d3c31192b</code> 的 OPD 文档、rollout 入口和 Megatron loss。以下为 <code>loss.py</code> 715–719 行原始摘录，Apache-2.0。<a href="index.html#ref-55">[55]</a></p>
@@ -221,9 +226,12 @@ for i, adv in enumerate(advantages):
 # 教师接入支持SGLang评分服务或额外Megatron teacher模型；
 # 具体值、模型路径和并行资源由对应文档/recipe确定。</code></pre>
 <p>SGLang teacher 路线对 exact input IDs 评分，使用 <code>max_new_tokens=0</code> 取得条件概率；teacher 与 student tokenizer 必须相容。这说明集成 OPD 需要真实概率信号，不能拿一个只返回答案文本的普通 API 代替同样算法。</p>
+</details>
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>AReaL：同一实验中的异步耗时与质量</h2>
+<p>异步训练的主要权衡是吞吐与样本新鲜度，结合端到端耗时和同口径质量比较。</p>
+<details class="posttraining-depth"><summary>展开 AReaL 的评测与耗时数据</summary>
 <p><a href="https://arxiv.org/html/2505.24298v2">AReaL v2，Table 1、§7.1</a>比较同步与异步训练，使用每节点 8 张 H800。模型为 R1-Distilled-Qwen，表内各规模固定节点数和 PPO 步数。数学为 AIME 2024，代码为 LiveCodeBench（2024-08-01 至 2025-02-01），最长生成 32K，每题采样 32 次、报告平均 pass@1（%）；耗时为小时。</p>
 <table><thead><tr><th>规模 / 节点 / steps</th><th>指标</th><th>同步→异步成绩</th><th>同步→异步耗时</th></tr></thead><tbody>
 <tr><td>1.5B / 16 / 1000</td><td>AIME</td><td>42.0→42.2</td><td>41.0→14.8 h</td></tr>
@@ -232,6 +240,7 @@ for i, adv in enumerate(advantages):
 <tr><td>32B / 48 / 240</td><td>LiveCodeBench</td><td>61.2→61.0</td><td>51.1→31.1 h</td></tr>
 </tbody></table>
 <p>固定节点下缩短墙钟时间说明该实验更快；若按全时独占所有卡计费，GPU-hours 也按同一比例下降，这是由节点数×8×小时计算的推导，不是实际账单。32B 质量略降，且表中没有重跑波动、峰值显存和能耗，不能据此证明所有规模质量完全相等，也不能排出 verl、slime、NeMo RL 的跨框架通用名次。</p>
+</details>
 </section>
 <section id="compute">
 <h2>算力构成：教师、grader、重试和拒绝样本都计入</h2>

@@ -32,11 +32,14 @@
 <p><strong>动手算一遍</strong> · <a href="#posttraining-supervision--sft-mask-demo">SFT 掩码</a> · <a href="#posttraining-algorithms--ppo-to-gspo">RL 裁剪</a> · <a href="#posttraining-opd--opd-kl-demo">OPD 梯度</a> · <a href="#posttraining-rewards--credit-demo">步骤信用</a> · <a href="#posttraining-frameworks--async-ratio-demo">异步概率比</a> · <a href="#posttraining-cases--verifier-demo">独立验收</a></p>
 <p>规划 rollout、训练和环境 worker 的部署时，可参考<a href="/gpu-cluster-guide.html#rl">GPU 集群指南中的 Agentic RL 资源与数据流</a>。</p>
 <p>先修只需条件概率、softmax与反向传播。本页从示范损失开始，在 RL 主讲章先建立问题、符号与架构图，再逐步推导策略梯度、GAE、PPO、GRPO与蒸馏，接回任务、系统和诊断；无需打开另一本手册补齐原理。</p>
-<p><strong>先定位学习对象：</strong>读<a href="#posttraining-algorithms--rl-problem-definition">RL 问题定义</a>与<a href="#posttraining-algorithms--rl-symbols">分层符号表</a>，再对照<a href="#posttraining-algorithms--rl-interaction-loop">交互闭环</a>和<a href="#posttraining-algorithms--rl-training-branches">actor / critic 训练分支</a>，分清可控动作、环境反馈与固定标签。</p>
+
+<p>先读默认展开的核心式与代入例，再走完一个完整算例。下方各章可按目标、反馈、执行和验收顺序阅读。</p>
+<details class="posttraining-depth"><summary>展开策略梯度、GAE 与 GRPO 的推导阅读路线</summary><p><strong>先定位学习对象：</strong>读<a href="#posttraining-algorithms--rl-problem-definition">RL 问题定义</a>与<a href="#posttraining-algorithms--rl-symbols">分层符号表</a>，再对照<a href="#posttraining-algorithms--rl-interaction-loop">交互闭环</a>和<a href="#posttraining-algorithms--rl-training-branches">actor / critic 训练分支</a>，分清可控动作、环境反馈与固定标签。</p>
 <p><strong>再逐个解释等号：</strong>从<a href="#posttraining-algorithms--reinforce-log-derivative">REINFORCE 轨迹求导</a>到<a href="#posttraining-algorithms--reward-score-lemma">score lemma / reward-to-go</a>；<a href="#posttraining-algorithms--baseline-proof">baseline 的就地证明</a>不依赖“上式”，并接到<a href="#posttraining-algorithms--critic-mse-proof">critic 的 MSE 推导</a>。减 baseline 保留期望与降低梯度方差是两个问题。</p>
 <p><strong>最后追踪估计与分布：</strong>沿<a href="#posttraining-algorithms--gae-finite-mixture">有限片段 GAE</a>、<a href="#posttraining-algorithms--ppo-change-of-measure">PPO 动作换测度</a>、<a href="#posttraining-algorithms--rloo-baseline-proof">RLOO 留一独立性</a>与<a href="#posttraining-algorithms--group-centering-relation">有限组中心化关系</a>继续，核对 bootstrap 边界、冻结分母和组标准化的适用条件。</p>
 <p><a href="#posttraining-algorithms--grpo-full-example">GRPO完整组算例</a>把reward、优势、ratio、clip和loss贯通；读完任务案例，再用<a href="#research-agentic-rl">Agentic RL前沿对照</a>检查新工作究竟改变哪一个环节。</p>
-<ul><li><strong>快速复习：</strong>看各节重点、比较表和追问短答，区分状态、信号、更新对象。</li><li><strong>深入理解：</strong>顺着默认展开的推导和算例复算；配方、配置长表按需展开。</li><li><strong>读完产物：</strong>能解释一条轨迹怎样进入SFT、RL或OPD，并写出数据、mask、版本、分母和独立验收协议。</li></ul></section>
+</details>
+<ul><li><strong>快速复习：</strong>看各节重点、比较表和追问短答，区分状态、信号、更新对象。</li><li><strong>深入理解：</strong>先复算代表性例题，再按需展开证明、配置和论文对照。</li><li><strong>读完产物：</strong>能解释一条轨迹怎样进入SFT、RL或OPD，并写出数据、mask、版本、分母和独立验收协议。</li></ul></section>
 <!-- READING:COURSE -->
 <section id="findings">
 <h2>掌握检查：四个关键边界</h2>
@@ -58,7 +61,7 @@
 <section id="sources">
 <h2>原始资料索引</h2>
 <p class="note">各章共用编号，原 [1–79] 的论文版本、仓库 commit 与 2026-11-14 动态文档访问口径保持不变。新增 [80–81] 采用 2026-11-18 访问口径；[80] 为未固定版本的教程网页，[81] 按 JMLR 2004 论文定位。网页访问日期不视为固定版本或与仓库 SHA 同步部署。</p>
-<ol class="sources">
+<details class="posttraining-depth"><summary>展开完整来源与固定版本</summary><ol class="sources">
 <li id="ref-1"><a href="https://arxiv.org/abs/1707.06347v2">Proximal Policy Optimization Algorithms</a> · Schulman 等；§3–5，概率比与 clipped surrogate。</li>
 <li id="ref-2"><a href="https://arxiv.org/html/1506.02438v6">High-Dimensional Continuous Control Using Generalized Advantage Estimation</a> · Schulman 等；§3，TD residual、GAE 与偏差/方差。</li>
 <li id="ref-3"><a href="https://arxiv.org/html/2402.03300v1">DeepSeekMath</a> · DeepSeek；§4，GRPO baseline 与原始序列平均目标。</li>
@@ -140,7 +143,7 @@
 <li id="ref-79"><a href="https://github.com/NVIDIA-NeMo/RL/blob/81aa43dda4765b0429cf31dab44441e4e4383911/examples/configs/recipes/llm/grpo-cispo-mm1-async-lag1-highoffpolicy-qwen3-30ba3b-3n8g-megatron-cispo.yaml">NeMo RL · CISPO high-off-policy config @ 81aa43d</a> · Qwen3-30B-A3B 的 G、async lag、batch、IS clip 与 KL 示例。</li>
 <li id="ref-80"><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">OpenAI Spinning Up · Intro to Policy Optimization</a> · 轨迹概率、score lemma、reward-to-go、baseline 与采样 loss；基础推导采用有限时域无折扣目标，本站折扣目标另保留外层 γᵗ。教程网页未固定版本，访问于 2026-11-18。</li>
 <li id="ref-81"><a href="https://jmlr.org/papers/v5/greensmith04a.html">Variance Reduction Techniques for Gradient Estimates in Reinforcement Learning</a> · Greensmith、Bartlett、Baxter，JMLR 5（2004）；最优 baseline 与真实 value 不必相同。本站单步、固定历史下的协方差迹最小化另给推导，不冒充论文全部多步情形的统一公式；访问于 2026-11-18。</li>
-</ol>
+</ol></details>
 </section>
 <!-- READING:HISTORY:START --><details data-reading-history><summary>来源数量更新前的冻结说明</summary>
 <p>共用来源索引及各节就近引用记录原论文、团队报告、官方文档与固定源码；2026-11-15补充Agentic-OPD与ECOS的教师选择、监督范围及定量证据。数值属于原作者报告或明确标注的解析推导；本站没有执行GPU后训练。三类任务案例与对照矩阵是教学设计，不能当作真实训练日志或性能结果。</p>

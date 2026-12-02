@@ -34,6 +34,8 @@
 <p>每条轨迹有 \(T\) 次决策，\(t=0,\ldots,T-1\)。任务合同规定成功、失败、合法停止和预算耗尽是否真实终止；训练器暂停收集不自动等于任务结束。以下基础证明优化<strong>有限时域、从初始分布出发的折扣期望回报</strong> \(J(\theta)=\mathbb E_{\tau\sim p_\theta}[R(\tau)]\)，其中 \(R(\tau)=\sum_t\gamma^t r_t\)。可将终止后补成吸收状态、奖励为 0 的有限长度记录。</p>
 <p><strong>前提：</strong>在本次 actor 求导时，任务/初态分布、环境转移机制和固定轨迹上的奖励不直接依赖 \(\theta\)；它们仍会因模型选择了不同动作而产生不同结果。策略可微、动作支持在所讨论参数邻域稳定，相关矩有限，并允许交换求导与求和/期望。主要推导采用离散动作；连续状态的轨迹求和改为积分，需要相应正则条件。若另加直接依赖 actor 的 KL loss，它的梯度须另计，不能混入这条“固定奖励”的证明。</p>
 <h3 id="rl-symbols">分层符号表：先查角色，再查索引和单位</h3>
+<p>核心公式旁都有就地定义。遇到策略角色、动作掩码或归约符号时，可回来查这张表。</p>
+<details class="posttraining-depth"><summary>展开完整符号表</summary>
 <p>表中回报单位记作“奖励单位”；概率、log-prob 与折扣无单位。总表用于跨段查阅，各段仍就近说明必要前提；同字母在不同环节重新使用时，以完整下标或函数参数区分。</p>
 <table>
 <thead><tr><th>层</th><th>符号与索引</th><th>含义</th><th>单位 / 使用环节</th></tr></thead>
@@ -98,7 +100,10 @@ R(\tau)&=\sum_{t=0}^{T-1}\gamma^t r_t,\\
 J(\theta)&=\sum_\tau p_\theta(\tau)R(\tau).
 \end{aligned}
 \]</div>
+</details>
 <h3 id="reinforce-log-derivative">REINFORCE 的策略梯度推导</h3>
+<p>把轨迹概率写成策略概率和环境转移概率的乘积。环境转移项不含策略参数，所以求导后只留下策略动作的对数概率梯度。</p>
+<details class="posttraining-depth"><summary>展开轨迹概率分解与逐项求导</summary>
 <p>先固定一条轨迹 \(\tau\)。即使奖励由模型所选动作间接决定，在<strong>固定这条轨迹</strong>求导时，奖励 \(R(\tau)\)、初态分布和环境因子都不直接依赖 \(\theta\)。在正概率、稳定支持上，自然对数的导数给出 \(\nabla_\theta\log p_\theta(\tau)=\nabla_\theta p_\theta(\tau)/p_\theta(\tau)\)，因此可以乘回采样概率，把概率导数改写成期望：</p>
 <div class="reading-math" role="math" aria-label="REINFORCE逐步推导">\[
 \begin{aligned}
@@ -144,7 +149,10 @@ g_t&=\nabla_\theta\log\pi_\theta(a_t\mid h_t),\\
 \end{aligned}
 \]</div>
 <p>每条独立轨迹的贡献都有同一目标梯度的期望，因此除以 \(N\) 的均值也是无偏估计；有限样本仍有噪声。loss 的负号使梯度下降对应目标上升，sg 保证回报只是固定权重。<strong>这个样本 loss 不是对所有 \(\theta\) 都等于 \(-J(\theta)\)</strong>：上面的期望对应关系在采样参数 \(\theta_0\) 处成立，多轮改参数后复用旧数据要另讨论<a href="#ppo-ratio">PPO 局部代理</a>。下一段把每个动作的整轨迹权重 \(R\) 换成 \(\gamma^tG_t\)，再可按<a href="#baseline-proof">baseline 证明</a>换成 \(\gamma^t(G_t-b(h_t))\)。</p>
+</details>
 <h3 id="reward-to-go">当前动作之后的奖励与策略梯度</h3>
+<p>在给定动作前历史后，当前动作的 score 均值为零。已发生的奖励可从该动作的权重中去掉。</p>
+<details class="posttraining-depth"><summary>展开条件期望与 reward-to-go 证明</summary>
 <!-- READING:RL-DIAGRAM:2 -->
 <p>动作 \(a_t\) 不可能改变已经发生的奖励。把初态折扣总回报拆成两部分：\(C_t\) 是当前动作之前的奖励和，\(G_t\) 是从当前步重新起算折扣的未来回报，空和 \(C_0=0\)：</p>
 <div class="reading-math" role="math" aria-label="总回报分为过去奖励与折扣未来回报">\[
@@ -181,6 +189,7 @@ R(\tau)=C_t+\gamma^tG_t.
 \end{aligned}
 \]</div>
 <p>这是有限时域折扣回报的精确形式，外面的 \(\gamma^t\) 不能随意省略。LLM终局奖励教学常取 \(\gamma=1\)，或算法另定义状态加权目标；应说明具体口径。工具观察参与下一历史，但不是策略生成的动作。</p>
+</details>
 <h3 id="baseline-proof">基线扣除与 Critic 的学习目标</h3>
 <style>
 .rl-baseline-diagram-canvas > figure[data-rl-diagram="1"] > svg {
@@ -522,6 +531,8 @@ A_i^{\rm RLOO}=R_i-\frac1{G-1}\sum_{j\ne i}R_j,\quad
 A_i^{\rm GRPO}=\frac{R_i-\bar R}{\sigma_R+\epsilon}.
 \]</div>
 <h3 id="rloo-baseline-proof">RLOO：用整轨迹 score 检查留一 baseline 的独立性</h3>
+<p>给定同一题目且独立采样时，其余回答的奖励不依赖当前回答的动作。它们的均值可作为当前回答的基线。</p>
+<details class="posttraining-depth"><summary>展开留一基线的独立性证明</summary>
 <p>令 \(\tau_i\) 为第 \(i\) 条完整轨迹，\(\tau_{-i}\) 为所有其他候选轨迹，\(\mathcal D_i\) 为本轨迹的可控决策索引集合。记 \(g_{it}=\nabla_\theta\log\pi_\theta(a_{it}\mid h_{it})\)，整轨迹 score 为 \(S_i=\nabla_\theta\log p_\theta(\tau_i\mid x)=\sum_{t\in\mathcal D_i}g_{it}\)，留一 baseline 为 \(B_i=\frac1{G-1}\sum_{j\ne i}R_j\)。环境观察不进入 \(\mathcal D_i\)；候选优势不是某个 token 的即时奖励。</p>
 <p>先固定题目 \(x\)，按完整轨迹概率归一化得到 score 零均值；再固定其他候选轨迹，条件独立性使 \(\tau_i\) 的分布仍为原采样分布：</p>
 <div class="reading-math" role="math" aria-label="RLOO 整轨迹 score 与留一 baseline 的零均值证明">\[
@@ -543,7 +554,10 @@ A_i^{\rm GRPO}=\frac{R_i-\bar R}{\sigma_R+\epsilon}.
 \end{aligned}
 \]</div>
 <p>这沿用可微、稳定支持、有限矩及固定环境/奖励的条件，等式在生成候选的采样策略参数处成立。它不只要求 baseline 公式“不写当前动作”，还要求<strong>固定题目后其他轨迹与本轨迹条件独立</strong>；相关生成、跨候选共享且未条件化的随机因素或依赖候选结果的筛选，不能直接套此证明。actor 将组权重停止梯度；之后用 PPO ratio / clip 多轮复用时，仍是另外的局部代理问题。<a href="index.html#ref-4">[4]</a></p>
+</details>
 <h3 id="group-centering-relation">含自身的组均值：有限 G 的缩放不能漏掉</h3>
+<p>同题组均值把当前奖励也算进去。在去掉标准差缩放的情况下，中心化优势等于留一优势乘以 (G−1)/G。</p>
+<details class="posttraining-depth"><summary>展开有限组大小的代数推导</summary>
 <p>组均值包含自己的 \(R_i\)，因此与本轨迹 score 相关，不能把它当作留一 baseline。先做纯代数展开，不需要把有限组均值近似成无限样本期望：</p>
 <div class="reading-math" role="math" aria-label="组中心化与 RLOO 优势的有限组关系">\[
 \begin{aligned}
@@ -567,6 +581,7 @@ R_i-\bar R
 </tbody>
 </table>
 <p>全同奖励组的 <strong>task policy-gradient</strong> 为零；KL、entropy、OPD 或其他辅助目标仍可能产生梯度。不同实现 std 用总体还是样本估计、ε 多大，也影响具体数值。</p>
+</details>
 <h3 id="grpo-full-example">完整一组算例：reward → advantage → ratio → clip → loss</h3>
 <p><strong>输入与假设：</strong>同一prompt的四个单token候选A/B/C/D，旧策略各为0.25；本组恰好各采到一次。verifier给[1,0,0,0]，总体std=√3/4，优势固定为[√3,−1/√3,−1/√3,−1/√3]。当前策略经过此前更新后为[0.325,0.175,0.275,0.225]；clip区间[0.8,1.2]，KL β=0，无entropy项。这是教学配方，非论文推荐超参数。</p>
 <table><thead><tr><th>候选</th><th>ratio=current/old</th><th>未裁剪ρA</th><th>裁剪后ρ̄A</th><th>min得到j</th></tr></thead><tbody>
@@ -763,6 +778,8 @@ evaluation: {frozen_checkpoint, decoding_budget, held_out_tasks,
              pass_at_k, success_cost, capability_regression}</code></pre>
 <section id="paper-recipes">
 <h3>论文级数值配方：先看口径，再背数字</h3>
+<p>把一份训练配方读成四个量：每题采样数、有效 batch、序列长度和策略更新次数。具体数值可按版本查表。</p>
+<details class="posttraining-depth"><summary>展开论文、框架配置与参数对照</summary>
 <div class="callout caution"><strong>三类数字不能混用。</strong>“论文原值”只描述该模型和任务；“官方复现脚本”可能修订论文设置；“框架默认值”只是 API 初值，不代表推荐方案。尤其要区分 prompt batch、trajectory batch、mini-batch、micro-batch、梯度累积和每批重复更新次数。</div>
 <table>
 <thead><tr><th>工作与模型</th><th>采样与 batch</th><th>生成</th><th>优化</th><th>必须连同数字一起说的边界</th></tr></thead>
@@ -818,6 +835,7 @@ evaluation: {frozen_checkpoint, decoding_budget, held_out_tasks,
 <details><summary>10. 最大生成长度为什么是训练参数，不只是推理参数？</summary><p>它决定可访问轨迹、截断 reward、loss mask、KV 容量和长短样本权重。突然扩长会改变训练分布；R1 和 MiniMax 都采用阶段式扩长。监控自然结束率、硬截断率、99 分位长度、重复循环和成功/token。</p></details>
 <details><summary>11. Dynamic sampling 会不会改变训练分布？</summary><p>会。过滤全对/全错组提高有效梯度比例，却会削弱极易与极难题，并增加补采成本。必须记录 dispatch、生成、过滤、准入四层分布，给过滤前后难度和任务域占比。</p></details>
 <details><summary>12. 面试中如何在一分钟内讲完整 GRPO recipe？</summary><p>按“数据→采样→奖励→优势→loss→优化→监控”回答：每题 G 条、T/top-p/最大长度；规则 verifier；组内中心化及是否除 std；ratio 单位、clip、KL、分母；global batch、LR、inner epoch；最后给有效组率、entropy/KL、ratio/clip、长度/截断和冻结终评。数字必须注明来自哪篇论文或哪个固定配置。</p></details>
+</details>
 </section>
 
 <h3>从数字回到诊断：训练曲线不能只看 reward</h3>
@@ -836,6 +854,8 @@ evaluation: {frozen_checkpoint, decoding_budget, held_out_tasks,
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>DAPO 的累积证据：分数改善不等于独立贡献</h2>
+<p>逐项累加的改进衡量的是整套配方沿这条路径的变化。要归因到某个组件，需要在其余条件固定时比较。</p>
+<details class="posttraining-depth"><summary>展开 DAPO 的累积实验表</summary>
 <p><a href="https://arxiv.org/html/2503.14476v1">DAPO v1，Table 1</a>在 Qwen2.5-32B、AIME 2024 上以 avg@32 报告累积改动的结果（%）。每一行包含前面已经加入的改动；不能把相邻分差当作各组件在任意组合中的独立因果效应。</p>
 <table><thead><tr><th>累积训练配方</th><th>AIME 2024 avg@32</th></tr></thead><tbody>
 <tr><td>Naive GRPO</td><td>30</td></tr>
@@ -846,6 +866,7 @@ evaluation: {frozen_checkpoint, decoding_budget, held_out_tasks,
 <tr><td>+ Dynamic sampling</td><td>50</td></tr>
 </tbody></table>
 <p>动态采样会改变有效样本与采样开销，长度处理也改变 rollout 的 token 数。该表不提供每个配方相同预算下的 FLOPs、GPU-hours 和峰值显存，因而不能由 30→50 推出成本下降。搜索环境中算法与调用次数的另一组对照见<a href="../agent-systems/s02_planning_compute.html#frontier-comparison">Search-R1++</a>，奖励和环境不同，不能跨表排序。</p>
+</details>
 </section>
 <section id="case-diagnosis">
 <figure class="mechanism-map"><figcaption>reward 不涨时，先定位信号在哪一步消失</figcaption><ol class="mechanism-chain">

@@ -235,6 +235,8 @@ L_{\rm SimPO}&=-\log\sigma(\Delta r_\theta-\gamma).
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>偏好优化与恢复训练：收益、退化与评测边界</h2>
+<p>先记住偏好数据与恢复数据补的是不同缺口。评估时分开看偏好质量、任务执行和原有能力。</p>
+<details class="posttraining-depth"><summary>展开论文对照与分项结果</summary>
 <p><a href="https://arxiv.org/html/2405.14734v2">SimPO v2，Table 4 与 Appendix Table 9</a>在 Llama-3-Instruct-8B 设置下报告如下结果（%）。同论文内比较能够看到权衡；不同方法的训练超参数并非完全相同，不能把分数差全部归因于损失函数。</p>
 <table><thead><tr><th>方法</th><th>AlpacaEval 2 LC</th><th>Arena-Hard</th><th>GSM8K 8-shot</th></tr></thead><tbody>
 <tr><td>SFT</td><td>26.0</td><td>22.3</td><td>68.69</td></tr>
@@ -245,6 +247,7 @@ L_{\rm SimPO}&=-\log\sigma(\Delta r_\theta-\gamma).
 </tbody></table>
 <p>SimPO 的偏好分数更高，但数学保留能力弱于这里的 SFT；“不需要 reference model”是机制上的资源差异，不能替代峰值显存或训练 FLOPs 实测。</p>
 <p>更近期的<a href="https://arxiv.org/html/2610.18484v1">ReTerm v1，Table 4</a>在作者自己的 Qwen3.5-9B / Terminal-Bench 2.0 harness 中报告 Base 20.2、SFT 25.8、GRPO 28.0、ReTerm 34.8（成功率，%）。它为恢复轨迹训练提供了对照证据，但并非 Terminal-Bench 4.0 的最新榜单，也未在该表提供同成功率的全尝试成本。两组实验不能合并排名。</p>
+</details>
 </section>
 <section id="handoff">
 <h2>进入 RL 或 OPD 前应交付什么</h2>

@@ -135,6 +135,8 @@ loss = -adv_distill * student_logp
 </section>
 <section id="industry-mopd">
 <h2>工业多教师：DeepSeek、Nemotron 与 MiMo 的选择不同</h2>
+<p>多教师蒸馏的主要决策是按样本或领域分配教师。选定教师以后，监督仍落在对应前缀的输出分布上。</p>
+<details class="posttraining-depth"><summary>展开多教师方案与论文配方</summary>
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2606.30406v1" title="MOPD: Multi-Teacher On-Policy Distillation for Capability Integration in LLM Post-Training · Ma, Wenhan, Wei, Jianyu, Zhao, Liang 等 · 2026/06/29 · 2606.30406v1">MOPD</a>；<a href="https://arxiv.org/abs/2609.34745" title="No Pain, More Gain: Iterative Merging for Effective Multi-Teacher On-Policy Distillation · Kim, Seonghyeon, Jang, Chaeyun, Lee, Noah 等 · 2026/09/28 · 2609.34745">IM-MOPD</a>。</p></section>
 
 <table>
@@ -167,9 +169,12 @@ i_t^*=\arg\max_i\sum_{x\in Q_i\setminus P_t}w_t(x).
 <tr><td>Qwen3-4B，2,000题路由验证集的恢复分析</td><td>新增解出60题，同时失去45题；净增15题</td><td>这组checkpoint在同一验证集挑选，仅用于分析；不能替代独立测试分数</td></tr>
 </tbody></table>
 <p><strong>代价与边界：</strong>复用已训练的教师省去另训教师，但存储、路由评测、教师前向和整合更新仍有成本。验证集参与选教师后属于调参环节，最终测试必须独立；历史互补也不保证没有遗忘。</p>
+</details>
 </section>
 <section id="mopd2">
 <h2>MOPD2：增加前缀覆盖，不把所有探索留给自主长 rollout</h2>
+<p>这个变体把前缀覆盖作为独立设计变量，用补充状态缓解完全依赖学生长轨迹的问题。</p>
+<details class="posttraining-depth"><summary>展开前缀覆盖策略与证据</summary>
 <p>MiMo-V2.6 §5.6 的 Multi-Prefix Multi-Teacher OPD 包含三类采样：标准学生自主 rollout、teacher-prefix OPD、SFT-prefix OPD。对一条含 k 个 assistant 回合的示范，可形成 k 个完整历史 prefix；学生从每个 prefix 新生成一个回合，教师在相同历史上评分。<a href="index.html#ref-27">[27]</a></p>
 <figure><div class="flow" aria-label="MOPD2多前缀训练">
 <div class="stage"><b>选历史来源</b><small>学生自主轨迹<br>教师 / SFT 示例历史</small></div>
@@ -179,6 +184,7 @@ i_t^*=\arg\max_i\sum_{x\in Q_i\setminus P_t}w_t(x).
 </div><figcaption>示范用于提供状态起点，新增目标来自学生 continuation；它不是简单把固定教师动作做 SFT。前缀来自教师时，整条 episode 仍不是纯学生 on-policy。</figcaption></figure>
 <p>代码任务中，prefix 可以停在“已经读完实现”“收到失败测试”“刚检查补丁”三处。小学生不必先自主完成长链路才能接触后半段；但示范 prefix 的状态可达性、截断和真实环境一致性要核验。学生部署时仍需自己走到这些状态。</p>
 <p>多前缀扩大有效起点，也可能重复同一任务或让高回合数示范贡献更多样本。按任务、episode、prefix 或 token 归一化会改变权重；成本包括生成示范、环境重置、教师评分和丢弃的 continuation。</p>
+</details>
 </section>
 <section id="self-distillation">
 <h2>自蒸馏：同一模型也能通过更充分的信息当教师</h2>
@@ -284,6 +290,8 @@ evaluation: {student_only_rollout, held_out_verifier, target_domains,
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>MOPD 的分项结果与能力权衡</h2>
+<p>多教师的收益要按领域检查，同时用通用任务留出集观察能力保留。</p>
+<details class="posttraining-depth"><summary>展开 MOPD 分项结果与来源</summary>
 <p><a href="https://arxiv.org/html/2606.30406v1">MOPD v1，Table 2</a>对 Qwen3-30B-A3B 学生报告以下成绩（%）。Teacher 行是原表给出的教师参照；各列任务与教师能力不同，不能理解为同一个教师的统一总分。Mix-RL 与 MOPD 的比较反映论文配方，未在此表证明总算力严格相等。</p>
 <table><thead><tr><th>方法</th><th>AIME 2025</th><th>AIME 2026</th><th>IFBench</th><th>IFEval</th><th>SWE-bench</th></tr></thead><tbody>
 <tr><td>SFT 学生</td><td>45.42</td><td>54.48</td><td>42.69</td><td>84.17</td><td>35.8</td></tr>
@@ -292,6 +300,7 @@ evaluation: {student_only_rollout, held_out_verifier, target_domains,
 <tr><td>Teacher 参照</td><td>54.79</td><td>63.65</td><td>78.40</td><td>95.50</td><td>51.2</td></tr>
 </tbody></table>
 <p>MOPD 在 AIME 2026、IFBench、SWE-bench 高于 Mix-RL，在 AIME 2025 和 IFEval 较低。因此多教师收益应逐维讨论，不能以单一“全面超越”概括。教师前向、词表接口与通信都会占用资源；这里没有教师总 GPU-hours、峰值显存和端到端 FLOPs，成本优势仍需按本章配方账本测量。MOPD2 与自蒸馏的结论也不能直接继承这张表。</p>
+</details>
 </section>
 <section id="recipe">
 <h2>把 OPD 放进代码修复：一个可比较的训练设计</h2>

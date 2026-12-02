@@ -139,6 +139,8 @@ def mean(values):
 </section>
 <section id="experiments">
 <h2>待执行矩阵：先可靠 baseline，再一次改变一个关键轴</h2>
+<p>先验证一条可复用的基线，再一次只改变训练信号、采样或执行协议中的一个因素。</p>
+<details class="posttraining-depth"><summary>展开基线、消融与执行矩阵</summary>
 
 
 <table>
@@ -155,6 +157,7 @@ def mean(values):
 </table>
 <p>同生成 token 比较学习效率；同 GPU / 环境总预算比较可交付收益。至少多个 seed，报告重复运行/采样误差与失败分布。若算法同时改变算力、来源、teacher 和 verifier，只能称整套方案比较。</p>
 <p>设计中没有填具体 GPU 数、学习率或预期提升，因为模型规模、环境速度和预算尚未固定。开始训练前按实际 framework recipe 锁定这些值，再生成可运行配置。</p>
+</details>
 </section>
 <section id="diagnosis-cost">
 <h2>诊断和成本：平均 reward 之外必须看到什么</h2>
@@ -174,6 +177,8 @@ def mean(values):
 </section>
 <section id="delivery">
 <h2>交付模型、任务协议和可追溯证据</h2>
+<p>交付包括模型、任务协议和验证证据。复核者需要能定位评测版本、样本和产物。</p>
+<details class="posttraining-depth"><summary>展开交付检查清单</summary>
 <pre><code>release/
   model/                    # weights/config/tokenizer
   protocol/                 # template/tools/sampling/budgets
@@ -188,6 +193,7 @@ def mean(values):
     capability-regressions.json</code></pre>
 <p>最终冻结学生与运行协议，独立重跑终评；教师 KL、训练 reward 和公开测试只作中间证据。公开报告提供路线，自己的实验要回答哪些数据、目标或系统变化实际改善了任务。</p>
 <p class="note">本专题已核对原始来源、公式和实现入口，但三类案例没有执行模型训练。下一步实验不能从教学设计直接推导任何生物结果、模型增益或 GPU 成本。</p>
+</details>
 </section>
 <!-- READING:FRAGMENT:END -->
 </main>
