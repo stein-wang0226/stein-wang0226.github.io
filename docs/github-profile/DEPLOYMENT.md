@@ -7,11 +7,11 @@
 
 - `README.md`：用于 `stein-wang0226/stein-wang0226` 仓库根目录，替换过时的实习信息、论文状态和旧站链接。
 - `settings.json`：仅更新 display name、bio 和 website。网站字段统一为根站，不再指向旧项目 Pages 前缀。
-- 主站 `content/pages/about.md`、`cv.md` 与论文记录：已落实内容；中英文附件已接入下载。
+- 主站个人介绍、在线 CV 与论文记录分别由 `content/pages/about.md`、`content/pages/cv.md` 和论文源文件维护。
 
 README 使用主站的规范入口，不依赖外部统计图片。项目工作放在论文和学习笔记之前；
 完整经历、实验口径与状态来源链接回主站，避免首页过长。
-正式发布前必须先部署主站，因为 README 中的新增 PDF 与两篇稿件链接依赖本次主站更新。
+主站与 Profile 同时更新时，先部署主站，再同步依赖主站链接的 README。
 
 ## 仓库展示建议
 
@@ -31,9 +31,9 @@ Harbor、ProtAgent、Holon 目前仅有作者提供的项目描述；没有把�
 ## 按顺序同步
 
 1. 审阅并提交主站本次差异；推送 `main`，等待 Pages 部署成功。
-2. 核对 `/about/`、`/cv/`、两种 PDF、`/publication/protagent/`、`/publication/cua-recovery/` 和线上 `build-info.json`。
+2. 核对 `/about/`、`/cv/`、`/publication/protagent/`、`/publication/cua-recovery/` 和线上 `build-info.json`。
 3. 对 Profile 仓库先读取最新 README / 分支状态，再提交本稿；不覆盖期间新增的其他内容。
-4. 按 `settings.json` 更新 GitHub Profile，实测个人主页及下载链接。
+4. 按 `settings.json` 更新 GitHub Profile，实测个人主页及在线 CV 链接。
 5. 旧仓库 `wyx0226.github.io` 的 Pages 仍占用 `/wyx0226.github.io/` 前缀。迁移跳转、停用旧 Pages 或归档旧仓库分别处理；本次本地更新不改变其线上状态。
 
 用户随后明确要求同步推送，步骤 1–3 已执行：主站内容提交 `5801b4e` 已通过校验和 Pages
@@ -53,7 +53,7 @@ Harbor、ProtAgent、Holon 目前仅有作者提供的项目描述；没有把�
 - 履历与项目：`content/pages/about.md`、`content/pages/cv.md`。
 - 首页近期工作：由 `about.md` 的 `Selected Work` 自动生成，不维护第二份项目卡片数据。
 - 论文：`content/publications/*.md`；首页精选仅登记 ID。
-- English PDF：`assets/Curriculum_Vitae.pdf`；中文 PDF：`assets/Yuxiang-Wang-Resume-zh.pdf`。
+- 简历 PDF 保存在源文件归档，线上资料入口使用 `/cv/`。
 - GitHub README：本目录 `README.md`。每次履历更新同步核对本稿和 Profile 仓库。
 - 未知论文日期用 `date: null` 和明确的 `date_label`；不要以编辑日代替投稿 / 发表日。
 

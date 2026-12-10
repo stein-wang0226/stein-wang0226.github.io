@@ -5,7 +5,7 @@
 > I study how agents learn from interaction, and how to evaluate what they can actually do.
 
 **Fudan University · M.S. in Artificial Intelligence**<br>
-GUI Agent Data Algorithm Intern at **ByteDance Seed / AI Data**. Previously at **Alibaba AIR**. Advised by [Baojian Zhou](https://baojian.github.io/).
+I have interned at both **Alibaba** and **ByteDance**. Advised by [Baojian Zhou](https://baojian.github.io/).
 
 **[Homepage](https://stein-wang0226.github.io/about/)** &nbsp; / &nbsp; **[CV](https://stein-wang0226.github.io/cv/)** &nbsp; / &nbsp; **[Stein’s Notes](https://stein-wang0226.github.io/blog/)** &nbsp; / &nbsp; [Scholar](https://scholar.google.com/citations?hl=en&user=PCoqb3wAAAAJ) &nbsp; / &nbsp; [Email](mailto:25210980109@m.fudan.edu.cn)
 
@@ -52,7 +52,7 @@ GUI Agent Data Algorithm Intern at **ByteDance Seed / AI Data**. Previously at *
 - [CUA-Recovery](https://stein-wang0226.github.io/publication/cua-recovery/) studies error recovery in long-horizon computer-use agents. ICLR 2027 under review.
 - [STM](https://doi.org/10.1007/978-981-95-3906-2_3) studies dynamic-graph fraud detection. DASFAA 2025; first author.
 
-[All publications](https://stein-wang0226.github.io/publications/) / [English resume](https://stein-wang0226.github.io/assets/Curriculum_Vitae.pdf) / [中文简历](https://stein-wang0226.github.io/assets/Stein-Resume-zh.pdf)
+[All publications](https://stein-wang0226.github.io/publications/)
 
 </details>
 

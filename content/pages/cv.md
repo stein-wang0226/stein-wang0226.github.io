@@ -12,13 +12,6 @@ Agentic RL · Scientific Task Synthesis · GUI Agent Data · Diffusion Language 
 
 [Email](mailto:25210980109@m.fudan.edu.cn) · [GitHub](https://github.com/stein-wang0226) · [Google Scholar](https://scholar.google.com/citations?hl=en&user=PCoqb3wAAAAJ)
 
-<div class="profile-downloads">
-<a href="/assets/Curriculum_Vitae.pdf" download="Stein-Resume-en.pdf">English resume · PDF · 3 pages</a>
-<a href="/assets/Stein-Resume-zh.pdf" download="Stein-Resume-zh.pdf">中文研究简历 · PDF · 2 页</a>
-</div>
-
-Updated from my November 2026 research resumes. The PDFs are original author-supplied snapshots; this online CV adds research links and preserves historical experience.
-
 <nav class="profile-jump-links" aria-label="CV sections">
 <a href="#education">Education</a>
 <a href="#industry-experience">Experience</a>
@@ -44,19 +37,11 @@ Updated from my November 2026 research resumes. The PDFs are original author-sup
 
 ## Industry Experience
 
-### ByteDance · Seed / AI Data
-
-**GUI Agent Data Algorithm Intern** · 2026.09–Present
-
-- Build reproducible professional-software environments, validate independent oracles, and audit GUI execution evidence for SFT / RL data admission.
-- Diagnose trace failures and reconstruct real cases as RL tasks with frozen initial conditions and clean-VM replay.
-- Detailed scope: [GUI Agent data & environments](#gui-agent).
-
-### Alibaba · Platform Technology / AIR Program
-
-**Research Intern · AI4S / Multimodal LLMs / Agents** · 2025.12–2026.09
+I have interned at both Alibaba and ByteDance.
 
 - Scientific Harbor task synthesis for Qwen post-training; [AutoResearch](#autoresearch).
+- Built reproducible professional-software environments, validated independent oracles, and audited GUI execution evidence for SFT / RL data admission.
+- Diagnosed trace failures and reconstructed real cases as RL tasks with frozen initial conditions and clean-VM replay; [GUI Agent data & environments](#gui-agent).
 - Protein tool-use agents and step-level reinforcement learning; [ProtAgent](#protagent).
 - Protein–Text multimodal pretraining, CPT, SFT, and unified evaluation; [Holon / ProtText-Eval](#holon).
 
@@ -153,12 +138,6 @@ Public study notes: [Executable task synthesis](/agent-data-benchmarks/s01_task_
 - **Systems:** Docker, Linux, Git, W&B, Slurm, GPU clusters; training scripts, experiment tracking, batch scheduling, and failure diagnosis.
 - **Programming:** C++, Python, MATLAB, Java.
 
-## Resume Downloads & History
-
-The English research resume is **3 pages (78 KB)**; the Chinese research resume is **2 pages (259 KB)**. Both preserve the supplied files byte for byte.
-
-- [English research resume](/assets/Curriculum_Vitae.pdf).
-- [中文研究简历](/assets/Stein-Resume-zh.pdf).
-- [Historical CV PDF, before this update](/assets/archive/Curriculum_Vitae-before-20261114.pdf).
+## Research Sources {#resume-downloads-history}
 
 Project metrics come from the supplied resumes. Publication status is distinguished from public preprint metadata in each record below. The publication list is generated from shared records.

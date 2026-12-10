@@ -299,7 +299,7 @@ def render_home(ctx):
     template = Template((ctx.root / "templates/home.html").read_text(encoding="utf-8"))
     body = template.substitute(bio=bio, work=work, papers=papers)
     ctx.page("/", "Academic homepage", body,
-             "Stein at Fudan and ByteDance Seed: Agentic RL, Scientific Agentic task synthesis, "
+             "Stein at Fudan University. Agentic RL, Scientific Agentic task synthesis, "
              "diffusion LLMs, AI4Science, and GUI Agents.",
              lang="en", styles=("/assets/site/home.css",))
 

@@ -104,7 +104,11 @@
     },
     {
       "source": "content/pages/about.md",
-      "sha256": "e4af53f5c478aa559b92e0cfadf01fa0494006d9c61957077fbf7e3b947a980f",
+      "sha256": "1b62f0f35ad76dc02128d5dd9cea5f2df1649273f2f624dbe22864f2864f8227",
+      "profile_privacy_update_20261210": {
+        "sha256_before": "e4af53f5c478aa559b92e0cfadf01fa0494006d9c61957077fbf7e3b947a980f",
+        "reason": "Describe past internships and the areas of work without dates, chronology, or current affiliation. Remove internship news entries and resume PDF links."
+      },
       "research_focus_update_20261119": {
         "sha256_before": "a89c4d524d32de55737d878250e12ec7861a6eada24089177a500b6570b37eb6",
         "reason": "Replace only the opening research-focus sentence with the user's specified five areas: Agentic RL, Scientific Agentic task synthesis, diffusion LLMs, AI4Science and GUI Agents. All other profile facts, links, selected work and publication records remain unchanged."
@@ -114,7 +118,11 @@
     },
     {
       "source": "content/pages/cv.md",
-      "sha256": "95d53bcb606c4d73eefba0dec64054c258626586d1f249e04c5c0750cb6d163c",
+      "sha256": "c4e957988034b6cbe8e313dbb167d4cb85494a24e54bc600b9af6433d6bf2757",
+      "profile_privacy_update_20261210": {
+        "sha256_before": "95d53bcb606c4d73eefba0dec64054c258626586d1f249e04c5c0750cb6d163c",
+        "reason": "Present past internships together and keep duties grouped by subject. Preserve the technical project sections and retire all resume PDF links."
+      },
       "public_name_revision": "Public author name changed to Stein, including relevant download labels.",
       "reason": "Reorganize CV from latest resumes, replace ProtAgent GRPO description with step-level REINFORCE, correct dates and titles, add bilingual PDFs. Add verified ProtAgent preprint and three-seed credit-assignment comparison, distinguish annotation coverage from biological correctness, and confirm NeurIPS main-conference acceptance. Add public task-synthesis and benchmark study links without changing author-reported metrics or status. All prior CV text preserved in content/archive/profile-before-20261114/cv.md and historical PDF."
     },
@@ -190,7 +198,11 @@
     },
     {
       "source": "templates/home.html",
-      "sha256": "a7a0949f17e5d7e6ebe0615ebcf363dfc7df38d44ac37cd5d0a0d2215b39dbdd",
+      "sha256": "15b0b2543dc72ed85cd3061a9f75d0cb284e5dab4cf37f9c9d0037072e150d2e",
+      "profile_privacy_update_20261210": {
+        "sha256_before": "a7a0949f17e5d7e6ebe0615ebcf363dfc7df38d44ac37cd5d0a0d2215b39dbdd",
+        "reason": "Remove resume PDF links from the academic homepage and keep its About and online CV links."
+      },
       "academic_home_update_20261119": {
         "sha256_before": "8106d9b968a0b4d84a0692233167a93ed53bf2cf1a3d745f54434597d3d3c48f",
         "reason": "User-requested concise academic homepage: remove the note topics, recommendations and recent updates from the homepage; retain profile, CV/PDF links, selected work and selected publications with the existing selected-work anchor. Notes remain accessible through the shared blog navigation. The original template is retained in Git at 7ea341b."

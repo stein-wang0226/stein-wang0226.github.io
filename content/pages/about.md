@@ -11,7 +11,7 @@ I am **Stein**, a Master's student in Artificial Intelligence at the [School of 
 
 I work on **Agentic RL, Scientific Agentic task synthesis, diffusion LLMs, AI4Science, and GUI Agents**.
 
-I am currently a **GUI Agent Data Algorithm Intern at ByteDance Seed / AI Data** (since September 2026). Previously, I was a Research Intern at **Alibaba, Platform Technology / AIR Program** (December 2025–September 2026), working on Harbor tasks for Qwen post-training, protein agents, and Protein–Text foundation models.
+I have interned at both Alibaba and ByteDance. My internship work covered GUI agent data and RL training environments, Harbor tasks for Qwen post-training, protein agents, and Protein–Text foundation models.
 
 [Email](mailto:25210980109@m.fudan.edu.cn) · [GitHub](https://github.com/stein-wang0226) · [Google Scholar](https://scholar.google.com/citations?hl=en&user=PCoqb3wAAAAJ)
 
@@ -90,9 +90,7 @@ In six SFT settings for the 0.6B model, mixing general and scientific data impro
 ## News
 
 - **November 2026** — **Semantic DLM+ accepted at the NeurIPS 2026 Main Conference.** [ProtAgent](https://arxiv.org/abs/2610.33746) is publicly available on arXiv and under ARR review; CUA-Recovery is under ICLR 2027 review. Details are maintained in the [publication records](/publications/).
-- **2026.09** — Joined ByteDance Seed / AI Data to work on GUI Agent data and RL training environments.
 - **2026.04** — First-authored [On the Trainability of Masked Diffusion Language Models via Blockwise Locality](https://arxiv.org/abs/2604.24832); currently under ACL 2027 review.
-- **2025.12** — Joined Alibaba's AIR Program as a Research Intern.
 - **2025.09** — Started my Master's at Fudan University, Knowledge Works Lab.
 - **2025.06** — Graduated from HDU as an Outstanding Graduate; admitted to Fudan via recommendation.
 
@@ -102,11 +100,7 @@ I received my B.Eng. in Computer Science from the [Zhuoyue Honor College](https:
 
 <div class="profile-downloads">
 <a href="/cv/">Online CV</a>
-<a href="/assets/Curriculum_Vitae.pdf" download="Stein-Resume-en.pdf">English resume · PDF · 3 pages</a>
-<a href="/assets/Stein-Resume-zh.pdf" download="Stein-Resume-zh.pdf">中文研究简历 · PDF · 2 页</a>
 </div>
-
-The downloads preserve the author-supplied PDFs. The online CV also includes links to research records and historical experience.
 
 ## Open Study Notes
 
