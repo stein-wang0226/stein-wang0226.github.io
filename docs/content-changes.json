@@ -398,16 +398,16 @@
     },
     {
       "source": "content/posts/my-work-holon/full-report.html",
-      "sha256": "17064bc578ab22a13c693f14aa99bf4ac2d8725bac954616eb06060245ad8ae4",
+      "sha256": "a50620192a5f9a46081e2cc2284e38852a761433c3537ceb7f8b721dd73c2e39",
       "reason": "补入技术稿 11 张图、超参与序列及结构拟合公式，注明热力图与附录差异和外推范围。逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义；逐项复核50个原生MathML，修正GQA交互计算的矛盾表述。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、r_i、r_j、e_i），公式、标题、锚点与引用未改。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
       "prior_reason": "逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。",
       "update_20261216": {
         "sha256_before": "3aafdd62c225a5933375fdfe479fcd119b5986a7771dcf01669cadd2bef49e8c",
         "reason": "2026-12-16 三端单源同步与深度优化：回流主页符号说明/陈述句标题/19.5追问至 holon_exp 生成器；新增 MoT 双表寻址与冻结矩阵、全阶段训练 Recipe 总表、代表性模型多轴成绩单、C30/WT/AR-FIM 默认可见摘要表、结构词表切片图与后训练/MoE NaN 排障卡；修复 TOC Scrollspy 滞后、15 列宽表首列断词与吸顶、全图灯箱放大、Ch21 搜索占位符与离线 MathML 渲染。 并重构为六大模块技术报告主干结构，重型原始明细表与样例收入折叠抽屉并支持单章与全局一键展开。",
-        "original_bytes": 2773700,
-        "original_sha256": "80596a8f4add52cc8d8f2a8bbb5601c6e3f341f6b9f34b1ece365b6640a25ab3",
-        "blog_bytes": 2789705,
-        "blog_sha256": "17064bc578ab22a13c693f14aa99bf4ac2d8725bac954616eb06060245ad8ae4"
+        "original_bytes": 2776217,
+        "original_sha256": "41c75b4ebc3440927e5870a3fddea78614a53b223e61d9d61e58579b181dc648",
+        "blog_bytes": 2792222,
+        "blog_sha256": "a50620192a5f9a46081e2cc2284e38852a761433c3537ceb7f8b721dd73c2e39"
       }
     },
     {
