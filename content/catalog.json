@@ -3528,6 +3528,43 @@
         "agent-data-benchmarks",
         "my-work-harbor"
       ]
+    },
+    {
+      "id": "reward-models-in-rlvr-era",
+      "kind": "post",
+      "title": "RLVR 时代的 Reward Model：架构演进、训练范式与边界重构",
+      "summary": "梳理现代 Reward Model 从标量打分到生成式推理判官与 Rubric 细则的演进，拆解 Bradley-Terry、数据策展、SPCT/RLVR 自训与 RaR 链路，用完整 GRPO 算例与工程选型图回答 RLVR 时代 RM 的真实边界。",
+      "source": "content/posts/reward-models-in-rlvr-era/index.html",
+      "url": "/reward-models-in-rlvr-era.html",
+      "topic": "training",
+      "secondary_topics": [
+        "data"
+      ],
+      "type": "principles",
+      "tags": [
+        "Reward Model",
+        "RLVR",
+        "GenRM",
+        "Rubric",
+        "PRM",
+        "Verifier",
+        "Reward Hacking",
+        "Post-training"
+      ],
+      "origin": "local",
+      "status": "published",
+      "review_status": "reviewed",
+      "updated": "2026-12-17",
+      "updated_source": null,
+      "series": null,
+      "order": null,
+      "featured": false,
+      "related": [
+        "posttraining-rewards",
+        "posttraining-algorithms",
+        "posttraining-supervision",
+        "llm-posttraining"
+      ]
     }
   ]
 }

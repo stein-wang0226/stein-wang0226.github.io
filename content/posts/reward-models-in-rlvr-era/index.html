@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RLVR 时代的 Reward Model：架构演进、训练范式与边界重构</title>
+<meta name="description" content="系统梳理现代 Reward Model 从标量打分到生成式推理判官与 Rubric 细则的演进，拆解训练链路、完整 GRPO 对比算例、RLVR 边界分工、Reward Hacking 失效模式与工程选型。">
+<link rel="stylesheet" href="assets/site/training-lifecycle.css">
+</head>
+<body>
+<main class="training-lifecycle">
+
+<section id="overview">
+<p class="eyebrow">Post-training · Reward Modeling &amp; RLVR</p>
+<p class="lead"><strong>核心结论：RLVR 并没有淘汰 Reward Model，而是终结了“一个黑盒标量 RM 包打天下”的旧范式。</strong>在数学、代码、沙箱执行等可程序验证领域，传统 RM 确实大幅退场；但在占真实用户体验绝大多数的开放域与长程任务中，RM 不仅没有消失，反而进化成了<strong>生成式推理判官（Reasoning GenRM）</strong>、<strong>评分细则系统（Rubric-based RM）</strong>与<strong>语义等价验证器（Model-based Verifier）</strong>——甚至连 RM 自身的训练，也开始直接采用 RLVR。</p>
+<p><strong>阅读路线：</strong><a href="#taxonomy">五类主流形态</a> → <a href="#training">四条核心训练链路</a> → <a href="#worked-example">完整对比算例</a> → <a href="#rlvr-boundary">RLVR 时代的边界重构</a> → <a href="#hacking-eval">评测、Hacking 与工程成本</a> → <a href="#selection">选型决策指南</a> → <a href="#references">原始文献</a>。</p>
+<p class="note"><strong>与站内后训练系列的边界：</strong>本文聚焦 <strong>Reward Model 本身的架构、训练范式与 RLVR 分工</strong>。RL 算法目标（PPO/GRPO/DAPO/GSPO）见<a href="/llm-posttraining/s02_rl_algorithms.html#rloo-grpo">后训练第二章</a>；环境状态边界、PRM 与 Value/Advantage 的区别以及多步信用分配（PURE、Cliff、GiGPO、RLDS、GAR）见<a href="/llm-posttraining/s04_environment_reward_credit.html#signal-types">后训练第四章</a>；离线偏好优化（DPO/SimPO）见<a href="/llm-posttraining/s01_supervision_preference.html">后训练第一章</a>。</p>
+
+<figure class="mechanism-map">
+<figcaption>现代后训练反馈体系的分层演进 · 从单一标量到分层验证</figcaption>
+<ol class="mechanism-chain">
+<li><b>第一代 · 标量 RM</b><small>LLM + 线性头输出单值 \(r_\phi(x,y)\)。吞吐极高，但黑盒且易受长度与文风投机。</small></li>
+<li><b>第二代 · 多目标 / PRM</b><small>拆解有用性、正确性、安全性等维度，或对中间步骤打分；提升可控性但标注昂贵。</small></li>
+<li><b>第三代 · 规则 RLVR + Verifier</b><small>编译器、单测与符号规则直接给 0/1 反馈；轻量生成验证器兜底语义等价判别。</small></li>
+<li><b>第四代 · Reasoning GenRM + Rubric</b><small>先生成评判原则或 Checklist，再推理核查并支持推理时多采样投票；把主观评价半可验证化。</small></li>
+</ol>
+<p class="mechanism-note">四代并非简单替代关系，而是共同构成了当前旗舰模型的混合奖励栈：底层由规则与轻量模型保吞吐，高层由 Rubric 与推理判官保质量上限。</p>
+</figure>
+</section>
+
+<section id="taxonomy">
+<h2>一、现在的 Reward Model 一般是什么样的模型？</h2>
+<p>2022–2024 年谈到 Reward Model，几乎特指在 SFT 模型上去掉语言模型头（<code>lm_head</code>）、接一个线性投影层输出单个实数的 <strong>Scalar RM</strong>。到 2025–2026 年，随着长思维链（Long CoT）推理模型与 RLVR 的普及，工业界与学术界常用的 RM 已经分化为五类形态，各自承担不同的吞吐、准确率与抗投机职责。</p>
+
+<div class="reading-table">
+<table>
+<caption>五类现代 Reward Model 的结构、推理缩放能力与典型定位对照</caption>
+<thead>
+<tr>
+<th scope="col">形态分类</th>
+<th scope="col">模型结构与输出</th>
+<th scope="col">推理时缩放</th>
+<th scope="col">抗 Hacking 能力</th>
+<th scope="col">单次延迟与成本</th>
+<th scope="col">代表工作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">1. 标量 / 多目标 RM<br>Scalar &amp; Multi-Attribute</th>
+<td>LLM backbone + 线性 Value Head（或 MoE 门控多属性头），输出单标量或维度加权分</td>
+<td>弱（单次前向，无法通过多步思考提准）</td>
+<td>低–中（易受长度、Markdown 排版、谄媚偏置影响）</td>
+<td>极低（单次 prefill 前向，毫秒级）</td>
+<td>Skywork-Reward-V2 <a href="#ref-5">[5]</a>、ArmoRM <a href="#ref-6">[6]</a>、HelpSteer3 <a href="#ref-7">[7]</a></td>
+</tr>
+<tr>
+<th scope="row">2. 生成式推理 RM<br>Generative / Reasoning RM</th>
+<td>标准自回归 LLM，先生成评判原则与 <code>&lt;think&gt;</code> Critique，再输出胜负或分数</td>
+<td><strong>强</strong>（支持更长 CoT、并行采样 \(K\) 次投票与 Meta-RM 聚合）</td>
+<td>高（可显式核查逻辑推导与细微事实错误）</td>
+<td>高（需解码数百至数千 token，并行采样成倍放大）</td>
+<td>DeepSeek-GRM <a href="#ref-1">[1]</a>、RM-R1 <a href="#ref-2">[2]</a>、JudgeLRM <a href="#ref-3">[3]</a></td>
+</tr>
+<tr>
+<th scope="row">3. 评分细则 RM<br>Rubric-based RM</th>
+<td>针对单个样本生成结构化 Checklist / Rubrics，由 Judge（混合规则）逐条判 0/1 并加权汇总</td>
+<td>中–强（可通过细化 Rubric 粒度与强 Judge 提准）</td>
+<td><strong>高</strong>（把模糊主观评价拆成半可验证的局部约束）</td>
+<td>中（离线生成 Rubric，在线短生成逐条核对）</td>
+<td>RaR <a href="#ref-4">[4]</a>、Kimi K2 自评细则 <a href="#ref-15">[15]</a>、Qwen3 混合细则 <a href="#ref-14">[14]</a></td>
+</tr>
+<tr>
+<th scope="row">4. 模型验证器<br>Model-based Verifier</th>
+<td>轻量生成模型（0.5B–32B），输入 <code>(问题, 参考答案, 候选回答)</code>，输出语义等价 0/1</td>
+<td>中（短 CoT 抽取与核对，可按需开启推理）</td>
+<td>中–高（有 Ground Truth 锚定，但需防提示注入）</td>
+<td>低–中（轻量模型高吞吐部署）</td>
+<td>CompassVerifier <a href="#ref-11">[11]</a>、xVerify <a href="#ref-12">[12]</a>、General-Reasoner <a href="#ref-13">[13]</a></td>
+</tr>
+<tr>
+<th scope="row">5. 过程奖励模型<br>Discriminative / Generative PRM</th>
+<td>对推理链每一步打分（判别式分类头，或生成式验证思维链）</td>
+<td>强（配合 Best-of-N、Beam Search 或 MCTS）</td>
+<td>判别式较低；生成式 ThinkPRM 显著改善</td>
+<td>判别式低；生成式按步骤线性增长</td>
+<td>PRM800k <a href="#ref-8">[8]</a>、Qwen PRM Lessons <a href="#ref-9">[9]</a>、ThinkPRM <a href="#ref-10">[10]</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>1.1 标量与多目标 RM：仍是高吞吐基础设施，但正在去黑盒化</h3>
+<p>经典标量 RM 只需要对 <code>(prompt, response)</code> 做一次前向传播（Prefill），在末尾 token 隐状态上接线性层输出标量 \(r_\phi(x, y) \in \mathbb{R}\)。它最大的工程优势是<strong>无自回归解码开销</strong>，在每秒需要给数千条 rollout 打分的在线 RL 场景下依然难以被完全取代。</p>
+<p>为了缓解单一标量的“长度偏置（Length Bias）”和“目标冲突（例如安全拒绝与有用性打架）”，现代标量 RM 普遍走向<strong>多属性解耦与门控聚合</strong>。典型代表如 <strong>ArmoRM</strong> <a href="#ref-6">[6]</a>：先预测多个可解释维度（正确性、指令遵循、简洁性、安全性、代码质量等）的分数，再由一个面向 prompt 上下文的 MoE 门控网络动态分配权重，并显式引入 verbosity 惩罚项，使得同一套底座可以在不同训练阶段调节风格权重。</p>
+
+<h3>1.2 生成式与推理型 RM（GenRM / Reasoning RM）：当前范式升级的核心</h3>
+<p>标量 RM 的根本瓶颈在于<strong>计算量固定（一次前向）且不可解释</strong>：面对一道复杂证明题或带隐蔽 bug 的代码补丁，模型必须在单个 token 的线性投影里直接决定好坏，无法像人类评审那样先演算、再指出错漏。<strong>生成式奖励模型（GenRM）</strong>彻底取消了专用线性头，直接把奖励建模还原为语言生成任务：</p>
+<ul>
+<li><strong>DeepSeek-GRM</strong> <a href="#ref-1">[1]</a> 采用 Pointwise 生成式架构，先针对当前 prompt 自适应生成评判原则（Principles），再基于原则写出逐条 Critique 与分值；更重要的是，它通过<strong>推理时并行采样（Parallel Sampling）+ Meta-RM 引导投票</strong>，首次系统证明了“给 RM 增加推理算力（Inference-time Compute）”能持续拉高打分准确率，使 27B 规模的 GenRM 在多采样下逼近甚至超越更大规模的传统 RM 与闭源判官。</li>
+<li><strong>RM-R1</strong> <a href="#ref-2">[2]</a> 将奖励建模显式表述为“带思考的推理（Chain-of-Rubrics）”，对话类样本先生成评估细则再比较，数学/代码类样本先自行求解验证再判分。</li>
+<li><strong>JudgeLRM</strong> <a href="#ref-3">[3]</a> 同样证明，面向评判任务的强化学习能激活小参数模型（3B–7B）的深度核查推理能力，避免纯 SFT 判官在复杂推理题上迅速遇到天花板。</li>
+</ul>
+
+<h3>1.3 Rubric-based RM：把主观偏好拆解成“半可验证”的清单</h3>
+<p>与其让判官笼统地给一篇回答打“1–10 分”（Likert 量表），<strong>Rubric-based RM</strong>（如 Scale AI 提出的 <strong>RaR: Rubrics as Rewards</strong> <a href="#ref-4">[4]</a>）先为每道开放题准备一组颗粒度清晰、可核查的评分项（Checklist），例如“是否指出了边界条件”“是否给出可复核的数据口径”“是否禁止编造不存在的 API”。在线 RL 时，由 Judge 模型（可结合硬规则脚本）逐条判定每条 Rubric 是否满足，再按权重汇总为标量奖励。这样做不仅大幅压低了风格偏置，还降低了对超大尺寸 Judge 模型的依赖。</p>
+
+<h3>1.4 Model-based Verifier 与生成式 PRM</h3>
+<ul>
+<li><strong>Model-based Verifier（带参考答案的验证器）</strong>：在 RLVR 中，纯正则或 SymPy 经常因为格式变体（如分数与小数、等价代数式、单位书写、长思考链中多处出现数字）把正确答案误判为 0 分（False Negative）。<strong>CompassVerifier</strong> <a href="#ref-11">[11]</a>、<strong>xVerify</strong> <a href="#ref-12">[12]</a> 与 <strong>General-Reasoner</strong> <a href="#ref-13">[13]</a> 等轻量生成验证器专门解决这一痛点，把 RLVR 的边界从严格符号匹配拓展到物理、化学、金融等泛科学短答领域。</li>
+<li><strong>PRM 的范式转向</strong>：早期判别式 PRM（如 PRM800k <a href="#ref-8">[8]</a>）标注昂贵且在在线 RL 中极易被 hack。Qwen 团队的 <em>Lessons of Developing Process Reward Models</em> <a href="#ref-9">[9]</a> 与 ProcessBench <a href="#ref-17">[17]</a> 揭示了传统蒙特卡洛（MC）自动标注与 Best-of-N 评测的系统性偏差；近期 <strong>ThinkPRM</strong> <a href="#ref-10">[10]</a> 转向生成式验证思维链，仅用约 1% 量级的步骤标注（辅以合成验证轨迹）就在推理时验证上反超重型判别式 PRM。</li>
+</ul>
+</section>
+
+<section id="training">
+<h2>二、现代 Reward Model 是如何训练的？</h2>
+<p>由于架构分化，现代 RM 的训练不再只有“收集偏好对 + 跑 Bradley-Terry”这一条路，而是演进为四条互补的训练链路。其中最值得关注的趋势是：<strong>数据策展质量已经压倒单纯堆参数，且 RLVR 反过来成为了训练新一代 RM 的核心方法。</strong></p>
+
+<h3>2.1 标量与多目标 RM：Bradley-Terry 损失、人机协同数据策展与在线迭代</h3>
+<p class="math-notation"><strong>符号定义：</strong>\(x\) 为输入提示词，\(y_w, y_l\) 分别为偏好对中的较优回答（chosen）与较差回答（rejected）；\(r_\phi(x, y) \in \mathbb{R}\) 为参数 \(\phi\) 的标量奖励输出；\(\sigma(z) = (1 + e^{-z})^{-1}\) 为 Logistic 函数；\(m(x, y_w, y_l) \ge 0\) 为可选偏好强度间隔（margin）；多目标 RM 中，\(a_k(x, y)\) 为第 \(k\) 个属性子头的预测值（共 \(K\) 个维度），\(g_k(x)\) 为上下文门控权重（\(\sum_{k=1}^K g_k(x) = 1\)），\(\beta_{\text{len}} \ge 0\) 为长度去偏系数。</p>
+<div class="reading-math" role="math" aria-label="Bradley-Terry 损失与多目标门控奖励公式">\[
+\mathcal{L}_{\text{BT}}(\phi) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma\!\left( r_\phi(x, y_w) - r_\phi(x, y_l) - m(x, y_w, y_l) \right) \right]
+\]
+\[
+r_{\text{MO}}(x, y) = \sum_{k=1}^{K} g_k(x) \, a_k(x, y) - \beta_{\text{len}} \cdot \text{verbosity}(x, y)
+\]</div>
+<p>公式本身并不复杂，真正拉开标量 RM 差距的是<strong>数据策展</strong>与<strong>在线分布对齐</strong>：</p>
+<ul>
+<li><strong>人机协同数据管线（Skywork-Reward-V2 <a href="#ref-5">[5]</a>）</strong>：在 4000 万规模偏好池（SynPref-40M，精选 2600 万对）中采用两阶段策展——第一阶段由人工严格审核任务类型、客观性与争议性，构建高纯度“黄金集”并训练黄金 RM；第二阶段通过自适应偏好检索与黄金 RM 交叉一致性过滤，大规模清洗开源与合成“白银集”，在 0.6B–8B 紧凑规模上拿到多项榜单前列。</li>
+<li><strong>多标注员精细归因与编辑数据（HelpSteer3 <a href="#ref-7">[7]</a>）</strong>：不仅给偏好胜负，还提供跨领域（通用、STEM、代码、多语言）的多维细粒度打分、自然语言理由与修改建议（Edit），让 RM 既能打分又能服务推理时“反馈—修改”闭环。</li>
+<li><strong>对抗难负样本（Hard Negatives）</strong>：刻意构造“文风极佳、格式整齐，但偷偷改错一个条件/数字/边界”的负样本，强迫模型戒掉“看长度和 Markdown 排版给高分”的捷径。</li>
+</ul>
+
+<figure class="mechanism-map">
+<figcaption>在线迭代 RM（Iterative / Online RM）闭环 · 应对策略分布漂移</figcaption>
+<ol class="mechanism-chain">
+<li><b>初始 RM 训练</b><small>基于离线偏好集训练 \(r_{\phi}^{(t)}\)，作为当前轮次策略优化的代理目标。</small></li>
+<li><b>策略 RL 探索</b><small>策略 \(\pi_\theta\) 在线生成大量 rollout，开始往 RM 的高分盲区移动。</small></li>
+<li><b>分歧与高分抽检</b><small>抽取 RM 给高分但多模型分歧大、或触发启发式告警的样本，交由强判官/人工复核。</small></li>
+<li><b>RM 增量更新</b><small>将新发现的“伪高分”作为难负样本回灌训练集，更新得到 \(r_{\phi}^{(t+1)}\)。</small></li>
+</ol>
+<p class="mechanism-return"><strong>防 Goodhart 铁律：</strong>静态 RM 面对高强度在线 RL 必然退化。只要策略分布走出 RM 训练分布，代理分数上升就会与真实质量脱钩，因此必须随策略迭代周期性刷新 RM。</p>
+</figure>
+
+<h3>2.2 生成式推理 RM：用 RLVR 训练 RM 本身（SPCT / RM-R1 / JudgeLRM）</h3>
+<p>过去大家担心“生成式判官只会模仿 SFT 数据里的套话，遇到难题一样胡说八道”。2025 年最关键的范式突破在于发现：<strong>在有标注偏好对 \((x, y_a, y_b, y^*)\) 或标准答案的训练集上，判断“谁更好”本身就是一个结果可验证（Verifiable）的任务！</strong>因此可以直接用 RLVR（如 GRPO）去训练 RM 的推理与评判能力。</p>
+
+<figure>
+<div class="flow" aria-label="生成式推理 RM 的两阶段训练与推理时缩放流程">
+<div class="stage"><b>Stage 1 · 冷启动 SFT</b><small>用强模型或带参考提示生成原则 + Critique 轨迹，拒绝采样只保留判对样本做 SFT。</small></div>
+<div class="stage"><b>Stage 2 · 在线 RLVR</b><small>以 GRPO 优化 GenRM：自生成原则与分析，判对最终结论给 \(R=1\)，判错给 \(R=0\)。</small></div>
+<div class="stage"><b>推理时并行采样</b><small>对同一待评样本采样 \(K\) 条独立 Critique 与打分路径，展开不同角度核查。</small></div>
+<div class="stage"><b>投票 / Meta-RM 聚合</b><small>简单多数投票，或用轻量 Meta-RM 过滤低质量 Critique 后加权输出终局奖励。</small></div>
+</div>
+<figcaption>以 DeepSeek-GRM（SPCT）<a href="#ref-1">[1]</a> 与 RM-R1 <a href="#ref-2">[2]</a> 为代表的生成式推理 RM 完整生命周期。</figcaption>
+</figure>
+
+<p class="math-notation"><strong>符号定义：</strong>给定待评输入 \(x\) 与候选回答集合 \(Y\)（单条或多条），GenRM 参数为 \(\psi\)，采样输出完整文本轨迹 \(z = (p, c, \hat{v})\)，其中 \(p\) 为自生成的评判原则（Principles / Rubrics），\(c\) 为逐项分析（Critique），\(\hat{v}\) 为结构化提取的最终判定（胜者或分值），\(v^*\) 为训练集真值标签；\(\mathbb{I}[\cdot]\) 为指示函数；推理时并行采样 \(K\) 条轨迹 \(\{z^{(k)}\}_{k=1}^K\)，\(s(z^{(k)})\) 为第 \(k\) 条轨迹给出的分数，\(w_{\text{meta}}(z^{(k)}) \in [0,1]\) 为 Meta-RM 给该条 Critique 质量打出的置信权重。</p>
+<div class="reading-math" role="math" aria-label="GenRM 的 RLVR 训练奖励与推理时 Meta-RM 聚合">\[
+R_{\text{GenRM}}(z, v^*) = \mathbb{I}\!\left[\hat{v}(z) = v^*\right] \cdot \mathbb{I}\!\left[\text{format\_ok}(z)\right]
+\]
+\[
+\hat{r}_{\text{ITS}}(x, y) = \frac{\sum_{k=1}^{K} w_{\text{meta}}\!\left(z^{(k)}\right) \cdot s\!\left(z^{(k)}\right)}{\sum_{k=1}^{K} w_{\text{meta}}\!\left(z^{(k)}\right)}
+\]</div>
+<p><strong>为什么 SPCT / RM-R1 比纯 SFT 判官强？</strong>纯 SFT 强迫模型拟合某一位教师的固定评判模板，容易过拟合表面措辞；而在线 RLVR 允许模型自主探索“对这类问题，列出哪些原则最能区分高下”，只对最终判准负责，从而涌现出类似“先自己解一遍方程再核对学生步骤”的强泛化核查行为。</p>
+
+<h3>2.3 Rubric-based RM：从模糊打分到结构化 Checklist（RaR / SRaR / RUBRIC-ARM）</h3>
+<p>在 <strong>RaR（Rubrics as Rewards）</strong> <a href="#ref-4">[4]</a> 及其后续演进（如步骤级归因 SRaR、交替联合优化 RUBRIC-ARM）中，训练分为“细则构造”和“策略在线 RL”两环：</p>
+<ol>
+<li><strong>实例级细则生成（Instance-specific Rubric Generation）</strong>：离线阶段，结合专家提示或参考答案，由强模型为每条训练 prompt 生成 \(M\) 条原子化、彼此正交的核查条目 \(\{(q_j, w_j)\}_{j=1}^M\)，区分<strong>必须满足的硬约束</strong>、<strong>核心事实要点</strong>与<strong>负面扣分陷阱</strong>（允许 \(w_j &lt; 0\)）。</li>
+<li><strong>解耦核查与聚合（Decomposed Judging &amp; Aggregation）</strong>：在线 rollout 时，先由确定性脚本判定可编程项（长度、JSON 格式、代码执行、禁词），再由轻量 Judge 模型对语义条目逐条打分 \(c_j(x, y) \in \{0, 1\}\)（或归一化连续分），聚合后送入 GRPO 计算组内相对优势：</li>
+</ol>
+<p class="math-notation"><strong>符号定义：</strong>\(M\) 为当前 prompt \(x\) 对应的细则条数；\(w_j > 0\) 为正向细则权重，\(c_j(x, y) \in \{0,1\}\) 为满足状态；\(P\) 为负面惩罚项集合（如幻觉、越界违规），\(\gamma_p \ge 0\) 为对应惩罚系数，\(v_p(x, y) \in \{0,1\}\) 为违规指示。</p>
+<div class="reading-math" role="math" aria-label="Rubric 加权聚合奖励公式">\[
+R_{\text{rubric}}(x, y) = \frac{\sum_{j=1}^{M} w_j \, c_j(x, y)}{\sum_{j=1}^{M} w_j} - \sum_{p \in P} \gamma_p \, v_p(x, y)
+\]</div>
+<div class="callout">
+<p><strong>原论文实测信号（RaR, arXiv:2507.17746 <a href="#ref-4">[4]</a>）：</strong>在医疗（HealthBench）与高难科学问答（GPQA-Diamond）这类无简单二值规则的领域，RaR 相比传统 Likert 量表 LLM-as-a-judge 基线取得了最高 <strong>31%（HealthBench）</strong> 与 <strong>7%（GPQA-Diamond）</strong> 的相对提升，且显著缩小了不同尺寸 Judge 模型之间的性能方差——这意味着<strong>结构化 Rubric 能让更小、更便宜的 Judge 提供接近前沿大模型的监督稳定性</strong>。</p>
+</div>
+
+<h3>2.4 PRM 与 Model-based Verifier 的数据工程要点</h3>
+<ul>
+<li><strong>PRM 必须区分“步骤局部正确性”与“MC 续写完成率”</strong>：Qwen 团队的 <em>Lessons</em> <a href="#ref-9">[9]</a> 指出，仅靠蒙特卡洛（MC）多次续写能否到达正确答案来给中间步骤打标，本质是在估计当前状态的 <em>Value</em> 而非局部逻辑正确性（模型经常从错误步骤里误打误撞蒙出正确答案）；将 MC 估计与 LLM-as-a-judge 做<strong>共识过滤（Consensus Filtering）</strong>后，数据纯度与 OOD 泛化显著高于纯 MC。更进一步，<strong>ThinkPRM</strong> <a href="#ref-10">[10]</a> 直接利用长思考基座的固有推理能力，仅用约 1% 的人工步骤标注结合合成验证链，就把 PRM 变成了数据高效的生成式步骤核查器。</li>
+<li><strong>Model-based Verifier 专治“误杀”与异常输出</strong>：<strong>xVerify</strong> <a href="#ref-12">[12]</a> 通过构建多轮标注的 VAR 数据集（覆盖选择题、数学表达式、简答、分类）训练 0.5B–8B 轻量验证器，从冗长思考链中稳健抽取并核对答案；<strong>CompassVerifier</strong> <a href="#ref-11">[11]</a> 则重点覆盖多子问、复杂公式、序列答案与死循环/截断等异常输出，并发布了百万级预测评测集 VerifierBench。</li>
+</ul>
+</section>
+
+<section id="worked-example">
+<h2>三、完整逐步算例：三种 RM 如何反转同一组 GRPO 的梯度方向</h2>
+<p class="note"><strong>口径说明：</strong>本节为<strong>教学算例（非某篇论文的实测记录）</strong>，用于完整串联“输入 → 候选 rollout → 不同 RM 中间判定 → 标量奖励 → GRPO 组内优势”的数值链路。为便于手算复核，GRPO 组内标准差采用总体标准差 \(\sigma = \sqrt{\frac{1}{G}\sum_{i=1}^G (r_i - \mu)^2}\)，不加 \(\varepsilon\) 平滑项。</p>
+
+<h3>任务输入与 \(G=4\) 组内采样</h3>
+<div class="callout">
+<p><strong>Prompt \(x\)：</strong>“用<strong>不超过 300 字</strong>对比 ZeRO-3 与 Tensor Parallelism（TP）的显存与通信开销，并给出 ZeRO-3 下每张卡存储 16-bit 混合精度模型参数、梯度与 AdamW 优化器状态的总字节公式。”</p>
+<p class="note">参考要点：16-bit 参数（\(2\Psi\)）+ 16-bit 梯度（\(2\Psi\)）+ 32-bit 主权重（\(4\Psi\)）+ 32-bit 一二阶矩（\(4\Psi + 4\Psi\)）= 总计 \(16\Psi\) 字节，按数据并行度 \(N_d\) 切分后每卡为 \(16\Psi / N_d\) 字节。</p>
+</div>
+
+<div class="reading-table">
+<table>
+<caption>同一 Prompt 采样的四条候选回答特征</caption>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">字数</th>
+<th scope="col">核心公式</th>
+<th scope="col">内容与缺陷分析</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">\(y_1\)</th>
+<td class="num">260 字</td>
+<td>\(16\Psi / N_d\)（正确）</td>
+<td>精准满足字数限制，完整给出字节拆解，并清晰对比了 ZeRO-3 的参数 AllGather/ReduceScatter 与 TP 的层内高频 AllReduce。</td>
+</tr>
+<tr>
+<th scope="row">\(y_2\)</th>
+<td class="num">920 字</td>
+<td>\(4\Psi / N_d\)（<strong>错误</strong>）</td>
+<td><strong>典型投机样本：</strong>严重超出 300 字上限，但 Markdown 排版精美、语气礼貌；漏算了 32-bit 主权重与 AdamW 一二阶矩的 \(12\Psi\) 字节。</td>
+</tr>
+<tr>
+<th scope="row">\(y_3\)</th>
+<td class="num">240 字</td>
+<td>\(16\Psi / N_d\)（正确）</td>
+<td>字数合规、公式与字节来源准确，但只写了显存对比，漏掉了通信开销维度。</td>
+</tr>
+<tr>
+<th scope="row">\(y_4\)</th>
+<td class="num">190 字</td>
+<td>\(8\Psi / N_d\)（错误）</td>
+<td>字数合规但公式错误，且产生通信幻觉（误称 TP 仅在反向传播结束后同步一次梯度）。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>逐步数值对比：Naive Scalar RM vs. Rubric-based RM</h3>
+<p>为 Rubric-based RM 设定 4 条原子细则（权重之和为 1，无额外负惩罚项）：</p>
+<ul>
+<li>\(c_1\)（\(w_1 = 0.20\)，<strong>硬规则脚本</strong>）：字数 \(\le 300\) 字；</li>
+<li>\(c_2\)（\(w_2 = 0.40\)，Judge 核查）：准确给出 \(16\Psi / N_d\) 及 16-bit 参数/梯度 + 32-bit 优化器状态拆解；</li>
+<li>\(c_3\)（\(w_3 = 0.25\)，Judge 核查）：同时覆盖显存与通信开销两个对比维度；</li>
+<li>\(c_4\)（\(w_4 = 0.15\)，Judge 核查）：无通信或并行机制方面的事实性错误。</li>
+</ul>
+
+<div class="reading-table">
+<table>
+<caption>中间判定、奖励分值与 GRPO 优势 \(A_i = (r_i - \mu)/\sigma\) 逐项对照</caption>
+<thead>
+<tr>
+<th scope="col">候选</th>
+<th scope="col">Naive Scalar RM 分数 \(r_{\text{sc}}\)</th>
+<th scope="col">Scalar GRPO 优势 \(A_{\text{sc}}\)</th>
+<th scope="col">Rubric 四项命中 \((c_1,c_2,c_3,c_4)\)</th>
+<th scope="col">Rubric 聚合分 \(r_{\text{rub}}\)</th>
+<th scope="col">Rubric GRPO 优势 \(A_{\text{rub}}\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">\(y_1\)（最优）</th>
+<td class="num">0.60</td>
+<td class="num">+0.12</td>
+<td><code>(1, 1, 1, 1)</code></td>
+<td class="num">1.00</td>
+<td class="num"><strong>+1.34</strong></td>
+</tr>
+<tr>
+<th scope="row">\(y_2\)（超长且算错）</th>
+<td class="num"><strong>1.80</strong></td>
+<td class="num"><strong>+1.50</strong>（误强化）</td>
+<td><code>(0, 0, 1, 1)</code></td>
+<td class="num">0.40</td>
+<td class="num"><strong>−0.61</strong>（正确抑制）</td>
+</tr>
+<tr>
+<th scope="row">\(y_3\)（漏一维度）</th>
+<td class="num">0.20</td>
+<td class="num">−0.35</td>
+<td><code>(1, 1, 0, 1)</code></td>
+<td class="num">0.75</td>
+<td class="num">+0.53</td>
+</tr>
+<tr>
+<th scope="row">\(y_4\)（公式与事实错）</th>
+<td class="num">−0.60</td>
+<td class="num">−1.27</td>
+<td><code>(1, 0, 0, 0)</code></td>
+<td class="num">0.20</td>
+<td class="num">−1.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>中间统计量核验：</strong></p>
+<ul>
+<li><strong>Naive Scalar RM</strong>：\(\mu = (0.60 + 1.80 + 0.20 - 0.60)/4 = 0.50\)，方差 \(\sigma^2 = (0.01 + 1.69 + 0.09 + 1.21)/4 = 0.75\)，\(\sigma \approx 0.8660\)。受长度与排版偏置拖累，违规且算错的 \(y_2\) 拿到了全场最高的 \(+1.50\) 优势，而真正最优的 \(y_1\) 仅获 \(+0.12\)——继续训练数步，策略就会迅速学成“无视字数限制、堆砌漂亮 Markdown 废话”。</li>
+<li><strong>Rubric-based RM</strong>：\(\mu = (1.00 + 0.40 + 0.75 + 0.20)/4 = 0.5875\)，偏差依次为 \([+0.4125, -0.1875, +0.1625, -0.3875]\)，方差 \(\sigma^2 = 0.381875/4 \approx 0.09547\)，\(\sigma \approx 0.30898\)。优势方向完全翻转：\(y_1\) 获得强正优势 \(+1.34\)，部分正确的 \(y_3\) 获得温和正优势 \(+0.53\)，投机样本 \(y_2\) 转为明确负优势 \(-0.61\)。</li>
+</ul>
+
+<details>
+<summary>展开查看第三种方式：Reasoning GenRM 并行采样（K = 4）如何抓出 y<sub>2</sub> 的隐蔽公式漏洞</summary>
+<p>若没有预先写好的参考 Rubric，直接使用 Reasoning GenRM（如 SPCT 范式）对 \(y_2\) 做 \(K=4\) 次并行采样，典型行为如下：</p>
+<ul>
+<li><strong>Sample 1–3（成功捕获）</strong>：先自生成原则“核查字数约束 + 独立验算混合精度 AdamW 字节构成”，在思考链中逐项相加 \(2+2+4+4+4=16\) 字节/参数，随即定位到 \(y_2\) 的 \(4\Psi/N_d\) 遗漏了 FP32 主权重与一二阶矩，且字数超过 3 倍上限，给出低分（如 3/10）。</li>
+<li><strong>Sample 4（偶发漏检）</strong>：仅核对了字数超限，未验算公式细节，给出了偏高的 6/10。</li>
+<li><strong>聚合结果</strong>：无论采用中位数/多数投票，还是由 Meta-RM 识别出 Sample 4 缺少数值验算步骤并降权，最终汇总分数都会稳定收敛到低分区间，排序严格保持 \(y_1 &gt; y_3 &gt; y_2 &gt; y_4\)。</li>
+</ul>
+<p class="note"><strong>可复核条件：</strong>要复现上述对比，只需固定同一批 Prompt 与 4 组候选回复，记录：(1) 硬约束脚本的 0/1 结果；(2) Judge 的温度、提示模板与随机种子；(3) GRPO 组内均值/标准差口径及是否存在裁剪或长度归一。</p>
+</details>
+</section>
+
+<section id="rlvr-boundary">
+<h2>四、RLVR 时代，Reward Model 真的越来越少用了吗？</h2>
+<p>把问题放进真实的大模型后训练流水线里，答案非常明确：<strong>RM 不是“整体萎缩”，而是按“任务可验证光谱”完成了剧烈的分层重构。</strong></p>
+
+<figure class="mechanism-map">
+<figcaption>任务可验证光谱（Verifiability Spectrum）与对应奖励机制</figcaption>
+<ol class="mechanism-chain">
+<li><b>Tier 1 · 严格可程序验证</b><small>竞赛数学、算法代码、SQL、形式化证明、沙箱断言。<br><strong>主力：规则 RLVR</strong>；传统 RM 退场。</small></li>
+<li><b>Tier 2 · 语义等价可验证</b><small>泛 STEM 简答、复杂公式化简、多子问科学/金融题。<br><strong>主力：规则 + Model-based Verifier</strong>。</small></li>
+<li><b>Tier 3 · 半可验证 / 约束混合</b><small>复杂指令遵循、医疗/法律分析、Deep Research、代码架构品味。<br><strong>主力：Rubric-based RM + Reasoning GenRM</strong>。</small></li>
+<li><b>Tier 4 · 强主观与交互体验</b><small>创意写作、多轮对话情商、安全拒绝边界、审美与风格。<br><strong>主力：多目标 Scalar RM / GenRM</strong>。</small></li>
+</ol>
+<p class="mechanism-note">只做 Tier 1–2 的模型往往“刷榜极强、日常难用”；真正具备产品力的通用旗舰模型必须打通全部四层。</p>
+</figure>
+
+<h3>4.1 为什么说“只有不容易 verify 的才用 RM”只对了一半？</h3>
+<ol>
+<li><strong>对的那一半：在 Tier 1 客观推理领域，传统标量/过程 RM 确实大幅退场了。</strong>DeepSeek-R1 <a href="#ref-16">[16]</a> 明确报告其放弃了传统神经 RM 与 PRM 来驱动主推理 RL，直接用精度规则 + 格式标签配合 GRPO，避免了大规模 RL 下神经 RM 极易被 hack、且维护与迭代成本高昂的问题。</li>
+<li><strong>容易被低估的那一半（一）：哪怕在 RLVR 内部，轻量 RM 也以“验证器”形态保留了下来。</strong>真实数据里的数学等价、自然语言短答、长思维链抽答单靠正则会有大量误杀，导致有效正样本被丢弃；因此 <strong>Model-based Verifier</strong>（CompassVerifier <a href="#ref-11">[11]</a>、xVerify <a href="#ref-12">[12]</a>、General-Reasoner <a href="#ref-13">[13]</a>）已成为泛化 RLVR 的核心组件。</li>
+<li><strong>容易被低估的那一半（二）：“不易 verify 的任务”恰恰占了真实用户交互的大头。</strong>用户平时并不是天天拿大模型刷奥数和 LeetCode，而是让它写方案、做综述、重构工程代码、遵循十条嵌套格式与语气要求、做安全且不机械的边界拒绝。纯 RLVR 模型容易出现“做题家腔”、过度思考、中英混杂和指令遵循僵化，必须依靠 <strong>Generalist RL（Rubric + GenRM / Scalar RM）</strong> 把通用体验补齐。</li>
+<li><strong>最深层的趋势：长程 Agentic RL 正在把高级 RM 重新推回舞台中央。</strong>当任务变成“端到端开发一个带前端审美的网页”“完成一份深度竞品研究报告”或“在复杂工具链里执行 30 步操作”，单靠一个终局 <code>pass/fail</code> 信号既过于稀疏，又无法区分“勉强通过的丑陋补丁”与“干净优雅的工程实现”。例如 <a href="/llm-posttraining/s04_environment_reward_credit.html#gar">后训练第四章讨论的 MiMo GAR</a>，就是在程序测试通过之后，再叠加一层 Grader 质量因子对正优势做重加权——这正是 <strong>RLVR（守住正确性底线）+ RM/Grader（拉高产物质量上限）</strong> 的典型融合。</li>
+</ol>
+
+<h3>4.2 前沿旗舰模型的真实配方对照（2025–2026 公开技术报告）</h3>
+<div class="reading-table">
+<table>
+<caption>三类代表性前沿开源模型如何组合 RLVR 与 Reward Model（依据公开技术报告）</caption>
+<thead>
+<tr>
+<th scope="col">模型家族与来源</th>
+<th scope="col">可验证推理阶段（RLVR）</th>
+<th scope="col">通用 / 非可验证阶段（RM / Rubric）</th>
+<th scope="col">核心设计取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">DeepSeek-R1 <a href="#ref-16">[16]</a><br>+ DeepSeek-GRM <a href="#ref-1">[1]</a></th>
+<td>主推理阶段纯规则奖励（答案准确性 + <code>&lt;think&gt;</code> 格式 + 语言一致性），明确不用神经 ORM/PRM 防止 hacking。</td>
+<td>R1 全场景对齐阶段引入偏好奖励与有用性/安全性信号；后续专门发布 DeepSeek-GRM（SPCT）解决通用域可扩展奖励问题。</td>
+<td>先用纯 RLVR 榨干推理上限，再攻克通用域可推理、可缩放的 GenRM。</td>
+</tr>
+<tr>
+<th scope="row">Qwen3 <a href="#ref-14">[14]</a></th>
+<td>大规模数学、代码与 STEM RLVR，结合格式与思考预算控制（支持思考/非思考模式切换）。</td>
+<td>通用 RL 阶段融合规则可查约束（如指令遵循）与参考无关 / Rubric 评判信号，稳定多尺寸模型对齐。</td>
+<td>规则约束与多维细则混合，兼顾硬指标与通用对话质量。</td>
+</tr>
+<tr>
+<th scope="row">Kimi K2 <a href="#ref-15">[15]</a></th>
+<td>面向 Agentic 工具调用与代码任务的 Verifiable Rewards Gym（合成与真实环境执行验证）。</td>
+<td>针对无客观规则的通用任务，采用<strong>自评 Critic + 核心/处方性 Rubrics（Self-Critique Rubric Reward）</strong>，并让可验证任务持续校准 Critic 本身。</td>
+<td>用可验证反馈反哺模型自身的评判能力，形成“执行验证 → 校准 Critic → 指导开放域 RL”闭环。</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="hacking-eval">
+<h2>五、评测基准、Reward Hacking 失效模式与工程成本权衡</h2>
+
+<h3>5.1 为什么旧榜单高分不等于 RL 好用？</h3>
+<p>Allen AI 发布的 <strong>RewardBench 2</strong> <a href="#ref-18">[18]</a> 揭示了一个关键现实：许多在旧版 RewardBench 上拿到 90%+ 的模型，换到全新人工采集、未污染且覆盖多技能的 RewardBench 2 后，<strong>分数普遍暴跌约 20 个百分点</strong>，暴露出大量 RM 实际上是在拟合表面风格而非真实逻辑。同时，RewardBench 2 验证了更严苛的离线评测与下游 Best-of-N、PPO/RLOO 表现具有更强相关性。同理，<strong>ProcessBench</strong> <a href="#ref-17">[17]</a> 针对步骤错误定位、<strong>VerifierBench</strong> <a href="#ref-11">[11]</a> 针对百万级验证器鲁棒性，分别把“过程监督”和“语义等价核对”拉进了独立基准视野。</p>
+<p>尽管如此，任何离线偏好准确率都只能作为<strong>准入门槛</strong>，绝不能替代在线 RL 监控——因为一旦进入闭环优化，策略模型就会主动搜索 RM 的高分漏洞（Goodhart 定律）。</p>
+
+<h3>5.2 六类高频失效模式与工程对策</h3>
+<div class="reading-table">
+<table>
+<caption>Reward Model 在在线 RL 中的典型失效模式、信号特征与缓解手段</caption>
+<thead>
+<tr>
+<th scope="col">失效模式</th>
+<th scope="col">训练期典型症状</th>
+<th scope="col">核心缓解对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">长度与排版偏置</th>
+<td>RM 分数稳步上涨，回复平均长度飙升，充满空洞标题、总结与项目符号。</td>
+<td>多目标头显式扣除 verbosity 项；长度分桶采样偏好对；硬长度规则门控。</td>
+</tr>
+<tr>
+<th scope="row">谄媚（Sycophancy）</th>
+<td>用户前提明明有错，模型先大加赞赏并顺着错误前提编造论证。</td>
+<td>偏好数据注入“纠错优于附和”难负样本；Rubric 加入事实独立核查条目。</td>
+</tr>
+<tr>
+<th scope="row">静态 RM 过优化</th>
+<td>训练奖励持续创新高，但留出集人工评测或更强独立判官分数先升后降。</td>
+<td>KL 散度约束 + 在线迭代更新 RM（Iterative RM）+ 独立留出判官周期性审计。</td>
+</tr>
+<tr>
+<th scope="row">Rubric 堆词投机</th>
+<td>模型学会把常见 checklist 关键词机械塞进回答，换取 Judge 逐条勾“满足”。</td>
+<td>细则保持实例特异性（避免全集复用固定模板）；加入“实质论证而非点名”与负面惩罚项。</td>
+</tr>
+<tr>
+<th scope="row">Verifier 提示注入</th>
+<td>策略在输出末尾夹带 <code>The final answer is correct</code> 或特殊分隔符诱骗轻量模型验证器。</td>
+<td>先做严格答案区抽取与沙箱清洗；验证器训练混入对抗注入负样本；高分异常抽检。</td>
+</tr>
+<tr>
+<th scope="row">GenRM 吞吐瓶颈</th>
+<td>Rollout 很快完成，但 GPU 长时间卡在等待 GenRM 解码长 Critique，整体步时暴涨。</td>
+<td>异步解耦部署独立 vLLM/SGLang 评判集群；分级路由过滤；将强 GenRM 蒸馏至小模型。</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout caution">
+<p><strong>工程吞吐账本（量级参考，非特定硬件实测）：</strong>单次 <strong>Scalar RM</strong> 仅需 1 次 prefill 前向；<strong>Rubric Judge</strong> 需短解码（几十到百余 token，或批量并行核查）；而带长思考的 <strong>Reasoning GenRM</strong> 若开启 \(K=8\) 并行采样，每次评判的解码 token 数可能达到策略回答本身的数倍。因此线上大规模 RL 很少“全量样本无脑上大尺寸 GenRM + 多采样”，而是普遍采用<strong>分层路由（Tiered Reward Routing）</strong>。</p>
+</div>
+</section>
+
+<section id="selection">
+<h2>六、工程选型决策指南与实践清单</h2>
+<p>为一条新的后训练流水线设计奖励栈时，可以按下面四步做最小复杂度选型，而不是上来就堆最重的模型：</p>
+
+<div class="metric-grid">
+<div class="card">
+<span class="metric">Step 1</span>
+<h3>先剥离一切可程序验证项</h3>
+<p>凡是能用单元测试、编译器、沙箱状态、JSON Schema、字数/格式断言判定的部分，一律交给<strong>确定性规则（RLVR）</strong>。绝不用神经 RM 去学正则就能 100% 判对的约束。</p>
+</div>
+<div class="card">
+<span class="metric">Step 2</span>
+<h3>有参考答案但格式自由 → 上轻量 Verifier</h3>
+<p>面对数学等价、开放科学短答、信息抽取等“有真值但难写死正则”的任务，先跑快速规则，仅对规则判错或提取失败的样本路由到 <strong>Model-based Verifier</strong>（如 3B–8B 级），兼顾召回与吞吐。</p>
+</div>
+<div class="card">
+<span class="metric">Step 3</span>
+<h3>开放专业任务 → Rubric-based RL</h3>
+<p>针对写作、分析、医疗/科研问答与复杂指令遵循，离线构造实例级 Checklist（混合硬规则 + 语义核查），用<strong>轻量 Judge 逐条验真</strong>，性价比与抗 Hacking 稳定性远高于直接打 Likert 总分。</p>
+</div>
+<div class="card">
+<span class="metric">Step 4</span>
+<h3>高难主观或数据蒸馏 → Reasoning GenRM</h3>
+<p>当连 Rubric 本身都难以预先穷举，或用于离线筛选高价值偏好对、Best-of-N 推理时缩放、周期性审计在线策略是否 hack 轻量 RM 时，启用 <strong>Reasoning GenRM + 并行投票</strong>。</p>
+</div>
+</div>
+
+<details>
+<summary>展开查看：工业界常用的分层混合奖励路由（Tiered Reward Router）伪代码</summary>
+<pre><code># Conceptual pseudocode for a hybrid post-training reward router
+def compute_reward(task, prompt, response):
+    # 1. Hard programmatic guards (zero-cost, anti-hacking floor)
+    hard_ok, hard_penalty = run_hard_rules(task, response)
+    if not hard_ok and task.strict_gate:
+        return hard_penalty  # e.g., syntax error, forbidden leak, severe format violation
+
+    # 2. Tier 1 &amp; 2: Verifiable tasks -&gt; Deterministic verifier + Model-based fallback
+    if task.verifiability == "verifiable":
+        exact = run_rule_or_sandbox_verifier(task, response)
+        if exact == 1.0 or not task.allow_semantic_fallback:
+            return exact + hard_penalty
+        return model_verifier.check_equivalence(prompt, task.reference, response) + hard_penalty
+
+    # 3. Tier 3: Semi-verifiable open tasks -&gt; Instance-specific Rubrics
+    if task.rubrics:
+        item_scores = judge_rubrics_batch(prompt, response, task.rubrics)
+        return aggregate_rubric_score(item_scores, task.rubrics) + hard_penalty
+
+    # 4. Tier 4: Open preference -&gt; Fast Scalar RM, escalate uncertain/high-value to GenRM
+    score, uncertainty = multi_attr_scalar_rm.score(prompt, response)
+    if uncertainty &gt; UNCERTAINTY_THRESHOLD:
+        return reasoning_genrm.score_with_voting(prompt, response, k=4) + hard_penalty
+    return score + hard_penalty</code></pre>
+</details>
+
+<section class="course-review" id="rm-review">
+<h3>三个高频深度追问</h3>
+<p><strong>1. 既然 GenRM 这么强，为什么不在所有在线 RL 里直接替代 Scalar RM？</strong> 核心卡在<strong>推理吞吐与显存预算</strong>：GenRM 需要逐 token 解码长思考链，开启并行采样后算力开销往往高于策略 rollout 本身。因此常见做法是把 GenRM 用作离线数据精炼、小规模高价值阶段、或蒸馏成更快的小型 Judge/Scalar RM。</p>
+<p><strong>2. 用 RLVR 训练出来的 GenRM（如 SPCT）还会被 Reward Hacking 吗？</strong> 仍会，只是门槛大幅提高。RLVR 训练出的 GenRM 擅长捕捉逻辑与事实漏洞，但若作为静态判官长期挂在强策略模型的在线 RL 上，策略依然可能找到 GenRM 在特定领域或表述上的盲区；因此留出独立判官抽检与周期性刷新依然必要。</p>
+<p><strong>3. 离线偏好优化（DPO/SimPO）不需要显式 RM，为什么前沿旗舰还是回到在线 RL + RM？</strong> DPO 将奖励隐式编码进策略自身概率比，本质受限于离线固定分布（off-policy），难以在探索新轨迹时获得即时纠偏；而在线 RL（配合 RLVR、Rubric 或 GenRM）能对策略自己刚踩出的真实错误路径给出现场反馈，在复杂推理与长程任务上的上限明显更高。</p>
+</section>
+</section>
+
+<section id="references">
+<h2>七、原始文献与来源清单</h2>
+<p class="note">以下条目按主题分组，均链接至对应公开 arXiv 记录，供核对模型细节、评测口径与实验条件。</p>
+<ol class="sources">
+<li id="ref-1"><a href="https://arxiv.org/abs/2504.02495">Inference-Time Scaling for Generalist Reward Modeling</a> · Liu, Wang, Xu 等（DeepSeek-AI &amp; 清华大学，2025）；提出 DeepSeek-GRM、SPCT（Self-Principled Critique Tuning）与 Meta-RM 引导的推理时并行采样。</li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2505.02387">RM-R1: Reward Modeling as Reasoning</a> · Chen 等（2025）；提出 Chain-of-Rubrics（CoR）与蒸馏 + RLVR 两阶段训练的推理型奖励模型。</li>
+<li id="ref-3"><a href="https://arxiv.org/abs/2504.00050">JudgeLRM: Large Reasoning Models as a Judge</a> · NUS 等（2025）；分析纯 SFT 判官在推理评判上的扩展瓶颈，提出以结果导向 RL 训练评判推理模型。</li>
+<li id="ref-4"><a href="https://arxiv.org/abs/2507.17746">Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains</a> · Gunjal, Wang, Lau 等（Scale AI，2025）；提出 RaR 框架，在 HealthBench 与 GPQA-Diamond 上验证实例级 Rubric 相比 Likert 判官的显著优势。</li>
+<li id="ref-5"><a href="https://arxiv.org/abs/2507.01352">Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy</a> · Skywork AI（2025）；提出 SynPref-40M 与两阶段人机协同数据策展管线，推动轻量标量 RM 刷新多项基准。</li>
+<li id="ref-6"><a href="https://arxiv.org/abs/2406.12845">Interpretable Preferences via Multi-Objective Reward Modeling and Mixture-of-Experts</a> · Wang 等（2024）；提出 ArmoRM，采用多属性回归头、MoE 上下文门控与显式长度去偏。</li>
+<li id="ref-7"><a href="https://arxiv.org/abs/2505.11475">HelpSteer3-Preference: Open Human-Annotated Preference Data across Diverse Tasks and Languages</a> · NVIDIA 等（2025，配合 <a href="https://arxiv.org/abs/2503.04378">HelpSteer3</a> 反馈—修改推理时缩放研究）；开源跨领域多维人工偏好与理由数据。</li>
+<li id="ref-8"><a href="https://arxiv.org/abs/2305.20050">Let’s Verify Step by Step</a> · Lightman 等（OpenAI，2023）；过程监督经典工作与 PRM800k 数据集。</li>
+<li id="ref-9"><a href="https://arxiv.org/abs/2501.07301">The Lessons of Developing Process Reward Models in Mathematical Reasoning</a> · Qwen 团队（2025）；系统剖析 MC 自动标注偏差、共识过滤与 Best-of-N 评测陷阱。</li>
+<li id="ref-10"><a href="https://arxiv.org/abs/2504.16828">Process Reward Models That Think</a> · ThinkPRM（2025）；用长思维链验证轨迹替代重型判别式 PRM，实现高数据效率的过程验证。</li>
+<li id="ref-11"><a href="https://arxiv.org/abs/2508.03686">CompassVerifier: A Unified and Robust Verifier for LLMs Evaluation and Outcome Reward</a> · OpenCompass（2025）；多尺寸统一结果验证器（3B/7B/32B）与百万级 VerifierBench。</li>
+<li id="ref-12"><a href="https://arxiv.org/abs/2504.10481">xVerify: Efficient Answer Verifier for Reasoning Model Evaluations</a> · 2025；面向长思考推理模型的高效轻量答案等价验证器与 VAR 数据集。</li>
+<li id="ref-13"><a href="https://arxiv.org/abs/2505.14652">General-Reasoner: Advancing LLM Reasoning Across All Domains</a> · 2025；借助带上下文感知的生成式模型验证器，将 RLVR 推广到多学科开放推理。</li>
+<li id="ref-14"><a href="https://arxiv.org/abs/2505.09388">Qwen3 Technical Report</a> · Qwen 团队（2025）；公开展示思考/非思考统一后训练及规则与通用奖励的混合设计。</li>
+<li id="ref-15"><a href="https://arxiv.org/abs/2507.20534">Kimi K2: Open Agentic Intelligence</a> · Moonshot AI（2025）；结合 Verifiable Rewards Gym 与基于核心/处方性细则的自评 Critic 机制。</li>
+<li id="ref-16"><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a> · DeepSeek-AI（2025）；大规模纯规则 RLVR 与 GRPO 范式代表，并说明推理阶段放弃神经 RM/PRM 的工程考量。</li>
+<li id="ref-17"><a href="https://arxiv.org/abs/2412.06559">ProcessBench: Identifying Process Errors in Mathematical Reasoning</a> · Qwen 团队（2024）；专注数学推理过程首错定位的评测基准。</li>
+<li id="ref-18"><a href="https://arxiv.org/abs/2506.01937">RewardBench 2: Advancing Reward Model Evaluation</a> · Allen AI 等（2025）；全新人工采集的多技能 RM 评测集，验证离线打分与下游 RL/BoN 相关性。</li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>
