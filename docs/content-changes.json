@@ -5,7 +5,7 @@
     {
       "source": "assets/site/reading.css",
       "sha256_before": "a66b39bb6699fc8852585888bed34cebcd81364ec7e9af20744db140ed5f2279",
-      "sha256": "d2efc5d0cf2bb3cb024a495ffbda4ae130815c236fc85108d41b15425522843b",
+      "sha256": "61dbc9f023ea34daa0467ec145d3e8f5779cae2d57d30fe5810e6a19eb63f103",
       "blog_readability_update_20261119": {
         "sha256_before": "8927c406614a6868bbd6acb9a13083cc0d677c3e75321a63992033e8175a590c",
         "reason": "算法核心公式卡片的背景、重点边线与局部滚动。 Add explicitly scoped inline figure scrolling, visible keyboard focus and print fallback for the six archived RL teaching diagrams and Harbor regrade chart. Size the shared dialog's image area from the actual caption height with a grid, retaining native closed-dialog visibility. Preserve aspect ratios, existing research image controls and MathJax/KaTeX glyph sizing."
@@ -18,17 +18,25 @@
       "blog_review_optimization_20261216": {
         "sha256_before": "bf0d04a26fc7276b5c6f97819b30a27c8f4c07c0b5228c7b696bb717e3306de6",
         "reason": "Add scoped styles for personal project rapid-review navigation bars in reading-intro and quiet citation-source-links bars; retain all five MathJax/KaTeX-excluded SVG diagram sizing selectors and mobile sidebar rules."
+      },
+      "blog_phase3_pacing_20261216": {
+        "sha256_before": "d2efc5d0cf2bb3cb024a495ffbda4ae130815c236fc85108d41b15425522843b",
+        "reason": "Add scoped styles for standalone-post one-click fold toggle button (.reading-review-tools / .reading-fold-toggle) in reading-intro."
       }
     },
     {
       "source": "content/posts/my-work-holon/index.md",
       "sha256_before": "8a0951f57864db5d3475ab73fb62f1f50ac5fa4e93e976dda228133f3b5dfcf0",
-      "sha256": "250d124ebf997bd50ca0a7a9742aa391f460d65e2994cf2611a15c3b24ee9a37",
+      "sha256": "fc42549ce3a61733c00bc105e53ce6122a207c715786bf9ab785d28a02c5dec7",
       "report_figures_update": "Add a reading guide and contextualize the supplied report figures for validation loss, long-run stability, and text capability retention. Preserve the existing derivations and worked examples.",
       "structure_tokenizer_update": "Explain DPLM backbone encoding, LFQ bit order and Holon loader offset with pinned implementation links and a computed example.",
       "update_20261118": "Added residue token and embedding example, initialization and freezing, and supplied sequence and structure IsoFLOP figures with fit interpretation.",
       "reason": "逐页审阅：表示→MoT→数据/监督→token校准→预算→Ladder→工作复盘全部审阅。原理与算例：routed Q/attention、CE分母反例、产出校准与两流例、C/M、DiD。精简与证据：修正 margin 为 mismatch−match，保 checkpoint/CI/单seed/OOD边界；五追问，机制图可放大。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 讲解连贯性续轮审阅：仅完整报告已有的舍入说明未在方法总结算例就近出现；路由、监督与预算主讲已有充分说明和图。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。 Holon 项目总结：增加 IsoFLOP 读图流程，用表格并列预算倍率，前置符号并明确 CPT 预算口径。",
-      "prior_reason": "Approved learning rework: routed attention, CE reduction, yield-adjusted sampling and C/M budget in LaTeX; correct Negative Ladder margin, retain fixed tier/CI scope and five project interview answers. Three-screen strict math and mechanism-zoom checks passed; no model experiment."
+      "prior_reason": "Approved learning rework: routed attention, CE reduction, yield-adjusted sampling and C/M budget in LaTeX; correct Negative Ladder margin, retain fixed tier/CI scope and five project interview answers. Three-screen strict math and mechanism-zoom checks passed; no model experiment.",
+      "update_20261216": {
+        "sha256_before": "250d124ebf997bd50ca0a7a9742aa391f460d65e2994cf2611a15c3b24ee9a37",
+        "reason": "顶部快捷栏补充直达 full-report.html 全阶段训练总表、Scaling 实证图集、代表模型成绩单、结构模态与后训练探索的锚点链接。"
+      }
     },
     {
       "source": "content/posts/my-work-protagent/index.md",
@@ -390,9 +398,13 @@
     },
     {
       "source": "content/posts/my-work-holon/full-report.html",
-      "sha256": "3aafdd62c225a5933375fdfe479fcd119b5986a7771dcf01669cadd2bef49e8c",
+      "sha256": "9f4d988b30ad68d65730a0ae707a7d78785a5692c527e10417e8e68eaf0d455f",
       "reason": "补入技术稿 11 张图、超参与序列及结构拟合公式，注明热力图与附录差异和外推范围。逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义；逐项复核50个原生MathML，修正GQA交互计算的矛盾表述。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、r_i、r_j、e_i），公式、标题、锚点与引用未改。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
-      "prior_reason": "逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。"
+      "prior_reason": "逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。",
+      "update_20261216": {
+        "sha256_before": "3aafdd62c225a5933375fdfe479fcd119b5986a7771dcf01669cadd2bef49e8c",
+        "reason": "2026-12-16 三端单源同步与深度优化：回流主页符号说明/陈述句标题/19.5追问至 holon_exp 生成器；新增 MoT 双表寻址与冻结矩阵、全阶段训练 Recipe 总表、代表性模型多轴成绩单、C30/WT/AR-FIM 默认可见摘要表、结构词表切片图与后训练/MoE NaN 排障卡；修复 TOC Scrollspy 滞后、15 列宽表首列断词与吸顶、全图灯箱放大、Ch21 搜索占位符与离线 MathML 渲染。"
+      }
     },
     {
       "source": "content/posts/my-work-harbor/full-report.html",
@@ -525,7 +537,7 @@
     },
     {
       "source": "content/series/llm-posttraining/s02_rl_algorithms.html",
-      "sha256": "3e6e104feb57a195402fa1ff35a2ab2b6e9fe99d84d71a79875e3b44abab79f8",
+      "sha256": "eeb3c6b304d4cb12b94f03840e0e1f76136acd13f78d24cd1ce8b563dbdd2b7e",
       "formula_revision": "先呈现核心公式、符号与直观解释，再进入推导与算例。",
       "clipping_example_20261129": {
         "sha256_before": "bdb7cf92985c89cac8d895c7977abb3f115876e28cfb3aab5d1de736bffb934e",
@@ -540,7 +552,11 @@
         "reason": "Split the GSPO/CISPO notation paragraph by candidate indices and algorithm roles, retaining every word and mathematical substring. Replace only the old fixed-width 825px outer baseline canvas with a fluid canvas so the generated per-figure scroll area owns enlargement and keeps the caption/button in the text column. Preserve baseline-diagram-scroll, all six diagram markers, formulas, derivations, numerical examples and citations."
       },
       "reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：补齐同prompt四候选从reward/std、固定优势、current/old ratio、正负clip到loss与logit梯度的连续算例，注明单token、KL=0及条件。 更新与状态链路复查：展开GAE两决策的TD、优势、固定lambda-return目标、actor/critic损失；独立控制bootstrap和片段递推，比较误标terminal后的符号。 图示补充审阅：Make value bootstrap and next-advantage continuation visually independent without replacing any formula, table or numerical example.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta、\\tau、p(h_0)、p_\\theta(\\tau)、t=0,\\ldots,T-1、\\gamma\\in[0,1]），公式、标题、锚点与引用未改。 2026-11-18推导补充续接（T1/T2正文、T3凭据）：先给RL问题定义、分层符号与交互/训练分支图，再补REINFORCE、reward-to-go、baseline就地证明、critic MSE与梯度方差、有限片段GAE、PPO换测度/正负分段、RLOO独立性和有限组关系；保留旧锚点、教学图、完整算例、配方与诊断。T3不再编辑s02，按交付SHA接续，独立数学与当前构建/浏览器验收另做。 2026-11-18 T6独立复核索引修复：仅将#gae-boundary-example表头b_1,c_1的hidden label由“第一步的 b、c 标志”改为“第二步（t=1）的 b、c 标志”；所有公式、可见图、数值与数学推导不变；对照T6前四文件副本记录精确差异，新SHA的独立数学复验及T5构建/浏览器验收另做。 2026-11-18 T7界面修复T5-VIS-01：仅在#baseline-proof之后的READING:RL-DIAGRAM:1原marker外新增#baseline-diagram-scroll可聚焦滚动区、825px内层、局部直子级SVG样式和可见滚动提示；覆盖原SVG inline 660px上限，按660:260等比例显示825x325，最小10.5字号预期变为13.125px；原marker、figure/caption装配、全部数学正文、原ID、引用与其他图保持。对照T7前四文件副本撤去新增层后整source字节相等；本轮不构建或运行浏览器，390/768/1440实际图内滚动、可读性和页无溢出由独立T5复验。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。 后训练算法：串联章内学习路径，将 actor/critic 损失分行，加上三种比率处理图和损失归约算例表，移除重复符号说明。",
-      "prior_reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。"
+      "prior_reason": "逐页审阅：PG、baseline、GAE/PPO、RLOO/GRPO、各变体、六论文配方、追问与诊断全部审阅。原理与算例：score-function、reward-to-go、baseline 零均值；GAE/terminal；PPO 分段；组优势。精简与证据：修 GiGPO 跨 prompt、固定G/epochs、clip+KL绝对化；六原SVG作带边界的教学图，12追问与论文数值保留。",
+      "blog_phase4_details_pacing_20261216": {
+        "sha256_before": "3e6e104feb57a195402fa1ff35a2ab2b6e9fe99d84d71a79875e3b44abab79f8",
+        "reason": "Wrap extended GAE derivation, two-step worked boundary example, and PPO change-of-measure/piecewise clipping subsections in native details.posttraining-depth blocks while keeping core defining equations, branch overview, and QA review visible; all prose, formulas, figures, anchors and links remain byte-identical."
+      }
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
@@ -593,13 +609,17 @@
     },
     {
       "source": "content/series/llm-training-lifecycle/s05_training_methods_systems.html",
-      "sha256": "354fd79289cfa6dd2198584037f0b83aee84923354e88f73a6f5e473316e8523",
+      "sha256": "68770f98f6304e9fec8607b7f5592a37e7a3f5bfd413969c70a475ed38fb2e00",
       "mechanism_demo_20261129": {
         "sha256_before": "838cc3cc19bdfa55fc9cd719b34d5a899e84e4f005d24d739808ad53fcc56447",
         "reason": "Visualize the effect of the first B update on the local A gradient."
       },
       "reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：新增训练系统四层职责图，区分模型结构、优化器、并行状态布局与后训练编排；复用原有实现和固定版本框架地图。 分类与课程复查：完整保留AdamW/Muon推导；补四层训练架构、TorchTitan/MaxText固定源码、框架验收、roofline和nGPT整套配方证据。 完整算例与主题整合：Muon工业配方六项对照与逻辑矩阵、分布式切片、状态恢复接到polar推导后；保留原固定引用和适用边界。 计算链路补充审阅：把Muon摘要中的旧跨主题跳转改为本章工业配方，避免来回跳转。 图示补充审阅：Correct one misleading existing topology and add an ownership comparison. Keep LoRA formulas/examples, optimizer derivations, capacity numbers and process-group code unchanged.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（x,y、d_{\\rm in},d_{\\rm out}、W_0、A,B、r&gt;0、\\alpha），公式、标题、锚点与引用未改。 阅读目录：将问句式标题改为明确的机制、算例或比较名称。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
-      "prior_reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。"
+      "prior_reason": "逐页审阅：LoRA、AdamW/Muon、超参/算例、优化器证据、分片、batch、规划全部审阅。原理与算例：SGD→Momentum→Adam→AdamW；偏差修正；LoRA首步；polar反例；ZeRO/batch账本。精简与证据：论文效果与显存/FLOPs/带宽/通信分开；工业规划按需，未运行GPU配置明确标记。",
+      "blog_phase4_details_pacing_20261216": {
+        "sha256_before": "354fd79289cfa6dd2198584037f0b83aee84923354e88f73a6f5e473316e8523",
+        "reason": "Wrap step-by-step SGD-to-AdamW derivation, optimizer cost ledger, and paper efficiency/framework checklist subsections in native details.course-detail blocks while keeping overview equations, Muon landscape, and core diagnostics visible; all prose, formulas, tables, anchors and links remain byte-identical."
+      }
     },
     {
       "source": "content/series/agent-data-benchmarks/s03_scientific_task_family.html",

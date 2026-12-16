@@ -357,6 +357,7 @@ b^\ast
 
 <p>PPO 用采样策略 <code>πold</code> 的 rollout 更新 <code>πθ</code>，critic 估计未来回报。GAE 将不同长度的 TD residual 混合，在价值误差与采样方差之间取舍。<a href="index.html#ref-1">[1]</a> <a href="index.html#ref-2">[2]</a></p>
 <p>完整 MC 不用 value 代替未来奖励，往往方差较大；TD 用冻结下一 value 替代尚未采样的后续，可能降低采样波动，但引入 bootstrap 误差。下面统一简记 \(V(h)=V_{\rm rollout}(h)\)，是生成估计时冻结的近似值，不是当前更新中的 \(V_\phi\)，也不自动等于真实 \(V^\pi\)。</p>
+<details class="posttraining-depth"><summary>展开 GAE 推导：n-step 回报、相邻抵消与有限片段收齐</summary>
 <h3 id="gae-nstep-bootstrap">先看 n-step 回报替换了哪段未来</h3>
 <p>从当前步 \(t\) 起，到第一个真实终止或收集片段边界还有 \(L\ge1\) 个决策；不跨真实终止。对 \(n=1,\ldots,L\)，前 \(n\) 步用真实采样奖励，其后接冻结 value：</p>
 <div class="reading-math" role="math" aria-label="n-step bootstrap 回报与优势估计">\[
@@ -418,6 +419,8 @@ A_t^{(n)}&=G_t^{(n)}-V(h_t).
 \hat A_t=\delta_t+\gamma\lambda(1-d_t)\hat A_{t+1}.
 \]</div>
 <p>真实终止用 \(1-d_t=0\) 切断下一 value 与下一优势；收集暂停则须分别控制两路，见下方 \(b_t,c_t\) 开关。\(\lambda=0\) 只用一步 TD，\(\lambda=1\) 用片段内最长回报减 baseline：走到真实终止时是 MC，暂停时仍含端点 value。无限时域且收敛时才可使用无限几何混合；本章算例使用上面的有限公式。GAE 的 value 误差与 MC baseline 误差不是同一种替换，不能从<a href="#baseline-proof">baseline 零均值证明</a>推出任意近似 GAE 无偏。<a href="index.html#ref-2">[2]</a></p>
+</details>
+<details class="posttraining-depth"><summary>展开两步完整算例：reward → TD → advantage → actor/critic 与终止边界</summary>
 <h3 id="gae-full-example">两步完整算例：reward → TD → advantage → actor / critic</h3>
 <p><strong>输入：</strong>两个可控决策 \(t=0,1\)，\(\gamma=1,\lambda=0.5\)，reward=[0,1]，采样时 value=[0.4,0.6,0]，第二步真实终止。工具观察只是下一决策的历史，不另当作策略动作。末端 \(\hat A_2=0\)，从后向前递推：</p>
 <p>表中的 \(\hat V_t\) 是固定 critic 回归目标，定义为采样时价值 \(V_{\rm rollout}(h_t)\) 加固定优势 \(\hat A_t\)，不是当前 critic 自己产生的新标签。</p>
@@ -450,6 +453,8 @@ A_t^{(n)}&=G_t^{(n)}-V(h_t).
 </ol>
 <p class="mechanism-note">图中的暂停采用上表“不拼接续段”的处理。若续段被合法拼接，须重新确定 c；b=1 还要求下一状态 value 有效。b/c 是本文教学开关，不是框架字段名。</p>
 </figure>
+</details>
+<details class="posttraining-depth"><summary>展开 PPO 概率比换测度推导与优势符号裁剪分段分析</summary>
 <h3 id="ppo-ratio">行为策略样本的复用与重要性比率</h3>
 <!-- READING:RL-DIAGRAM:4 -->
 <!-- READING:RL-DIAGRAM:5 -->
@@ -510,6 +515,7 @@ A\max(\rho,1-\epsilon_{\rm low}),&A&lt;0.
 <tr><td>1.3</td><td>1.2，平坦</td><td>−1.3，保留梯度</td></tr></tbody></table>
 <p><strong>clip限制继续奖励某个方向，不能保证KL上界。</strong>未采样动作、状态分布和多次参数更新仍会改变。reference KL、entropy项与critic loss另行定义，不由PPO这个名字自动决定。</p>
 <p><code>λ</code> 越小越依赖局部 value，越大越接近 Monte Carlo 回报；并非越大总是越好。critic 数据、更新频率和任务分布决定估计质量。Actor、critic、reference 和 reward model 是逻辑角色，是否各占一份模型或共享 backbone，由框架实现决定。</p>
+</details>
 <div class="course-review"><p><strong>追问：baseline为什么不改变期望？</strong>历史固定时，baseline 乘 \(\nabla\sum_a\pi(a\mid h)=0\)；它须满足当前动作的统计独立条件，且在 actor 权重中停止梯度，后者不能替代前者。完整条件见<a href="#baseline-proof">baseline 证明</a>。</p><p><strong>追问：PPO区间外都没梯度吗？</strong>只截住正优势的上越界和负优势的下越界；反方向仍有梯度，clip也不是KL约束证明。</p></div>
 <p>多轮 Agent 的 value 位置也要明确：是在动作前、生成 token 内还是回合后估值；tool observation 可以改变状态，但它的随机反馈不应被当成策略生成 token 逐个施加动作梯度。</p>
 </section>

@@ -7,7 +7,31 @@
   adapt();
   mobile.addEventListener('change', adapt);
   toc.addEventListener('click', event => {
-    if (event.target.closest('a') && mobile.matches) toc.open = false;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const id = decodeURIComponent(link.getAttribute('href').slice(1));
+    const target = document.getElementById(id);
+    if (target) {
+      let cur = target;
+      while (cur) {
+        if (cur.tagName === 'DETAILS') cur.open = true;
+        cur = cur.parentElement;
+      }
+      const ext = target.querySelector(':scope > details.course-extension');
+      if (ext) ext.open = true;
+    }
+    if (mobile.matches) toc.open = false;
+  });
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.chapter-jumps a[href^="#"]');
+    if (!link) return;
+    const id = decodeURIComponent(link.getAttribute('href').slice(1));
+    const target = document.getElementById(id);
+    let cur = target;
+    while (cur) {
+      if (cur.tagName === 'DETAILS') cur.open = true;
+      cur = cur.parentElement;
+    }
   });
 
   const chapters = [...document.querySelectorAll('.course-body > .course-chapter[id]')];
@@ -58,6 +82,25 @@
         }
       });
     }
+  }
+
+  // Per-chapter one-click expand/collapse for foldable derivations and details.
+  for (const ch of chapters) {
+    const btn = ch.querySelector('.chapter-fold-btn[data-chapter-folds]');
+    if (!btn) continue;
+    const items = [...ch.querySelectorAll('details:not([data-reading-history]):not(.course-extension)')];
+    if (!items.length) continue;
+    const ext = ch.querySelector(':scope > details.course-extension');
+    const initial = new Map(items.map(d => [d, d.open]));
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const openAll = btn.dataset.chapterFolds !== 'true';
+      btn.dataset.chapterFolds = String(openAll);
+      btn.setAttribute('aria-pressed', String(openAll));
+      btn.textContent = openAll ? '收起本章扩展' : `展开本章 ${items.length} 处扩展`;
+      if (openAll && ext) ext.open = true;
+      for (const d of items) d.open = openAll ? true : Boolean(initial.get(d));
+    });
   }
 
   if (!chapters.length) return;

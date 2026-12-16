@@ -138,3 +138,6 @@
 .reading-project-pills a:hover{background:#e8f1ed;border-color:#0f766e;color:#0f766e}
 .reading-project-pills .reading-project-full{background:#e8f1ed;border-color:#9fc6bc;color:#0f766e;font-weight:600}
 .reading-content .citation-source-links{margin:10px 0 16px;padding:7px 12px;background:#efede6;border-left:3px solid #9eb5ad;border-radius:0 4px 4px 0;color:#4f5659;font-size:.86rem !important;line-height:1.65 !important}
+.reading-review-tools{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.reading-fold-toggle{padding:6px 13px;font-family:Sora,"PingFang SC",sans-serif;font-size:12.5px;color:#172d35;background:#fff;border:1px solid #b8c8c0;border-radius:999px;cursor:pointer}
+.reading-fold-toggle:hover,.reading-fold-toggle[aria-pressed="true"]{background:#e8f1ed;border-color:#0f766e;color:#0f766e;font-weight:600}

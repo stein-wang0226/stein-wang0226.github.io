@@ -10,12 +10,31 @@ from render import rel, route_path
 
 START = "<!-- READING:FRAGMENT:START -->"
 END = "<!-- READING:FRAGMENT:END -->"
+CHAPTER_GROUPS = {
+    "main": "主线",
+    "extension": "研究扩展",
+    "prerequisite": "按需先修",
+    "reference": "行业参考",
+}
 
 
 def focus_pairs(child):
     raw = child.get("toc_focus") or []
     return [(item["anchor"], item["label"]) if isinstance(item, dict) else tuple(item)
             for item in raw]
+
+
+def fragment_metrics(raw_html):
+    """Estimate visible/folded character counts, tables and foldables without mutating DOM."""
+    cleaned = re.sub(r"<(?:script|style|svg)\b[^>]*>.*?</(?:script|style|svg)>", "", raw_html, flags=re.S | re.I)
+    tables = len(re.findall(r"<table\b", cleaned, re.I))
+    foldables = len(re.findall(r"<details\b(?![^>]*data-reading-history)", cleaned, re.I))
+    # Approximate folded characters inside non-open details blocks.
+    folded_chunks = re.findall(r"<details\b(?![^>]*\bopen\b)[^>]*>(.*?)</details>", cleaned, flags=re.S | re.I)
+    folded_chars = sum(len(re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", chunk))) for chunk in folded_chunks)
+    total_chars = len(re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", cleaned)))
+    visible_chars = max(0, total_chars - folded_chars)
+    return visible_chars, folded_chars, foldables, tables
 
 
 def parent_of(entry, by_id):
@@ -266,11 +285,42 @@ def render_fragment(root, entry, output_url, by_id, site_url=""):
     aliases = "".join(f'<span class="reading-anchor" id="{prefix}{html.escape(i, quote=True)}"></span>'
                       for i in doc.aliases)
     title = short_title(entry)
+    visible_chars, folded_chars, foldables, tables = fragment_metrics(body)
+    group_key = entry.get("chapter_group", "main")
+    group_label = CHAPTER_GROUPS.get(group_key, "主线")
+    is_extension = group_key in {"prerequisite", "extension", "reference"}
+    est_chars = (visible_chars + folded_chars) if is_extension else visible_chars
+    read_mins = max(1, round(est_chars / 480))
+    meta_bits = [f'<span class="chapter-badge chapter-badge-{html.escape(group_key, quote=True)}">{group_label}</span>',
+                 f'<span>{"展开后" if is_extension else "正文"}约 {read_mins} 分钟</span>']
+    if tables:
+        meta_bits.append(f'<span>{tables} 张表</span>')
+    if foldables:
+        meta_bits.append(f'<span>{foldables} 处可展开扩展</span>')
+        meta_bits.append(
+            f'<button type="button" class="chapter-fold-btn" data-chapter-folds="false" '
+            f'aria-pressed="false" hidden>展开本章 {foldables} 处扩展</button>'
+        )
+    summary_html = (f'<p class="chapter-summary">{html.escape(entry["summary"])}</p>'
+                    if entry.get("summary") else "")
+    focus = focus_pairs(entry)
+    jumps_html = ""
+    if focus:
+        pills = "".join(
+            f'<a href="#{entry["id"]}--{html.escape(anchor, quote=True)}">{html.escape(label)}</a>'
+            for anchor, label in focus
+        )
+        jumps_html = f'<div class="chapter-jumps" aria-label="本章重点速达"><span>本章重点：</span>{pills}</div>'
+    lead = (f'<div class="chapter-lead"><div class="chapter-lead-meta">{"".join(meta_bits)}</div>'
+            f'{summary_html}{jumps_html}</div>')
     content = aliases + body
-    if entry.get("chapter_group") in {"prerequisite", "extension", "reference"}:
-        content = '<details class="course-extension"><summary>展开本节推导与参考</summary>' + content + "</details>"
+    if is_extension:
+        tbl_note = f" · {tables} 张表" if tables else ""
+        content = (f'<details class="course-extension">'
+                   f'<summary>展开本章完整内容（{group_label} · 约 {read_mins} 分钟{tbl_note}）</summary>'
+                   + content + "</details>")
     return (f'<section class="course-chapter" id="{entry["id"]}" tabindex="-1">'
-            f'<h2>{entry["order"]}. {title}</h2>{content}</section>')
+            f'<h2>{entry["order"]}. {title}</h2>{lead}{content}</section>')
 
 
 def anchors(root, entry, entries):
@@ -355,13 +405,22 @@ def decorate_course(ctx, entry, text):
                       if i not in present and i != "site-main")
     topic_label = next(t["label"] for t in ctx.site["topics"] if t["id"] == entry["topic"])
     form_label = next(t["label"] for t in ctx.site["types"] if t["id"] == entry["type"])
+    main_cnt = sum(1 for c in children if c.get("chapter_group", "main") == "main")
+    ext_cnt = len(children) - main_cnt
+    chapter_desc = (f"{main_cnt} 章主线 + {ext_cnt} 章按需扩展" if ext_cnt
+                    else f"{len(children)} 个连续章节")
+    vis_total = 0
+    for c in children:
+        if c.get("chapter_group", "main") == "main":
+            vis_total += fragment_metrics(fragment(ctx.root, c))[0]
+    total_mins = max(1, round(vis_total / 480))
     intro = (f'<header class="reading-intro reading-course-intro" id="site-main" tabindex="-1">'
              f'<p class="reading-path"><a href="{ctx.rel(path, "/blog/")}">博客与笔记</a> / '
              f'<a href="{ctx.rel(path, "/blog/")}#learning-paths">完整学习主线</a> / '
              f'<a href="{ctx.rel(path, "/blog/")}?topic={html.escape(entry["topic"], quote=True)}">{html.escape(topic_label)}</a></p>'
              f'<h1>{html.escape(entry["title"])}</h1><p>{html.escape(entry["summary"])}</p>'
              f'<p class="reading-meta">{html.escape(topic_label)} · {html.escape(form_label)} · '
-             f'{len(children)} 个连续章节 · {html.escape(entry["updated"] or "更新时间待确认")}</p></header>')
+             f'{chapter_desc} · 主线正文约 {total_mins} 分钟 · {html.escape(entry["updated"] or "更新时间待确认")}</p></header>')
     main_route = ctx.site.get("learning_paths", [{}])[0].get("stages", [])
     ids = [n["entry"] for n in main_route]
     navigation = []

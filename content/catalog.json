@@ -165,7 +165,7 @@
       "reading_revision": "learning-20261115",
       "kind": "post",
       "title": "Holon 完整研究报告",
-      "summary": "21 节展开 MoT、监督、token 配比、预算迁移与分轴评测；原图与固定版本实验保留，长证据按需查看，原件可下载。",
+      "summary": "21 节展开 MoT 架构、全阶段训练总表、11 张 Scaling/稳定性实证图、代表模型成绩单、结构模态与后训练探索；原图可放大，长证据按需展开，原件可下载。",
       "source": "content/posts/my-work-holon/full-report.html",
       "url": "/my-work/holon/full-report.html",
       "topic": "multimodal",
@@ -178,7 +178,7 @@
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
-      "updated": "2026-11-14",
+      "updated": "2026-12-16",
       "updated_source": null,
       "series": null,
       "order": null,
@@ -680,7 +680,13 @@
         "llm-research-map-2026",
         "agent-data-benchmarks",
         "agent-harness-guide"
-      ]
+      ],
+      "toc_groups": {
+        "posttraining-supervision": "示范与偏好起点",
+        "posttraining-algorithms": "强化学习与在策略蒸馏",
+        "posttraining-rewards": "奖励信用与异步系统",
+        "posttraining-cases": "任务案例与前沿扩展"
+      }
     },
     {
       "id": "posttraining-supervision",
@@ -1222,7 +1228,8 @@
       "toc_groups": {
         "architecture-transformer": "模型基础与完整算例",
         "architecture-attention": "核心模块与状态",
-        "architecture-comparison": "架构比较与案例"
+        "architecture-comparison": "架构比较",
+        "research-architecture-training": "前沿架构扩展（按需展开）"
       }
     },
     {
@@ -1768,7 +1775,8 @@
           "anchor": "reading-section-6",
           "label": "榜单审计"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-agentic-rl",
@@ -1819,7 +1827,8 @@
           "anchor": "reading-section-8",
           "label": "异步偏差"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-base-architecture",
@@ -1870,7 +1879,8 @@
           "anchor": "reading-section-10",
           "label": "Replay 边界"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-inference-diffusion",
@@ -1920,7 +1930,8 @@
           "anchor": "course-heading-1",
           "label": "并发退化"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-agent-frontiers",
@@ -1973,7 +1984,8 @@
           "anchor": "reading-section-6",
           "label": "并行资源账本"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-architecture-landscape",
@@ -2041,7 +2053,8 @@
           "anchor": "reading-section-16",
           "label": "比较协议"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "research-architecture-training",
@@ -2102,7 +2115,8 @@
           "anchor": "recurrent-depth",
           "label": "递归深度"
         }
-      ]
+      ],
+      "chapter_group": "extension"
     },
     {
       "id": "llm-training-lifecycle",
@@ -2140,7 +2154,11 @@
         "agentic-rl-guide",
         "distributed-training-guide",
         "agent-harness-guide"
-      ]
+      ],
+      "toc_groups": {
+        "llm-training-pretraining": "四阶段交接主线",
+        "training-methods-systems": "优化器与训练系统"
+      }
     },
     {
       "id": "llm-training-pretraining",
@@ -2455,7 +2473,12 @@
         "research-inference-diffusion",
         "transformer-decoder-flow",
         "llm-frontier-2026"
-      ]
+      ],
+      "toc_groups": {
+        "dlm-overview": "核心范式与语言扩散",
+        "dlm-elbo-rl": "训练、算力与综合比较",
+        "dlm-loop-transformer": "研究扩展与先修推导（按需展开）"
+      }
     },
     {
       "id": "transformer-decoder-flow",

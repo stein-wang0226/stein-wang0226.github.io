@@ -95,6 +95,7 @@ U\approx\operatorname{polar}(M'),\quad W'=W-\eta\operatorname{scale}(U),\\
 <p>矩阵被 TP/FSDP 切片后，独立对每块做 polar 一般不等于整矩阵更新再切片。研究方案应冻结 optimizer 的逻辑矩阵、通信、参数分组和精度，再比较 AdamW / Muon；否则“优化器收益”混入了重计算、并行和更新预算差异。</p>
 <div class="callout"><strong>优化器阅读路线：</strong><a href="#adamw-derivation">SGD → Momentum → Adam → AdamW</a> → <a href="#adamw-example">两步数值例子</a> → <a href="#optimizer-landscape">方法与适用条件</a> → <a href="#optimizer-cost">显存与 FLOPs 账本</a> → <a href="#optimizer-evidence">原论文效率对照</a> → <a href="#optimizer-recipe">训练框架中的落地检查</a>。原理、规格推导与作者实验分别注明；没有统一条件下的实测排名。</div>
 
+<details class="course-detail"><summary>展开 SGD → Momentum → Adam → AdamW 逐步推导、超参数与两步复算算例</summary>
 <h3 id="adamw-derivation">从 SGD 到 AdamW：方向、尺度与衰减逐步分开</h3>
 <p>设待训练参数为 θ，当前 minibatch 的平均损失为 L<sub>t</sub>，g<sub>t</sub> = ∇L<sub>t</sub>(θ<sub>t−1</sub>)。以下向量乘除与平方均逐坐标进行；一次 t 指一次真正的 optimizer update。梯度累积的多个 microbatch 共同形成这次 g<sub>t</sub>，不各自推进动量和偏差修正。来源：<a href="https://arxiv.org/abs/1412.6980v9">Adam 原论文</a>、<a href="#ref-adamw">AdamW 原论文 [3]</a>与<a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html">PyTorch AdamW 算法与 API</a>。</p>
 <figure><div class="flow" aria-label="SGD到AdamW的方法关系">
@@ -200,6 +201,7 @@ for t, g in enumerate((2.0, -1.0), start=1):
     print(t, mh, vh, direction, adam, adamw)</code></pre>
 <p class="note">这是公式复算代码，不含 autograd、参数分组、混合精度或分布式逻辑。</p>
 </details>
+</details>
 
 <h3 id="optimizer-landscape">业界与研究路线：优化方向、减少状态、改善矩阵几何</h3>
 <h4 id="muon-mechanism">Muon：把矩阵动量的奇异值尺度和方向分开</h4>
@@ -240,6 +242,7 @@ M=\begin{bmatrix}3&amp;0\\0&amp;1\end{bmatrix}
 <p><a href="https://arxiv.org/abs/2607.19058v2">SkewAdam（2026-08-13，v2）</a>按MoE骨干、专家、router分配不同状态；作者6.78B MoE、82M token短程实验报告状态50.6→1.29GB、峰值81.4→31.3GB。v2消融明确：分层主要买到显存收益，不能把全部困惑度改进归因于分层。<strong>两项为作者报告、尚未在本文复现，也不作为成熟万亿token工业配方。</strong></p>
 </details>
 
+<details class="course-detail"><summary>展开优化器成本账本：FP32 状态容量、带宽与 Muon 矩阵乘法 FLOPs</summary>
 <h3 id="optimizer-cost">成本账本：显存、FLOPs、带宽与通信分别计算</h3>
 <p>下面是<strong>根据状态形状推导的逻辑容量</strong>，不是实测峰值。令一个矩阵W∈R<sup>p×q</sup>、n=pq，持久浮点状态统一按FP32计，每元素4 bytes；不含权重、梯度、master、激活、临时buffer和分片。小张量例外、dtype、blocking与具体实现会改变容量。</p>
 <p>表中 \(b\) 是 Adam-mini 的结构块数，\(r\) 是单侧低秩投影宽度，\(f\) 是 SOAP 分解刷新周期（更新步），\(k\) 是 Muon 近似迭代数；它们各自属于不同算法。后面容量式 \(N\) 是全部可训练参数元素数，\(\rho\in[0,1]\) 是其中使用单份 Muon 动量的参数比例，\(M_{\rm AdamW},M_{\rm one}\) 是权重/梯度/master/状态合计静态字节，\(M_{\rm optimizer}\) 只计优化器状态。</p>
@@ -285,7 +288,9 @@ F_{k}&amp;\approx k(4a^2b+2a^3).
 <p>推导依据<a href="https://arxiv.org/html/2502.16982v1#S2.SS1">Muon论文的Newton–Schulz多项式</a>；实际实现可能采用不同乘法安排、迭代数、精度或分块。TFLOPs高不一定墙钟更慢，因为GEMM可利用Tensor Core；AdamW运算少也可能被状态读写拖慢。要测 optimizer step 时间、显存峰值、通信字节、整步时间与有效训练吞吐，不能从公式推出固定耗时倍率。</p>
 <p>对单个dense线性层，B个输入token的前向加两次反向主GEMM约6Bpq FLOPs，便于与这层的optimizer开销对比；这不是整个Transformer的精确6ND公式，Attention、激活重计算、MoE路由和其他算子需另计。梯度累积让同一次更新处理更多token，optimizer占比可能下降；缩小microbatch引发的重计算和通信则可能让真实开销上升。</p>
 <p class="note">同一规格算例：8192方阵、5轮时，NS主GEMM与该层前向/反向主GEMM之比约为5×8192/B。B=65,536时约62.5%，B=524,288时约7.81%。B指这次逻辑更新实际用于该矩阵的token总量，而非microbatch大小；这两个比例为运算量推导，不是实测训练时间占比。</p>
+</details>
 
+<details class="course-detail"><summary>展开论文性能效率对照表与训练框架接入核对清单</summary>
 <h3 id="optimizer-evidence">性能与效率对照：保留实验条件和反例</h3>
 <p><strong>下表均为单篇作者报告，不是本文实测。</strong>指标包括同等loss所需FLOPs、目标质量墙钟时间、吞吐与状态容量，它们的分母不同，不能合成一个“快几倍”排名。跨论文模型、数据、batch、硬件和超参数搜索均不相同。</p>
 <p class="note">研究观察中的GB与论文倍率按原文标记保留；本章容量算例则明确使用bytes/MiB。达到目标质量的时间还受评测频率、调度与质量阈值影响。</p>
@@ -317,6 +322,7 @@ F_{k}&amp;\approx k(4a^2b+2a^3).
 <tr><td>激活 / 长上下文</td><td>重计算粒度、序列长度、有效目标与 packing</td><td>把激活 OOM 归因于 optimizer，然后盲目减学习率</td></tr>
 </tbody></table></div>
 <p>本文分析：新架构的稳定性应分解为残差传播、QK尺度、路由负载、数值范围和参数更新五个对象。loss下降只能说明当前目标被优化；通用能力回放与 held-out 任务必须独立评测。</p>
+</details>
 </section>
 <section id="stability">
 <h2>训练诊断与恢复：保存能解释异常的状态</h2>

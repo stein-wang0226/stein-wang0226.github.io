@@ -24,7 +24,22 @@
 .reading-content .course-toc[data-toc-compact="true"] li[data-chapter]:not(.is-active):not(:focus-within) .course-focus { display:none; }
 .reading-content .course-body { min-width:0; }
 .reading-content .course-chapter { border-top:2px solid #cfc8be; padding-top:28px; margin-bottom:64px; scroll-margin-top:24px; }
-.reading-content .course-chapter > h2 { font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif; font-size:1.72rem; line-height:1.42; letter-spacing:-.02em; margin:0 0 22px; color:#0a0a12; }
+.reading-content .course-chapter > h2 { font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif; font-size:1.72rem; line-height:1.42; letter-spacing:-.02em; margin:0 0 14px; color:#0a0a12; }
+.reading-content .chapter-lead { margin:0 0 24px; padding:14px 18px; background:#fcfbf8; border:1px solid #dcd8d0; border-left:3px solid #0f766e; border-radius:0 6px 6px 0; font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif; }
+.reading-content .chapter-lead-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:.78rem; color:#526066; margin-bottom:8px; }
+.reading-content .chapter-fold-btn { margin-left:auto; padding:3px 10px; font-family:inherit; font-size:.75rem; line-height:1.45; color:#0f766e; background:#fff; border:1px solid #9fc6bc; border-radius:999px; cursor:pointer; }
+.reading-content .chapter-fold-btn:hover,
+.reading-content .chapter-fold-btn[aria-pressed="true"] { background:#e8f1ed; border-color:#0f766e; font-weight:600; }
+.reading-content .chapter-badge { padding:2px 8px; border-radius:999px; font-weight:600; font-size:.74rem; }
+.reading-content .chapter-badge-main { background:#e8f1ed; color:#0f766e; }
+.reading-content .chapter-badge-extension,
+.reading-content .chapter-badge-prerequisite,
+.reading-content .chapter-badge-reference { background:#f3ead8; color:#7c4d0f; }
+.reading-content .chapter-summary { margin:0 0 10px; font-size:.9rem; line-height:1.7; color:#334155; }
+.reading-content .chapter-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.78rem; }
+.reading-content .chapter-jumps > span { color:#526066; font-weight:600; }
+.reading-content .chapter-jumps a { padding:2px 9px; background:#fff; border:1px solid #d6d3cd; border-radius:999px; color:#172d35; text-decoration:none; line-height:1.5; }
+.reading-content .chapter-jumps a:hover { border-color:#0f766e; color:#0f766e; background:#e8f1ed; }
 .reading-content .course-chapter h3 { font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif; font-size:1.32rem; margin:34px 0 14px; line-height:1.5; color:#111827; }
 .reading-content .course-chapter h4 { font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif; font-size:1.1rem; margin:24px 0 10px; line-height:1.55; color:#172d35; }
 .reading-content .course-chapter p, .reading-content .course-chapter li { line-height:1.9; }

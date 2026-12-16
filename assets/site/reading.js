@@ -19,6 +19,29 @@
   }
   window.addEventListener('hashchange', reveal);
   reveal();
+  // One-click rapid-review fold toggle on standalone posts with multiple details.
+  if (!document.querySelector('.course-toc')) {
+    const intro = document.querySelector('.reading-intro');
+    const foldables = [...document.querySelectorAll('.reading-content details:not([data-reading-history])')];
+    if (intro && foldables.length >= 3) {
+      const initialOpen = new Map(foldables.map(d => [d, d.open]));
+      const bar = document.createElement('div');
+      bar.className = 'reading-review-tools';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'reading-fold-toggle';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = `展开本页全部折叠内容（${foldables.length} 处）`;
+      btn.addEventListener('click', () => {
+        const openAll = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(openAll));
+        btn.textContent = openAll ? '恢复默认折叠状态' : `展开本页全部折叠内容（${foldables.length} 处）`;
+        for (const d of foldables) d.open = openAll ? true : Boolean(initialOpen.get(d));
+      });
+      bar.append(btn);
+      intro.append(bar);
+    }
+  }
   // Dense research plots keep their aspect ratio and offer a larger view.
   const selectors = '.work-mechanism svg, [data-reading-inline-zoom] svg' + (document.querySelector('[data-reading-plot-zoom]')
     ? ', .work-original-report figure img, .work-original-report .diagram svg' : '');

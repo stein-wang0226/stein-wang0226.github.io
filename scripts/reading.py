@@ -138,11 +138,15 @@ def decorate(ctx, entry, text):
     # The frozen historical document keeps its own h1; the shell is a label.
     intro_title = (f'<p class="reading-original-title">{esc(entry["title"])}</p>'
                    if entry["status"] == "archived" else f'<h1>{esc(entry["title"])}</h1>')
+    from course import fragment_metrics
+    body_for_metrics = re.search(r"<body\b[^>]*>(.*)</body>", text, re.S | re.I)
+    vis_chars = fragment_metrics(body_for_metrics[1])[0] if body_for_metrics else 0
+    read_mins = max(1, round(vis_chars / 480))
     intro = (f'<section class="reading-intro" id="{intro_id}" tabindex="-1" aria-label="文章信息">'
              f'<p class="reading-path"><a href="{ctx.rel(path, "/blog/")}">博客与笔记</a> / '
              f'<a href="{ctx.rel(path, "/blog/")}?topic={esc(entry["topic"])}">{esc(topic)}</a></p>'
              f'{intro_title}<p>{esc(entry["summary"])}</p>'
-             f'<p class="reading-meta">{esc(topic)} · {esc(form)} · '
+             f'<p class="reading-meta">{esc(topic)} · {esc(form)} · 正文约 {read_mins} 分钟 · '
              f'{esc(entry["updated"] or "更新时间待确认")} · {review}</p>')
     if entry.get("prerequisites"):
         intro += '<div class="reading-prerequisites"><strong>先修与按需复习</strong><ul>' + "".join(
