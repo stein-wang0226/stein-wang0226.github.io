@@ -130,3 +130,11 @@
 .reading-content .algorithm-formula>strong{color:#115e56;font-size:1.06em}
 .reading-content .algorithm-formula p{margin:.5rem 0}
 .reading-content .algorithm-formula .reading-math{margin:.5rem 0;padding:.65rem;overflow-x:auto;background:#fff;border-radius:4px}
+.reading-project-nav{margin:16px 0 6px;padding:14px 16px;background:#fff;border:1px solid #c9d6d0;border-left:4px solid #0f766e;border-radius:4px}
+.reading-project-nav .reading-project-pipeline{margin:0 0 10px;font-size:13.5px;line-height:1.65;color:#172d35}
+.reading-project-pills{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12.5px}
+.reading-project-pills>span{color:#526066;font-weight:600}
+.reading-project-pills a{padding:3px 10px;background:#f4f3ee;border:1px solid #d6d3cd;border-radius:999px;color:#172d35;text-decoration:none;line-height:1.5}
+.reading-project-pills a:hover{background:#e8f1ed;border-color:#0f766e;color:#0f766e}
+.reading-project-pills .reading-project-full{background:#e8f1ed;border-color:#9fc6bc;color:#0f766e;font-weight:600}
+.reading-content .citation-source-links{margin:10px 0 16px;padding:7px 12px;background:#efede6;border-left:3px solid #9eb5ad;border-radius:0 4px 4px 0;color:#4f5659;font-size:.86rem !important;line-height:1.65 !important}

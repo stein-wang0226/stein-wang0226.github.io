@@ -66,10 +66,30 @@
       "label": "RL 从详细推导到训练实践",
       "summary": "先读原有详细 RL 手册的符号、推导与图解，再看现代 RLVR 配方、Agent 信用分配和 OPD。",
       "stages": [
-        {"entry": "rl-interview-guide", "anchor": "pg-to-ppo", "question": "策略梯度怎样走到 PPO？", "output": "逐项公式、直觉与原有推导图"},
-        {"entry": "posttraining-algorithms", "anchor": "rloo-grpo", "question": "GRPO 怎样采样、比较和更新？", "output": "数值例子、论文配方与训练诊断"},
-        {"entry": "posttraining-rewards", "anchor": "long-credit", "question": "多步任务的成败怎样归因？", "output": "过程信号、状态分组与信用分配"},
-        {"entry": "posttraining-opd", "anchor": "why-on-policy", "question": "教师怎样纠正学生的实际路径？", "output": "同状态评分、蒸馏梯度与独立验收"}
+        {
+          "entry": "rl-interview-guide",
+          "anchor": "pg-to-ppo",
+          "question": "策略梯度怎样走到 PPO？",
+          "output": "逐项公式、直觉与原有推导图"
+        },
+        {
+          "entry": "posttraining-algorithms",
+          "anchor": "rloo-grpo",
+          "question": "GRPO 怎样采样、比较和更新？",
+          "output": "数值例子、论文配方与训练诊断"
+        },
+        {
+          "entry": "posttraining-rewards",
+          "anchor": "long-credit",
+          "question": "多步任务的成败怎样归因？",
+          "output": "过程信号、状态分组与信用分配"
+        },
+        {
+          "entry": "posttraining-opd",
+          "anchor": "why-on-policy",
+          "question": "教师怎样纠正学生的实际路径？",
+          "output": "同状态评分、蒸馏梯度与独立验收"
+        }
       ]
     },
     {
@@ -78,11 +98,28 @@
       "label": "模型架构",
       "summary": "先学经典计算链路，再比较前沿模型改变了哪些模块。",
       "stages": [
-        {"entry": "llm-architecture", "label": "Transformer → Attention / KV → FFN / MoE → 残差 / 混合状态"},
-        {"entry": "transformer-decoder-flow", "anchor": "training-forward", "label": "完整前向算例：逐步张量 → 数值计算 → 缓存解码 → PyTorch"},
-        {"entry": "research-architecture-landscape", "anchor": "families", "label": "DeepSeek、Qwen、Kimi 等开源家族与固定版本"},
-        {"entry": "research-architecture-training", "label": "前沿机制：残差流、LatentMoE 与递归深度"},
-        {"entry": "dlm-survey", "label": "生成范式分支：扩散语言模型"}
+        {
+          "entry": "llm-architecture",
+          "label": "Transformer → Attention / KV → FFN / MoE → 残差 / 混合状态"
+        },
+        {
+          "entry": "transformer-decoder-flow",
+          "anchor": "training-forward",
+          "label": "完整前向算例：逐步张量 → 数值计算 → 缓存解码 → PyTorch"
+        },
+        {
+          "entry": "research-architecture-landscape",
+          "anchor": "families",
+          "label": "DeepSeek、Qwen、Kimi 等开源家族与固定版本"
+        },
+        {
+          "entry": "research-architecture-training",
+          "label": "前沿机制：残差流、LatentMoE 与递归深度"
+        },
+        {
+          "entry": "dlm-survey",
+          "label": "生成范式分支：扩散语言模型"
+        }
       ]
     },
     {
@@ -91,12 +128,35 @@
       "label": "训练",
       "summary": "阶段、目标、预算、参数更新与集群执行分层理解。",
       "stages": [
-        {"entry": "llm-training-lifecycle", "label": "Pretrain → Midtrain / CPT → Post-train：数据与目标交接"},
-        {"entry": "llm-training-pretraining", "anchor": "scaling-law", "label": "Scaling Law 推导与 scaling ladder 实验阶梯"},
-        {"entry": "training-methods-systems", "anchor": "adamw-derivation", "label": "优化器：SGD → AdamW → Muon；参数、显存与成本"},
-        {"entry": "training-methods-systems", "anchor": "training-stack", "label": "训练框架与系统：Megatron、FSDP / ZeRO、并行与恢复"},
-        {"entry": "posttraining-algorithms", "anchor": "paper-recipes", "label": "RLVR 算法、论文参数配方与诊断"},
-        {"entry": "posttraining-frameworks", "anchor": "framework-map", "label": "后训练框架：TRL、verl、slime、AReaL 等"}
+        {
+          "entry": "llm-training-lifecycle",
+          "label": "Pretrain → Midtrain / CPT → Post-train：数据与目标交接"
+        },
+        {
+          "entry": "llm-training-pretraining",
+          "anchor": "scaling-law",
+          "label": "Scaling Law 推导与 scaling ladder 实验阶梯"
+        },
+        {
+          "entry": "training-methods-systems",
+          "anchor": "adamw-derivation",
+          "label": "优化器：SGD → AdamW → Muon；参数、显存与成本"
+        },
+        {
+          "entry": "training-methods-systems",
+          "anchor": "training-stack",
+          "label": "训练框架与系统：Megatron、FSDP / ZeRO、并行与恢复"
+        },
+        {
+          "entry": "posttraining-algorithms",
+          "anchor": "paper-recipes",
+          "label": "RLVR 算法、论文参数配方与诊断"
+        },
+        {
+          "entry": "posttraining-frameworks",
+          "anchor": "framework-map",
+          "label": "后训练框架：TRL、verl、slime、AReaL 等"
+        }
       ]
     },
     {
@@ -105,11 +165,30 @@
       "label": "推理",
       "summary": "从一次请求的执行过程，读到调度、压缩与部署成本。",
       "stages": [
-        {"entry": "serving-runtime", "anchor": "phases", "label": "Prefill / decode、KV cache 与连续批处理"},
-        {"entry": "serving-runtime", "anchor": "implementation", "label": "框架与调度：vLLM、SGLang、分页与前缀复用"},
-        {"entry": "serving-parallel", "anchor": "precision", "label": "量化：权重、激活与 KV 的不同精度"},
-        {"entry": "serving-parallel", "anchor": "speculation", "label": "投机解码：接受概率、拒绝残差与加速条件"},
-        {"entry": "serving-capacity", "label": "并行部署、显存容量、延迟、吞吐与成功成本"}
+        {
+          "entry": "serving-runtime",
+          "anchor": "phases",
+          "label": "Prefill / decode、KV cache 与连续批处理"
+        },
+        {
+          "entry": "serving-runtime",
+          "anchor": "implementation",
+          "label": "框架与调度：vLLM、SGLang、分页与前缀复用"
+        },
+        {
+          "entry": "serving-parallel",
+          "anchor": "precision",
+          "label": "量化：权重、激活与 KV 的不同精度"
+        },
+        {
+          "entry": "serving-parallel",
+          "anchor": "speculation",
+          "label": "投机解码：接受概率、拒绝残差与加速条件"
+        },
+        {
+          "entry": "serving-capacity",
+          "label": "并行部署、显存容量、延迟、吞吐与成功成本"
+        }
       ]
     },
     {
@@ -118,11 +197,28 @@
       "label": "数据",
       "summary": "阶段决定需要什么数据；来源、切分与独立验证贯穿全程。",
       "stages": [
-        {"entry": "llm-training-pretraining", "anchor": "data", "label": "预训练：清洗、去重、混合采样、packing 与污染隔离"},
-        {"entry": "llm-training-midtraining", "anchor": "data", "label": "Midtraining：领域、仓库、长上下文与回放"},
-        {"entry": "posttraining-supervision", "label": "后训练：示范、偏好、拒绝采样与轨迹监督"},
-        {"entry": "agent-task-synthesis", "label": "Agentic task：环境 → 任务 → verifier → 轨迹 → 训练"},
-        {"entry": "agent-benchmark-map", "label": "独立评测：留出集、污染、成功率与失败分类"}
+        {
+          "entry": "llm-training-pretraining",
+          "anchor": "data",
+          "label": "预训练：清洗、去重、混合采样、packing 与污染隔离"
+        },
+        {
+          "entry": "llm-training-midtraining",
+          "anchor": "data",
+          "label": "Midtraining：领域、仓库、长上下文与回放"
+        },
+        {
+          "entry": "posttraining-supervision",
+          "label": "后训练：示范、偏好、拒绝采样与轨迹监督"
+        },
+        {
+          "entry": "agent-task-synthesis",
+          "label": "Agentic task：环境 → 任务 → verifier → 轨迹 → 训练"
+        },
+        {
+          "entry": "agent-benchmark-map",
+          "label": "独立评测：留出集、污染、成功率与失败分类"
+        }
       ]
     },
     {
@@ -522,7 +618,10 @@
       "article_groups": [
         {
           "label": "Agent Harness",
-          "entries": ["agent-harness-architectures", "agent-harness-guide"]
+          "entries": [
+            "agent-harness-architectures",
+            "agent-harness-guide"
+          ]
         }
       ]
     },
@@ -999,6 +1098,18 @@
     {
       "source": "content/posts/harbor-framework-guide/_shared/fonts/JetBrains-Mono-OFL.txt",
       "url": "/harbor-framework-guide/_shared/fonts/JetBrains-Mono-OFL.txt"
+    },
+    {
+      "source": "assets/research/my-work/dllm-icl-mse-steps.png",
+      "url": "/assets/research/my-work/dllm-icl-mse-steps.png"
+    },
+    {
+      "source": "assets/research/my-work/dllm-pathfinding-metrics.png",
+      "url": "/assets/research/my-work/dllm-pathfinding-metrics.png"
+    },
+    {
+      "source": "assets/research/my-work/dllm-sudoku-coord-ablation.png",
+      "url": "/assets/research/my-work/dllm-sudoku-coord-ablation.png"
     }
   ],
   "catalog_defaults": {
@@ -1009,5 +1120,150 @@
     ],
     "sort": "updated-desc",
     "unknown_updated_label": "更新时间待确认"
-  }
+  },
+  "project_reviews": [
+    {
+      "entry": "my-work-holon",
+      "full_entry": "my-work-holon-full",
+      "role_tag": "AI4Science · 统一多模态建模",
+      "question": "蛋白质序列、自然语言与离散结构如何在同一模型中分工建模并分轴评测？",
+      "pipeline": "MoT 模态参数路由 → 序列先验 → 双向 CPT（P2T / T2P） → 科学 SFT → 分轴评测",
+      "highlights": "分开投影并共享跨模态注意力；区分采样、输入、监督比例与 loss 权重；结合 IsoFLOP 预算拟合与 Negative Ladder（mismatch−match）分别核验序列似然、文本条件利用与通用能力保留。",
+      "boundary": "序列 NLL、配对敏感性、结构几何与生物功能不可互相替代；单 seed 与固定算力档结论不外推为通用榜单排名。",
+      "quick_links": [
+        {
+          "label": "机制与表示",
+          "anchor": "work-knowledge"
+        },
+        {
+          "label": "MoT 交互",
+          "anchor": "mot"
+        },
+        {
+          "label": "CPT 预算",
+          "anchor": "scaling-cpt"
+        },
+        {
+          "label": "核心算例",
+          "anchor": "work-example"
+        },
+        {
+          "label": "工作复盘",
+          "anchor": "work-review"
+        },
+        {
+          "label": "5 道追问",
+          "anchor": "_8"
+        }
+      ]
+    },
+    {
+      "entry": "my-work-protagent",
+      "full_entry": "my-work-protagent-full",
+      "publication_ids": [
+        "protagent"
+      ],
+      "role_tag": "Agentic RL · 工具智能体后训练",
+      "question": "紧凑蛋白智能体如何调用真实生物信息工具，并为多步交互分配步骤级信用？",
+      "pipeline": "真实工具轨迹 → assistant-only SFT → 在线 rollout → 逐步 return → REINFORCE 更新 → 冻结评测",
+      "highlights": "只监督 assistant 动作与回答、排除环境 observation；四臂三 seed 对照中 Step REINFORCE 达 61.40 ± 2.10%（对比 Episode 42.70 ± 1.60%）；主表指定 checkpoint 在 OOD-1000 全样本成功率 61.00%（禁用工具降至 25.50%）。",
+      "boundary": "区分 61.00%（指定 checkpoint）与 61.40%（四臂三 seed 均值）；成功率基于 annotation token recall > 0.5，不等同于生物专家正确率，亦不可与独立 PFUA ROUGE 协议合并。",
+      "quick_links": [
+        {
+          "label": "交互闭环",
+          "anchor": "work-knowledge"
+        },
+        {
+          "label": "重复调用算例",
+          "anchor": "work-example"
+        },
+        {
+          "label": "奖励与评价",
+          "anchor": "reward"
+        },
+        {
+          "label": "复现检查链",
+          "anchor": "work-review"
+        },
+        {
+          "label": "5 道追问",
+          "anchor": "_8"
+        }
+      ]
+    },
+    {
+      "entry": "my-work-harbor",
+      "full_entry": "my-work-harbor-full",
+      "role_tag": "Scientific Benchmark · 任务合成与盲测",
+      "question": "如何把公开组学研究转化为防泄漏、允许多合法路径且可确定性判分的科学任务？",
+      "pipeline": "研究来源审计 → 冻结 fixture → 公共合同 + 私有校准 → 隔离 Solver → 独立 Verifier → Refinement 门禁",
+      "highlights": "运行时从文件树物理排除 solution/tests/authoring；用完整路径接受域与联合不变量替代逐字段容差包络，阻断跨路径拼接假阳性；以 pass@k 与反事实门禁控制有效科学难度。",
+      "boundary": "maintainer 跑参考解仅属自检而非盲测；产线可运行、打包验收、难度认证与训练收益分层判定，历史库存计数不直接相除作匹配率。",
+      "quick_links": [
+        {
+          "label": "公私边界图",
+          "anchor": "work-knowledge"
+        },
+        {
+          "label": "完整路径反例",
+          "anchor": "work-example"
+        },
+        {
+          "label": "Refinement 门禁",
+          "anchor": "refinement"
+        },
+        {
+          "label": "质量验收层次",
+          "anchor": "work-review"
+        },
+        {
+          "label": "5 道追问",
+          "anchor": "_8"
+        }
+      ]
+    },
+    {
+      "entry": "my-work-dllm",
+      "full_entry": "my-work-dllm-full",
+      "publication_ids": [
+        "2026-semantic-dlm-plus",
+        "2026-locality-aware-dlm"
+      ],
+      "role_tag": "Diffusion LLM · 生成顺序与训练动力学",
+      "question": "固定模型规模与预算下，生成顺序、条件可见性与监督密度如何影响可训练性？",
+      "pipeline": "AR / MDM / Block-Diff 目标解耦 → Scatter 与 Jigsaw 调度 → 受控局部性实验 → LM1B 多指标对账",
+      "highlights": "分离块划分、attention mask 与 loss mask：Scatter 按块内 offset 跨块推进，Jigsaw 基于探针低熵选块并在块内因果提交；在 ICL、路径搜索、Sudoku 与 LM1B 上系统对照依赖结构与收敛行为。",
+      "boundary": "概念调度图不替代具体 backbone 可见性矩阵；低熵选块不等于选对内容；似然上界、生成 PPL 与阈值算力不可互相替代，无单一顺序在全部实验中统一占优。",
+      "quick_links": [
+        {
+          "label": "三种调度图",
+          "anchor": "work-knowledge"
+        },
+        {
+          "label": "两块序列算例",
+          "anchor": "work-example"
+        },
+        {
+          "label": "Jigsaw 与熵",
+          "anchor": "_4"
+        },
+        {
+          "label": "局部性实验",
+          "anchor": "_5"
+        },
+        {
+          "label": "LM1B 三口径",
+          "anchor": "_6"
+        },
+        {
+          "label": "工作复盘",
+          "anchor": "work-review"
+        },
+        {
+          "label": "5 道追问",
+          "anchor": "_8"
+        }
+      ]
+    }
+  ]
 }

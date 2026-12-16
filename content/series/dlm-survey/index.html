@@ -1,13 +1,16 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>扩散语言模型：原理、训练与解码</title>
 <style>
-body{margin:0;background:#fff;color:#1a1a2e;font:16px/1.85 system-ui,-apple-system,"PingFang SC",sans-serif}
+body{margin:0;background:#f7f5f0;color:#1a1a2e;font:16px/1.88 Literata,"Literata Fallback",Georgia,"PingFang SC","Microsoft YaHei",serif}
 .reading-course{box-sizing:border-box;max-width:1100px;margin:0 auto;padding:0 32px}
-.reading-course h2,.reading-course h3{color:#172d35}.reading-course a{color:#0f766e}
-.reading-course table{border-collapse:collapse;width:100%;font-size:.94rem}
-.reading-course th,.reading-course td{text-align:left;vertical-align:top;border-bottom:1px solid #d6d3cd;padding:12px}
-.reading-course summary{cursor:pointer;font-weight:600}.reading-course details{margin:20px 0}
-@media(max-width:600px){.reading-course{padding:0 22px}.reading-course th,.reading-course td{padding:9px}}
+.reading-course h2,.reading-course h3,.reading-course h4{font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif;color:#0a0a12}
+.reading-course a{color:#0f766e;text-underline-offset:3px}
+.reading-course table{border-collapse:collapse;width:100%;font-family:Sora,"PingFang SC","Microsoft YaHei",sans-serif;font-size:.9rem;background:#fff}
+.reading-course thead{background:#ebf1ed;color:#0a0a12}
+.reading-course th,.reading-course td{text-align:left;vertical-align:top;border-bottom:1px solid #d6d3cd;padding:11px 12px}
+.reading-course .reading-table{border:1px solid #d6d3cd;border-radius:6px;margin:18px 0;background:#fff}
+.reading-course summary{cursor:pointer;font-weight:600}.reading-course details{margin:18px 0}
+@media(max-width:600px){.reading-course{padding:0 18px}.reading-course th,.reading-course td{padding:9px}}
 </style>
 <link rel="stylesheet" href="../assets/site/mechanism-demos.css">
 <script defer src="../assets/site/mechanism-demos.js"></script>

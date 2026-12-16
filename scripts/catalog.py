@@ -256,6 +256,19 @@ def load_content(root):
                 errors.append(f"{label}.prerequisites: self prerequisite")
             if not isinstance(prereq, dict) or not prereq.get("reason"):
                 errors.append(f"{label}.prerequisites: reason is required")
+        if "toc_focus" in entry:
+            focus_items = entry.get("toc_focus")
+            if not isinstance(focus_items, list) or not focus_items:
+                errors.append(f"{label}.toc_focus: expected a nonempty list")
+            else:
+                for item in focus_items:
+                    if not isinstance(item, dict) or not item.get("anchor") or not item.get("label"):
+                        errors.append(f"{label}.toc_focus: expected anchor and label")
+        if "toc_groups" in entry and (
+                not isinstance(entry["toc_groups"], dict)
+                or not all(isinstance(k, str) and isinstance(v, str) and v.strip()
+                           for k, v in entry["toc_groups"].items())):
+            errors.append(f"{label}.toc_groups: expected chapter-id to group-label mapping")
         if entry.get("kind") == "chapter":
             parent = by_id.get(entry.get("series"))
             order = entry.get("order")
@@ -311,6 +324,22 @@ def load_content(root):
     owners = [o.get("key") for o in site.get("concept_owners", [])]
     if len(owners) != len(set(owners)):
         errors.append("site.concept_owners: duplicate concept key")
+    for idx, proj in enumerate(site.get("project_reviews", [])):
+        plabel = f"site.project_reviews[{idx}]"
+        if not isinstance(proj, dict):
+            errors.append(f"{plabel}: expected object")
+            continue
+        target({"entry": proj.get("entry")}, plabel)
+        if proj.get("full_entry"):
+            target({"entry": proj["full_entry"]}, plabel + ".full_entry")
+        for field in ("role_tag", "question", "pipeline", "highlights", "boundary"):
+            if not isinstance(proj.get(field), str) or not proj[field].strip():
+                errors.append(f"{plabel}.{field}: expected nonempty string")
+        for qlink in proj.get("quick_links", []):
+            if not isinstance(qlink, dict) or not qlink.get("label") or not qlink.get("anchor"):
+                errors.append(f"{plabel}.quick_links: expected label and anchor")
+            else:
+                target({"entry": proj.get("entry"), "anchor": qlink["anchor"]}, plabel + ".quick_links")
     recommended = site.get("home_recommendations", [])
     if not isinstance(recommended, list) or len(recommended) != len(set(recommended)):
         errors.append("site.home_recommendations: expected unique IDs")

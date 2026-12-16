@@ -1,16 +1,31 @@
-.site-page .my-work-folder{max-width:1040px}
-.site-page .work-header{max-width:800px;padding-bottom:24px}
-.site-page .work-header h1{font-size:clamp(44px,7vw,76px);margin-bottom:20px}
-.site-page .work-header .intro{font-size:19px;color:var(--site-ink);line-height:1.8}
-.site-page .work-context{max-width:800px;color:var(--site-muted);font-size:15px}
-.site-page .work-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;margin:40px 0 60px}
-.site-page .work-project{border-top:2px solid var(--site-dark-teal);padding:24px 0 32px;min-width:0;display:flex;flex-direction:column}
-.site-page .work-project .work-field{font:13px/1.6 var(--site-heading);color:var(--site-muted);margin:0}
-.site-page .work-project h2{font-size:25px;margin:12px 0 16px;line-height:1.5}
+.site-page .my-work-folder{max-width:1080px}
+.site-page .work-header{max-width:820px;padding-bottom:20px}
+.site-page .work-header h1{font-size:clamp(42px,6.5vw,70px);margin-bottom:16px}
+.site-page .work-header .intro{font-size:18px;color:var(--site-ink);line-height:1.8}
+.site-page .work-context{max-width:860px;color:var(--site-muted);font-size:15px;line-height:1.85}
+.site-page .work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:32px 0 56px}
+.site-page .work-project{border:1px solid var(--site-line);border-top:3px solid var(--site-dark-teal);border-radius:6px;background:#fff;padding:26px 28px;min-width:0;display:flex;flex-direction:column}
+.site-page .work-project:hover{border-color:#91b7af;border-top-color:var(--site-dark-teal)}
+.site-page .work-project .work-field{font:600 12px/1.6 var(--site-heading);color:var(--site-dark-teal);margin:0;letter-spacing:.01em}
+.site-page .work-project h2{font-size:22px;margin:10px 0 12px;line-height:1.45}
 .site-page .work-project h2 a{text-decoration:none;color:var(--site-ink)}
-.site-page .work-project p:not(.work-field){font-size:15px;line-height:1.9;margin:0 0 20px}
-.site-page .work-tags{display:flex;flex-wrap:wrap;gap:6px 14px;font:12px/1.7 var(--site-heading);color:var(--site-muted);margin-bottom:22px}
-.site-page .work-read{font:14px/1.8 var(--site-heading);margin-top:auto;align-self:flex-start;min-height:32px}
-.site-page .my-work-folder table{font-size:14px}
+.site-page .work-project h2 a:hover{color:var(--site-dark-teal)}
+.site-page .work-pipeline{font:12.5px/1.65 var(--site-heading);color:#172d35;background:#eef4f1;border-left:3px solid var(--site-dark-teal);padding:8px 12px;border-radius:0 4px 4px 0;margin:0 0 14px}
+.site-page .work-digest{margin:0 0 16px;font-size:14px;line-height:1.78}
+.site-page .work-digest>div{margin-bottom:10px}
+.site-page .work-digest>div:last-child{margin-bottom:0}
+.site-page .work-digest dt{font:600 12px/1.5 var(--site-heading);color:#172d35;margin-bottom:2px}
+.site-page .work-digest dd{margin:0;color:var(--site-muted)}
+.site-page .work-quick-jumps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.site-page .work-quick-jumps a{font:12px/1.5 var(--site-heading);color:#172d35;background:#f4f3ee;border:1px solid #d6d3cd;border-radius:999px;padding:3px 10px;text-decoration:none}
+.site-page .work-quick-jumps a:hover{border-color:var(--site-dark-teal);color:var(--site-dark-teal);background:#e8f1ed}
+.site-page .work-tags{display:flex;flex-wrap:wrap;gap:6px 10px;font:11.5px/1.6 var(--site-mono);color:var(--site-muted);margin-bottom:18px}
+.site-page .work-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:auto;padding-top:14px;border-top:1px solid #ebe9e3}
+.site-page .work-read{font:600 13.5px/1.7 var(--site-heading);color:var(--site-dark-teal);text-decoration:none}
+.site-page .work-read:hover{text-decoration:underline}
+.site-page .work-read-secondary{font:12.5px/1.7 var(--site-heading);color:var(--site-muted);text-decoration:none}
+.site-page .work-read-secondary:hover{color:var(--site-dark-teal);text-decoration:underline}
+.site-page .my-work-folder table{font-size:14px;background:#fff;border:1px solid var(--site-line);border-radius:6px;margin:18px 0}
+.site-page .my-work-folder thead{background:#eef3ef}
 .site-page .my-work-folder :focus-visible{outline:3px solid var(--site-dark-teal);outline-offset:4px}
-@media(max-width:640px){.site-page .work-grid{grid-template-columns:1fr;gap:0;margin-top:28px}.site-page .work-header .intro{font-size:17px}.site-page .work-project h2{font-size:23px}}
+@media(max-width:760px){.site-page .work-grid{grid-template-columns:1fr;gap:18px;margin-top:24px}.site-page .work-project{padding:22px}.site-page .work-header .intro{font-size:16.5px}.site-page .work-project h2{font-size:20px}}

@@ -113,6 +113,54 @@ def route_stages(ctx, route, compact=False):
     return f'<ol class="{style}">' + "".join(items) + "</ol>"
 
 
+def project_review_section(ctx, path="/blog/"):
+    reviews = ctx.site.get("project_reviews", [])
+    if not reviews:
+        return ""
+    cards = []
+    for item in reviews:
+        entry = ctx.by_id[item["entry"]]
+        entry_url = ctx.rel(path, entry["url"])
+        full = ctx.by_id.get(item.get("full_entry", ""))
+        full_link = (f'<a class="project-full-link" href="{esc(ctx.rel(path, full["url"]))}">完整报告</a>'
+                     if full else "")
+        paper_links = []
+        for slug in item.get("publication_ids", []):
+            paper = next((p for p in ctx.publications if p["slug"] == slug), None)
+            if paper:
+                paper_links.append(f'<a class="project-paper-link" href="{esc(ctx.rel(path, paper["url"]))}">论文</a>')
+        jumps = "".join(
+            f'<a href="{esc(entry_url)}#{esc(q["anchor"])}">{esc(q["label"])}</a>'
+            for q in item.get("quick_links", [])
+        )
+        extras = "".join([full_link, *paper_links])
+        cards.append(
+            f'<article class="project-review-card" data-project="{esc(entry["id"])}">'
+            f'<div class="project-card-top"><span class="project-role">{esc(item["role_tag"])}</span>'
+            f'<span class="note-date">{esc(entry["updated"] or "更新时间待确认")}</span></div>'
+            f'<h3><a href="{esc(entry_url)}">{esc(entry["title"])}</a></h3>'
+            f'<p class="project-pipeline">{esc(item["pipeline"])}</p>'
+            f'<dl class="project-digest">'
+            f'<div><dt>核心机制与结果</dt><dd>{esc(item["highlights"])}</dd></div>'
+            f'<div><dt>证据与口径边界</dt><dd>{esc(item["boundary"])}</dd></div>'
+            f'</dl>'
+            f'<div class="project-card-links" aria-label="{esc(entry["title"])}章节速达">'
+            f'<a class="project-primary-link" href="{esc(entry_url)}">方法导读</a>'
+            f'{jumps}{extras}</div></article>'
+        )
+    my_work_url = ctx.rel(path, "/my-work/")
+    return (
+        '<section id="project-review" class="project-review-section" aria-labelledby="project-review-heading">'
+        '<div class="section-heading"><div>'
+        '<p class="section-kicker">Project Portfolio &amp; Rapid Review</p>'
+        '<h2 id="project-review-heading">个人研究项目总结与高效复盘</h2></div>'
+        f'<a class="section-more" href="{esc(my_work_url)}">My Work 横向对比矩阵 →</a></div>'
+        '<p class="section-lead">围绕表示路由、工具智能体逐步 RL、科学评测任务合成与扩散语言模型训练动力学四项工作，'
+        '提炼方法主线、实验结论与面试证据边界，支持一键直达算例、复盘与五道追问。</p>'
+        '<div class="project-review-grid">' + "".join(cards) + "</div></section>"
+    )
+
+
 def learning_routes(ctx):
     routes = ctx.site.get("learning_paths", [])
     if not routes:
@@ -120,29 +168,40 @@ def learning_routes(ctx):
     main, *branches = routes
     directory = [route for route in branches if route.get("directory")]
     branches = [route for route in branches if not route.get("directory")]
-    body = '<section id="knowledge-map" class="learning-paths"><h2>模型生命周期学习路线</h2>' \
-           '<p>模型架构 → 训练 → 推理构成模型的生命周期；数据贯穿每个阶段。</p><div class="route-directory">'
+    routes_panel = (
+        '<div class="guide-panel" data-guide-panel="routes">'
+        '<section id="knowledge-map" class="learning-paths"><h3>模型生命周期学习路线</h3>'
+        '<p>模型架构 → 训练 → 推理构成模型的生命周期；数据贯穿每个阶段。</p><div class="route-directory">'
+    )
     for route in directory:
         node = route["stages"][0]
         target, anchor = public_target(ctx.by_id[node["entry"]], node.get("anchor", ""), ctx.by_id)
         url = ctx.rel("/blog/", target) + ("#" + anchor if anchor else "")
-        body += (f'<article><h3><a href="{esc(url)}">{esc(route["label"])}</a></h3>'
-                 f'<p>{esc(route["summary"])}</p>'
-                 f'<details data-reading-route="{esc(route["id"])}"><summary>查看专题入口</summary>'
-                 f'{route_stages(ctx, route)}</details></article>')
-    body += '</div></section>'
-    body += '<section id="learning-paths" class="learning-paths"><div class="section-heading"><h2>完整学习主线</h2>' \
-           '<a href="references/">文献查阅</a></div>' \
-           f'<p>{esc(main["summary"])}</p>{route_stages(ctx, main, compact=True)}'
-    body += ('<details class="route-explanation"><summary>查看各阶段的问题、阅读产物与先修</summary>'
-             f'{route_stages(ctx, main)}</details>'
-             '<p class="route-related">生成模型分支：<a href="../dlm-survey/">扩散语言模型</a>。'
-             '详细推导、代码与自测可在下方参考笔记中查阅。</p>')
-    body += "</section>"
-    body += '<details id="research-focus" class="research-focus"><summary>按需研究与复习</summary><div class="research-paths">'
-    body += "".join(
-        f'<details data-reading-route="{esc(route["id"])}"><summary>{esc(route["label"])}</summary><p>{esc(route["summary"])}</p>'
+        routes_panel += (f'<article><h4><a href="{esc(url)}">{esc(route["label"])}</a></h4>'
+                         f'<p>{esc(route["summary"])}</p>'
+                         f'<details data-reading-route="{esc(route["id"])}"><summary>查看专题入口</summary>'
+                         f'{route_stages(ctx, route)}</details></article>')
+    routes_panel += '</div></section>'
+    routes_panel += (
+        '<section id="learning-paths" class="learning-paths"><div class="section-heading"><h3>完整学习主线（8 阶段）</h3>'
+        '<a href="references/">统一文献查阅 →</a></div>'
+        f'<p>{esc(main["summary"])}</p>{route_stages(ctx, main, compact=True)}'
+        '<details class="route-explanation"><summary>展开各阶段核心问题、阅读产物与按需先修</summary>'
+        f'{route_stages(ctx, main)}</details>'
+        '<p class="route-related">生成模型分支：<a href="../dlm-survey/">扩散语言模型（14 章连续教程）</a>。'
+        '详细推导、代码与题库自测可在下方参考笔记中查阅。</p></section></div>'
+    )
+
+    research_panel = (
+        '<div class="guide-panel" data-guide-panel="research">'
+        '<details id="research-focus" class="research-focus" open><summary>按需研究与专项复习路线</summary>'
+        '<div class="route-branches">'
+    )
+    research_panel += "".join(
+        f'<details data-reading-route="{esc(route["id"])}"{" open" if route["id"] == "rl-detailed" else ""}>'
+        f'<summary>{esc(route["label"])}</summary><p>{esc(route["summary"])}</p>'
         f'{route_stages(ctx, route)}</details>' for route in branches)
+    research_panel += '</div><div class="research-paths">'
     for route in ctx.site.get("research_paths", []):
         links = []
         if route.get("cv_url"):
@@ -150,15 +209,29 @@ def learning_routes(ctx):
         for slug in route.get("publication_ids", []):
             paper = next(p for p in ctx.publications if p["slug"] == slug)
             links.append(f'<a href="{ctx.rel("/blog/", paper["url"])}">{esc(paper["meta"]["title"])}</a>')
-        body += f'<article id="research-{esc(route["id"])}"><h3>{esc(route["label"])}</h3><p>{esc(route["summary"])}</p>' \
-                + route_stages(ctx, route) + '<p class="research-records">' + " · ".join(links) + "</p></article>"
-    body += "</div></details><details class=\"concept-index\"><summary>按核心概念查主讲位置</summary><ul>"
+        research_panel += (f'<article id="research-{esc(route["id"])}"><h4>{esc(route["label"])}</h4>'
+                           f'<p>{esc(route["summary"])}</p>{route_stages(ctx, route)}'
+                           + (f'<p class="research-records">{" · ".join(links)}</p>' if links else "")
+                           + "</article>")
+    research_panel += "</div></details></div>"
+
+    concept_items = []
     for owner in ctx.site.get("concept_owners", []):
         entry = ctx.by_id[owner["entry"]]
         target, anchor = public_target(entry, owner.get("anchor", ""), ctx.by_id)
         url = ctx.rel("/blog/", target) + ("#" + anchor if anchor else "")
-        body += f'<li><a href="{esc(url)}">{esc(owner["label"])}</a>：{esc(entry["title"])}</li>'
-    return body + "</ul></details>"
+        topic_label = next(t["label"] for t in ctx.site["topics"] if t["id"] == entry["topic"])
+        concept_items.append(
+            f'<li><a class="concept-link" href="{esc(url)}">{esc(owner["label"])}</a>'
+            f'<span class="concept-source">{esc(topic_label)} · {esc(entry["title"])}</span></li>'
+        )
+    concepts_panel = (
+        '<div class="guide-panel" data-guide-panel="concepts">'
+        '<details id="concept-index" class="concept-index" open>'
+        f'<summary>按核心概念查唯一主讲位置（{len(concept_items)} 项）</summary>'
+        '<ul class="concept-grid">' + "".join(concept_items) + "</ul></details></div>"
+    )
+    return routes_panel, research_panel, concepts_panel
 
 
 def directory_link(ctx, entry, label=None):
@@ -172,7 +245,7 @@ def directory_series(ctx, row):
     links = "".join(f'<li>{directory_link(ctx, chapter)}</li>' for chapter in chapters)
     return (f'<details class="directory-series"><summary>{esc(row["title"])}'
             f' <small>（{len(chapters)} 章）</small></summary>'
-            f'<p>{directory_link(ctx, row, "打开系列总览")}</p><ol>{links}</ol></details>')
+            f'<p>{directory_link(ctx, row, "打开系列总览 →")}</p><ol>{links}</ol></details>')
 
 
 def directory_topic(ctx, topic, rows):
@@ -180,13 +253,13 @@ def directory_topic(ctx, topic, rows):
     posts = {row["id"]: row for row in rows if row["kind"] == "post"}
     body = ""
     if series:
-        body += "<h3>系列与章节</h3>" + "".join(directory_series(ctx, row) for row in series)
+        body += "<h4>系列与章节</h4>" + "".join(directory_series(ctx, row) for row in series)
     for group in topic.get("article_groups", []):
         items = "".join(f'<li>{directory_link(ctx, posts.pop(key))}</li>' for key in group["entries"])
-        body += f'<h3>{esc(group["label"])}</h3><ol>{items}</ol>'
+        body += f'<h4>{esc(group["label"])}</h4><ol>{items}</ol>'
     if posts:
         items = "".join(f'<li>{directory_link(ctx, row)}</li>' for row in posts.values())
-        body += f'<h3>独立文章</h3><ul>{items}</ul>'
+        body += f'<h4>独立文章与报告</h4><ul>{items}</ul>'
     return (f'<details id="directory-{esc(topic["id"])}" class="directory-topic">'
             f'<summary>{esc(topic["label"])} <small>（{len(rows)} 项）</small></summary>{body}</details>')
 
@@ -194,8 +267,38 @@ def directory_topic(ctx, topic, rows):
 def blog_directory(ctx, rows):
     topics = [directory_topic(ctx, topic, [r for r in rows if r["topic"] == topic["id"]])
               for topic in ctx.site["topics"]]
-    return ('<section id="directory" aria-labelledby="directory-heading"><h2 id="directory-heading">'
-            '全站目录</h2><div class="directory-topics">' + "".join(topics) + '</div></section>')
+    return ('<div class="guide-panel" data-guide-panel="directory">'
+            '<section id="directory" aria-labelledby="directory-heading">'
+            '<div class="directory-header"><h3 id="directory-heading">全站分类树状目录</h3>'
+            '<button type="button" class="directory-toggle-all" data-directory-toggle="false" hidden>'
+            '展开全部主题</button></div>'
+            '<div class="directory-topics">' + "".join(topics) + '</div></section></div>')
+
+
+def blog_guide_hub(ctx, rows):
+    routes_panel, research_panel, concepts_panel = learning_routes(ctx)
+    directory_panel = blog_directory(ctx, rows)
+    concept_count = len(ctx.site.get("concept_owners", []))
+    tabs = (
+        '<div class="guide-tabs" data-guide-tabs role="tablist" aria-label="学习与检索视图" hidden>'
+        '<button type="button" class="guide-tab" role="tab" aria-selected="true" data-guide-target="routes">'
+        '学习主线与生命周期</button>'
+        f'<button type="button" class="guide-tab" role="tab" aria-selected="false" data-guide-target="concepts">'
+        f'核心概念速查（{concept_count}）</button>'
+        '<button type="button" class="guide-tab" role="tab" aria-selected="false" data-guide-target="research">'
+        '专项复习与研究路线</button>'
+        '<button type="button" class="guide-tab" role="tab" aria-selected="false" data-guide-target="directory">'
+        '全站树状目录</button></div>'
+    )
+    return (
+        '<section id="navigation-hub" class="blog-guide-hub" aria-labelledby="guide-hub-heading">'
+        '<div class="section-heading"><div>'
+        '<p class="section-kicker">Curriculum &amp; Knowledge Index</p>'
+        '<h2 id="guide-hub-heading">体系化学习与快速检索导览</h2></div>'
+        '<a class="section-more" href="references/">全部引用文献 →</a></div>'
+        + tabs + routes_panel + concepts_panel + research_panel + directory_panel +
+        '</section>'
+    )
 
 
 def grouped_catalog(ctx, rows):
@@ -203,35 +306,44 @@ def grouped_catalog(ctx, rows):
     for topic in ctx.site["topics"]:
         entries = [e for e in rows if e["topic"] == topic["id"] and e["reading_role"] == "core"]
         if entries:
-            groups.append(f'<section class="catalog-group"><h3>{esc(topic["label"])}</h3><div class="note-grid">'
-                          + "".join(card(ctx, e, chapters=True) for e in entries) + "</div></section>")
-    for role, label in (("reference", "推导、代码与自测参考"), ("tracker", "滚动追踪")):
+            groups.append(f'<section class="catalog-group"><div class="catalog-group-head">'
+                          f'<h3>{esc(topic["label"])}</h3><span>{len(entries)} 项</span></div>'
+                          f'<div class="note-grid">'
+                          + "".join(card(ctx, e, chapters=True, heading="h4") for e in entries) + "</div></section>")
+    for role, label in (("reference", "推导、代码、题库与完整报告参考"), ("tracker", "前沿滚动追踪")):
         entries = [e for e in rows if e["reading_role"] == role]
         if entries:
-            groups.append(f'<section class="catalog-group"><h3>{label}</h3><div class="note-grid">'
-                          + "".join(card(ctx, e, chapters=True) for e in entries) + "</div></section>")
+            groups.append(f'<section class="catalog-group"><div class="catalog-group-head">'
+                          f'<h3>{label}</h3><span>{len(entries)} 项</span></div>'
+                          f'<div class="note-grid">'
+                          + "".join(card(ctx, e, chapters=True, heading="h4") for e in entries) + "</div></section>")
     return "".join(groups)
 
 
-def card(ctx, row, path="/blog/", chapters=False):
+def card(ctx, row, path="/blog/", chapters=False, heading="h3"):
     topic = next(t["label"] for t in ctx.site["topics"] if t["id"] == row["topic"])
     form = next(t["label"] for t in ctx.site["types"] if t["id"] == row["type"])
     label = row["updated"] or "更新时间待确认"
     suffix = " · 系列章节" if row["kind"] == "chapter" else ""
+    is_project = "Personal Project" in row.get("tags", [])
+    project_badge = '<span class="badge-project">个人研究项目</span>' if is_project else ""
     link = row["url"] if row["origin"] == "external" else ctx.rel(path, row["url"])
-    series_class = " series-card" if row["kind"] == "series" else ""
+    series_class = " series-card" if row["kind"] == "series" else (" project-note-card" if is_project else "")
+    children = []
+    if row["kind"] == "series":
+        children = sorted((e for e in ctx.entries if e["series"] == row["id"]
+                           and e["status"] == "published"), key=lambda e: e["order"])
+    count_badge = f'<span class="note-type">{len(children)} 章连续阅读</span>' if children else ""
     body = (f'<article class="note-card{series_class}" data-entry="{esc(row["id"])}">'
-            f'<div class="tag"><span>{esc(topic)}</span>'
-            f'<span class="note-type">{esc(form)}{suffix}</span></div>'
-            f'<h2><a href="{esc(link)}">{esc(row["title"])}</a></h2>'
+            f'<div class="tag">{project_badge}<span>{esc(topic)}</span>'
+            f'<span class="note-type">{esc(form)}{suffix}</span>{count_badge}</div>'
+            f'<{heading} class="note-card-title"><a href="{esc(link)}">{esc(row["title"])}</a></{heading}>'
             f'<p>{esc(row["summary"])}</p><div class="card-bottom">'
             f'<span class="note-date">{esc(label)}</span>'
             f'<a class="card-open" href="{esc(link)}" aria-label="阅读{esc(row["title"])}">'
-            f'{"浏览系列" if row["kind"] == "series" else "阅读笔记"}{open_icon()}</a></div>')
-    if chapters and row["kind"] == "series":
-        children = sorted((e for e in ctx.entries if e["series"] == row["id"]
-                           and e["status"] == "published"), key=lambda e: e["order"])
-        body += '<details><summary>查看本页小节</summary><ol>' + "".join(
+            f'{"进入专题" if row["kind"] == "series" else "阅读笔记"}{open_icon()}</a></div>')
+    if chapters and children:
+        body += f'<details><summary>展开本专题 {len(children)} 个教学小节</summary><ol>' + "".join(
             f'<li><a href="{ctx.rel(path, public_target(e, "", ctx.by_id)[0])}'
             f'{"#" + public_target(e, "", ctx.by_id)[1] if parent_of(e, ctx.by_id) else ""}">{esc(e["title"])}</a></li>'
             for e in children) + "</ol></details>"
@@ -308,21 +420,51 @@ def render_my_work(ctx, record, meta, body):
     """Assemble the project folder from the existing catalog, without another registry."""
     projects = [row for row in ctx.entries
                 if "Personal Project" in row.get("tags", []) and row["status"] == "published"]
+    reviews_by_id = {item["entry"]: item for item in ctx.site.get("project_reviews", [])}
     cards = []
     for row in projects:
+        review = reviews_by_id.get(row["id"], {})
+        entry_url = ctx.rel(record["url"], row["url"])
+        topic_label = next(t["label"] for t in ctx.site["topics"] if t["id"] == row["topic"])
+        field_text = f'{review["role_tag"]} · {topic_label}' if review.get("role_tag") else topic_label
+        pipeline_html = (f'<p class="work-pipeline">{esc(review["pipeline"])}</p>'
+                         if review.get("pipeline") else "")
+        digest_html = (
+            '<dl class="work-digest">'
+            f'<div><dt>核心机制与实验结果</dt><dd>{esc(review["highlights"])}</dd></div>'
+            f'<div><dt>证据与口径边界</dt><dd>{esc(review["boundary"])}</dd></div>'
+            '</dl>' if review.get("highlights") else f'<p>{esc(row["summary"])}</p>'
+        )
+        jumps_html = ""
+        if review.get("quick_links"):
+            jumps = "".join(
+                f'<a href="{esc(entry_url)}#{esc(q["anchor"])}">{esc(q["label"])}</a>'
+                for q in review["quick_links"]
+            )
+            jumps_html = f'<div class="work-quick-jumps" aria-label="{esc(row["title"])}快速跳转">{jumps}</div>'
+        full_entry = ctx.by_id.get(review.get("full_entry", ""))
+        full_cta = (f'<a class="work-read-secondary" href="{esc(ctx.rel(record["url"], full_entry["url"]))}">完整技术报告 →</a>'
+                    if full_entry else "")
+        paper_ctas = "".join(
+            f'<a class="work-read-secondary" href="{esc(ctx.rel(record["url"], p["url"]))}">论文记录 →</a>'
+            for slug in review.get("publication_ids", [])
+            for p in ctx.publications if p["slug"] == slug
+        )
         cards.append('<article class="work-project">'
-                     f'<p class="work-field">{esc(next(t["label"] for t in ctx.site["topics"] if t["id"] == row["topic"]))}</p>'
-                     f'<h2><a href="{ctx.rel(record["url"], row["url"])}">{esc(row["title"])}</a></h2>'
-                     f'<p>{esc(row["summary"])}</p>'
+                     f'<p class="work-field">{esc(field_text)}</p>'
+                     f'<h2><a href="{esc(entry_url)}">{esc(row["title"])}</a></h2>'
+                     + pipeline_html + digest_html + jumps_html +
                      '<div class="work-tags">' + "".join(
                          f'<span>{esc(tag)}</span>' for tag in row["tags"]
                          if tag not in {"Personal Project", "My Work"}) + '</div>'
-                     f'<a class="work-read" href="{ctx.rel(record["url"], row["url"])}">阅读方法与研究报告</a>'
+                     f'<div class="work-actions"><a class="work-read" href="{esc(entry_url)}">方法导读与面试复盘 →</a>'
+                     f'{full_cta}{paper_ctas}</div>'
                      '</article>')
     content = ctx.md(body).replace("<!-- WORK:PROJECTS -->",
                                   '<div class="work-grid">' + "".join(cards) + '</div>')
     ctx.page(record["url"], record["title"],
              '<div class="my-work-folder"><header class="work-header">'
+             '<p class="eyebrow">Research Portfolio &amp; Review</p>'
              f'<h1>{esc(meta["title"])}</h1><p class="intro">{esc(meta["description"])}</p>'
              '</header>' + content + '</div>', meta["description"], lang="zh-CN",
              styles=("/assets/site/my-work.css",),
@@ -335,6 +477,8 @@ def render_blog(ctx):
                      and e["status"] == "published" and e["kind"] != "chapter"])
     external = [e for e in rows if e["origin"] == "external"]
     archived = [e for e in rows if e["status"] == "archived"]
+    project_count = len(ctx.site.get("project_reviews", []))
+    chapter_count = sum(e["kind"] == "chapter" and e["status"] == "published" for e in ctx.entries)
     def select(name, label, options):
         return (f'<label class="catalog-field"><span class="catalog-label">{label}</span>'
                 f'<select name="{name}" id="filter-{name}"><option value="">全部</option>' +
@@ -347,14 +491,16 @@ def render_blog(ctx):
     body = ('<header class="catalog-hero"><div>'
             '<p class="eyebrow">Research &amp; study notes</p>'
             '<h1 class="catalog-wordmark">Stein’s<span>Notes.</span></h1></div>'
-            '<div class="catalog-intro"><h2>博客与研究笔记</h2>'
-            '<p>从原理推导到训练工程，记录 LLM、Agent 与扩散模型的学习和实践。'
-            '选一个主题，或从感兴趣的问题开始。</p>'
-            '<p><a href="./#directory">全站目录</a> · <a href="#catalog-form">搜索笔记</a> · <a href="#learning-paths">完整学习主线</a> · '
-            '<a href="#research-focus">按需研究与复习</a> · <a href="references/">文献查阅</a></p>'
+            '<div class="catalog-intro"><h2>博客、课程体系与研究复盘</h2>'
+            '<p>从原理推导到训练工程，系统整理 LLM、Agent 与扩散模型的知识主线及个人研究项目。'
+            '可按路线循序学习，或直达核心算例与面试追问快速复习。</p>'
+            '<p class="catalog-hero-links"><a href="#project-review">个人项目复盘</a> · '
+            '<a href="#learning-paths">完整学习主线</a> · <a href="#concept-index">核心概念速查</a> · '
+            '<a href="./#directory">全站目录</a> · <a href="references/">文献查阅</a></p>'
             f'<div class="catalog-stats"><span><strong>{len(local)}</strong>笔记集合</span>'
-            f'<span><strong>{sum(e["kind"] == "chapter" and e["status"] == "published" for e in ctx.entries)}</strong>教学小节</span>'
-            f'<span><strong>{len(ctx.site["topics"])}</strong>主题</span></div></div></header>'
+            f'<span><strong>{chapter_count}</strong>教学小节</span>'
+            f'<span><strong>{project_count}</strong>研究项目</span>'
+            f'<span><strong>{len(ctx.site["topics"])}</strong>技术主题</span></div></div></header>'
             '<form id="catalog-form" class="catalog-controls" action="/blog/" method="get" '
             f'data-catalog-version="{esc(ctx.metadata["input_digest"][:16])}">'
             '<div class="catalog-toolbar"><div class="catalog-search"><label class="search-field">'
@@ -363,7 +509,7 @@ def render_blog(ctx):
             '<circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/>'
             '<path d="m16 16 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
             '<input id="filter-q" type="search" name="q" autocomplete="off" '
-            'placeholder="搜索笔记、章节或关键词"></label>'
+            'placeholder="搜索笔记、章节、概念或项目关键词（如 GRPO、MoT、Harbor、KV）"></label>'
             '<button class="search-submit" type="submit">搜索</button></div>'
             '<div class="catalog-secondary">' +
             select("type", "类型", ctx.site["types"]) +
@@ -375,19 +521,19 @@ def render_blog(ctx):
             select("topic", "技术主题", ctx.site["topics"]) + '</div>'
             f'<div id="topic-chips" class="topic-chips" role="group" aria-label="技术主题" hidden>{chips}</div>'
             '</form><p id="catalog-notice" role="status"></p>'
-            '<noscript><p>当前未启用 JavaScript。以下列出全部文章；'
-            '系列卡片内可直接浏览章节，筛选需启用 JavaScript。</p></noscript>'
-            + blog_directory(ctx, local) + learning_routes(ctx) +
-            '<section aria-label="本地文章" id="all-notes"><div class="catalog-heading"><h2>文章摘要与检索结果</h2>'
+            '<noscript><p>当前未启用 JavaScript。以下完整展示项目总结、导览目录与全部文章；'
+            '系列卡片内可直接浏览章节，交互筛选需启用 JavaScript。</p></noscript>'
+            + project_review_section(ctx) + blog_guide_hub(ctx, local) +
+            '<section aria-label="本地文章" id="all-notes"><div class="catalog-heading"><h2>全部专题与文章摘要</h2>'
             f'<p id="result-count" aria-live="polite">{len(local)} 个笔记集合</p></div>'
             '<div id="catalog-results" class="catalog-groups">' + grouped_catalog(ctx, local) +
             '</div><p id="no-results" class="no-results" hidden>没有匹配内容。'
             '<a href="/blog/">清除条件，查看全部文章</a></p></section>'
-            '<section id="external" class="supplemental"><h2>独立子站</h2><p>课程笔记与面试复习材料。</p>'
-            '<div class="note-grid">' + "".join(card(ctx, e) for e in external) +
+            '<section id="external" class="supplemental"><h2>独立子站</h2><p>早期课程笔记与专项面试复习材料。</p>'
+            '<div class="note-grid">' + "".join(card(ctx, e, heading="h3") for e in external) +
             '</div></section><section id="archive" class="supplemental"><h2>历史版本</h2>'
             '<p>保留原始内容与旧链接，便于对照阅读。</p><div class="note-grid">' +
-            "".join(card(ctx, e) for e in archived) + '</div><p><a href="history/">下载重编前原稿</a></p></section>'
+            "".join(card(ctx, e, heading="h3") for e in archived) + '</div><p><a href="history/">下载重编前原稿</a></p></section>'
             '<p class="catalog-footnote">日期表示内容更新时间，未知日期保留为待确认。'
             '科研材料的逐项事实复核仍在进行。</p>'
             )

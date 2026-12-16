@@ -42,7 +42,15 @@
       "url": "/my-work/holon/",
       "topic": "multimodal",
       "type": "system-guide",
-      "tags": ["Personal Project", "My Work", "Holon", "MoT", "Protein–Text", "CPT", "SFT"],
+      "tags": [
+        "Personal Project",
+        "My Work",
+        "Holon",
+        "MoT",
+        "Protein–Text",
+        "CPT",
+        "SFT"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -51,7 +59,11 @@
       "series": null,
       "order": null,
       "featured": false,
-      "related": ["my-work-holon-full", "my-work-protagent", "llm-training-lifecycle"]
+      "related": [
+        "my-work-holon-full",
+        "my-work-protagent",
+        "llm-training-lifecycle"
+      ]
     },
     {
       "id": "my-work-protagent",
@@ -63,7 +75,14 @@
       "url": "/my-work/protagent/",
       "topic": "training",
       "type": "system-guide",
-      "tags": ["Personal Project", "My Work", "ProtAgent", "Tool Use", "Step-Level RL", "REINFORCE"],
+      "tags": [
+        "Personal Project",
+        "My Work",
+        "ProtAgent",
+        "Tool Use",
+        "Step-Level RL",
+        "REINFORCE"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -72,7 +91,11 @@
       "series": null,
       "order": null,
       "featured": false,
-      "related": ["my-work-protagent-full", "my-work-holon", "llm-posttraining"]
+      "related": [
+        "my-work-protagent-full",
+        "my-work-holon",
+        "llm-posttraining"
+      ]
     },
     {
       "id": "my-work-harbor",
@@ -84,7 +107,14 @@
       "url": "/my-work/harbor-task-sync/",
       "topic": "data",
       "type": "system-guide",
-      "tags": ["Personal Project", "My Work", "Harbor", "Task Synthesis", "Verifier", "Refinement"],
+      "tags": [
+        "Personal Project",
+        "My Work",
+        "Harbor",
+        "Task Synthesis",
+        "Verifier",
+        "Refinement"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -93,7 +123,11 @@
       "series": null,
       "order": null,
       "featured": false,
-      "related": ["my-work-harbor-full", "agent-data-benchmarks", "harbor-framework-guide"]
+      "related": [
+        "my-work-harbor-full",
+        "agent-data-benchmarks",
+        "harbor-framework-guide"
+      ]
     },
     {
       "id": "my-work-dllm",
@@ -105,7 +139,14 @@
       "url": "/my-work/trainable-dllm/",
       "topic": "diffusion",
       "type": "system-guide",
-      "tags": ["Personal Project", "My Work", "DLLM", "Scatter", "Jigsaw", "Blockwise Locality"],
+      "tags": [
+        "Personal Project",
+        "My Work",
+        "DLLM",
+        "Scatter",
+        "Jigsaw",
+        "Blockwise Locality"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -114,7 +155,10 @@
       "series": null,
       "order": null,
       "featured": false,
-      "related": ["my-work-dllm-full", "dlm-survey"]
+      "related": [
+        "my-work-dllm-full",
+        "dlm-survey"
+      ]
     },
     {
       "id": "my-work-holon-full",
@@ -126,7 +170,11 @@
       "url": "/my-work/holon/full-report.html",
       "topic": "multimodal",
       "type": "system-guide",
-      "tags": ["My Work", "Holon", "完整报告"],
+      "tags": [
+        "My Work",
+        "Holon",
+        "完整报告"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -136,7 +184,9 @@
       "order": null,
       "featured": false,
       "reading_role": "reference",
-      "related": ["my-work-holon"]
+      "related": [
+        "my-work-holon"
+      ]
     },
     {
       "id": "my-work-protagent-full",
@@ -148,7 +198,11 @@
       "url": "/my-work/protagent/full-report.html",
       "topic": "training",
       "type": "system-guide",
-      "tags": ["My Work", "ProtAgent", "完整报告"],
+      "tags": [
+        "My Work",
+        "ProtAgent",
+        "完整报告"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -158,7 +212,9 @@
       "order": null,
       "featured": false,
       "reading_role": "reference",
-      "related": ["my-work-protagent"]
+      "related": [
+        "my-work-protagent"
+      ]
     },
     {
       "id": "my-work-harbor-full",
@@ -170,7 +226,11 @@
       "url": "/my-work/harbor-task-sync/full-report.html",
       "topic": "data",
       "type": "system-guide",
-      "tags": ["My Work", "Harbor", "完整报告"],
+      "tags": [
+        "My Work",
+        "Harbor",
+        "完整报告"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -180,7 +240,9 @@
       "order": null,
       "featured": false,
       "reading_role": "reference",
-      "related": ["my-work-harbor"]
+      "related": [
+        "my-work-harbor"
+      ]
     },
     {
       "id": "my-work-dllm-full",
@@ -192,7 +254,11 @@
       "url": "/my-work/trainable-dllm/full-report.html",
       "topic": "diffusion",
       "type": "system-guide",
-      "tags": ["My Work", "DLLM", "完整报告"],
+      "tags": [
+        "My Work",
+        "DLLM",
+        "完整报告"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -202,7 +268,9 @@
       "order": null,
       "featured": false,
       "reading_role": "reference",
-      "related": ["my-work-dllm"]
+      "related": [
+        "my-work-dllm"
+      ]
     },
     {
       "id": "agent-systems",
@@ -275,6 +343,20 @@
         "agent-trust",
         "scientific-task-family",
         "llm-interview-bank"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-1",
+          "label": "BM25 推导"
+        },
+        {
+          "anchor": "course-heading-3",
+          "label": "RRF 算例"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "分层评测"
+        }
       ]
     },
     {
@@ -312,6 +394,20 @@
         "agent-harness-guide",
         "serving-capacity",
         "cluster-training-evaluation"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-1",
+          "label": "BoN 存在与选择"
+        },
+        {
+          "anchor": "course-heading-2",
+          "label": "UCT 算例"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "预算与停止"
+        }
       ]
     },
     {
@@ -346,6 +442,20 @@
         "scientific-task-family",
         "agent-benchmark-map",
         "agent-harness-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "隔离机制"
+        },
+        {
+          "anchor": "reading-section-5",
+          "label": "攻击分母"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "理解检查"
+        }
       ]
     },
     {
@@ -416,6 +526,20 @@
         "serving-parallel",
         "serving-capacity",
         "agent-harness-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "分页状态"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "Prefix 复用"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "调度自测"
+        }
       ]
     },
     {
@@ -453,6 +577,20 @@
         "research-inference-diffusion",
         "research-base-architecture",
         "training-methods-systems"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-4",
+          "label": "量化误差"
+        },
+        {
+          "anchor": "course-heading-1",
+          "label": "投机精确性"
+        },
+        {
+          "anchor": "course-heading-2",
+          "label": "接受长度与速度"
+        }
       ]
     },
     {
@@ -489,6 +627,20 @@
         "cluster-training-evaluation",
         "training-methods-systems",
         "llm-interview-bank"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "70B 容量算例"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "延迟分母"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "单位成功成本"
+        }
       ]
     },
     {
@@ -538,7 +690,9 @@
       "source": "content/series/llm-posttraining/s01_supervision_preference.html",
       "url": "/llm-posttraining/s01_supervision_preference.html",
       "topic": "training",
-      "secondary_topics": ["data"],
+      "secondary_topics": [
+        "data"
+      ],
       "type": "principles",
       "tags": [
         "SFT",
@@ -562,6 +716,20 @@
         "llm-training-sft-rft",
         "posttraining-opd",
         "posttraining-algorithms"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "目标与 mask"
+        },
+        {
+          "anchor": "dpo-derivation",
+          "label": "DPO 推导"
+        },
+        {
+          "anchor": "reading-section-9",
+          "label": "RL 与 OPD 准入"
+        }
       ]
     },
     {
@@ -597,6 +765,28 @@
         "research-agentic-rl",
         "posttraining-rewards",
         "posttraining-frameworks"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "baseline-proof",
+          "label": "PG 与 baseline"
+        },
+        {
+          "anchor": "ppo-piecewise",
+          "label": "PPO 分段目标"
+        },
+        {
+          "anchor": "course-heading-4",
+          "label": "论文数值配方"
+        },
+        {
+          "anchor": "course-heading-6",
+          "label": "训练诊断"
+        },
+        {
+          "anchor": "interview-cards",
+          "label": "GRPO 面试追问"
+        }
       ]
     },
     {
@@ -633,6 +823,20 @@
         "llm-training-sft-rft",
         "posttraining-frameworks",
         "posttraining-cases"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "局部 KL 梯度"
+        },
+        {
+          "anchor": "reading-section-3",
+          "label": "采样信号"
+        },
+        {
+          "anchor": "course-heading-2",
+          "label": "OPD 监控"
+        }
       ]
     },
     {
@@ -674,6 +878,20 @@
         "agent-task-synthesis",
         "posttraining-algorithms",
         "posttraining-cases"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-6",
+          "label": "重复奖励漏洞"
+        },
+        {
+          "anchor": "reading-section-8",
+          "label": "多步信用"
+        },
+        {
+          "anchor": "course-heading-4",
+          "label": "机制追问"
+        }
       ]
     },
     {
@@ -715,6 +933,20 @@
         "agent-harness-guide",
         "posttraining-opd",
         "research-agentic-rl"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-1",
+          "label": "配置映射"
+        },
+        {
+          "anchor": "reading-section-5",
+          "label": "三种偏移"
+        },
+        {
+          "anchor": "reading-section-10",
+          "label": "完整算力成本"
+        }
       ]
     },
     {
@@ -749,6 +981,20 @@
         "agent-benchmark-map",
         "posttraining-rewards",
         "posttraining-opd"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "代码修复轨迹"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "科学分析合同"
+        },
+        {
+          "anchor": "reading-section-9",
+          "label": "诊断与成本"
+        }
       ]
     },
     {
@@ -793,6 +1039,28 @@
         "llm-training-rl-evaluation",
         "cluster-training-evaluation",
         "distributed-training-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "adamw-derivation",
+          "label": "AdamW 逐步推导"
+        },
+        {
+          "anchor": "muon-mechanism",
+          "label": "Muon 更新几何"
+        },
+        {
+          "anchor": "training-frameworks",
+          "label": "框架与训练架构"
+        },
+        {
+          "anchor": "roofline",
+          "label": "性能瓶颈"
+        },
+        {
+          "anchor": "state-sharding",
+          "label": "ZeRO 显存账本"
+        }
       ]
     },
     {
@@ -837,6 +1105,20 @@
         "cluster-training-evaluation",
         "agent-harness-guide",
         "llm-training-sft-rft"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-2",
+          "label": "配对 design"
+        },
+        {
+          "anchor": "course-heading-3",
+          "label": "Contrast 推导"
+        },
+        {
+          "anchor": "course-heading-4",
+          "label": "BH 算例"
+        }
       ]
     },
     {
@@ -847,7 +1129,9 @@
       "source": "content/series/agent-data-benchmarks/s04_cluster_training_evaluation.html",
       "url": "/agent-data-benchmarks/s04_cluster_training_evaluation.html",
       "topic": "training",
-      "secondary_topics": ["data"],
+      "secondary_topics": [
+        "data"
+      ],
       "type": "system-guide",
       "tags": [
         "Agentic RL",
@@ -881,6 +1165,20 @@
         "research-agentic-rl",
         "llm-training-rl-evaluation",
         "agentic-rl-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-2",
+          "label": "配对差分"
+        },
+        {
+          "anchor": "course-heading-3",
+          "label": "依赖与 bootstrap"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "失败分类"
+        }
       ]
     },
     {
@@ -920,7 +1218,12 @@
         "llm-training-lifecycle",
         "research-architecture-landscape",
         "research-architecture-training"
-      ]
+      ],
+      "toc_groups": {
+        "architecture-transformer": "模型基础与完整算例",
+        "architecture-attention": "核心模块与状态",
+        "architecture-comparison": "架构比较与案例"
+      }
     },
     {
       "id": "architecture-transformer",
@@ -951,6 +1254,20 @@
         "transformer-decoder-flow",
         "llm-training-pretraining",
         "architecture-attention"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "因果 mask"
+        },
+        {
+          "anchor": "reading-section-5",
+          "label": "标签移位与梯度"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "实现检查"
+        }
       ]
     },
     {
@@ -985,6 +1302,20 @@
         "architecture-transformer",
         "research-base-architecture",
         "architecture-hybrid"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-1",
+          "label": "点积缩放推导"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "RoPE 相对位移"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "缓存与自测"
+        }
       ]
     },
     {
@@ -1017,6 +1348,20 @@
         "research-architecture-training",
         "distributed-training-guide",
         "architecture-residual"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "FFN 参数账本"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "负载与容量"
+        },
+        {
+          "anchor": "reading-section-8",
+          "label": "常见失败"
+        }
       ]
     },
     {
@@ -1050,6 +1395,20 @@
         "research-architecture-training",
         "architecture-transformer",
         "llm-training-lifecycle"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "Norm 梯度路径"
+        },
+        {
+          "anchor": "reading-section-3",
+          "label": "RMSNorm 算例"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "故障对照"
+        }
       ]
     },
     {
@@ -1085,6 +1444,20 @@
         "research-architecture-landscape",
         "agent-harness-guide",
         "architecture-comparison"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "外积状态"
+        },
+        {
+          "anchor": "reading-section-3",
+          "label": "衰减与定向更新"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "信息损失检查"
+        }
       ]
     },
     {
@@ -1124,6 +1497,16 @@
         "research-architecture-training",
         "research-inference-diffusion",
         "agent-data-benchmarks"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "六条比较轴"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "共同协议"
+        }
       ]
     },
     {
@@ -1206,6 +1589,20 @@
         "research-agentic-rl",
         "llm-training-midtraining",
         "research-base-architecture"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-4",
+          "label": "公开与隐藏合同"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "数值容差"
+        },
+        {
+          "anchor": "reading-section-13",
+          "label": "最小对照"
+        }
       ]
     },
     {
@@ -1259,6 +1656,20 @@
         "research-agent-frontiers",
         "agent-harness-guide",
         "research-agentic-rl"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-2",
+          "label": "pass@k 组合推导"
+        },
+        {
+          "anchor": "course-heading-3",
+          "label": "质量与成本分母"
+        },
+        {
+          "anchor": "reading-section-21",
+          "label": "留出设计"
+        }
       ]
     },
     {
@@ -1343,6 +1754,20 @@
         "agent-harness-guide",
         "llm-training-midtraining",
         "research-agentic-rl"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "四条合成路线"
+        },
+        {
+          "anchor": "course-heading-2",
+          "label": "环境迁移"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "榜单审计"
+        }
       ]
     },
     {
@@ -1380,6 +1805,20 @@
         "llm-training-rl-evaluation",
         "rl-interview-guide",
         "research-agent-data"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-6",
+          "label": "信用分配路线"
+        },
+        {
+          "anchor": "reading-section-7",
+          "label": "有效学习机会"
+        },
+        {
+          "anchor": "reading-section-8",
+          "label": "异步偏差"
+        }
       ]
     },
     {
@@ -1417,6 +1856,20 @@
         "transformer-decoder-flow",
         "distributed-training-guide",
         "research-inference-diffusion"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "CED 张量来源"
+        },
+        {
+          "anchor": "reading-section-9",
+          "label": "890 B/token 推导"
+        },
+        {
+          "anchor": "reading-section-10",
+          "label": "Replay 边界"
+        }
       ]
     },
     {
@@ -1453,6 +1906,20 @@
         "dlm-block",
         "research-base-architecture",
         "llm-training-sft-rft"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-2",
+          "label": "三类 drafter"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "选择偏差反例"
+        },
+        {
+          "anchor": "course-heading-1",
+          "label": "并发退化"
+        }
       ]
     },
     {
@@ -1492,6 +1959,20 @@
         "research-agentic-rl",
         "vlm-knowledge-interview",
         "llm-training-sft-rft"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "科学能力三层"
+        },
+        {
+          "anchor": "reading-section-5",
+          "label": "时间切分"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "并行资源账本"
+        }
       ]
     },
     {
@@ -1546,6 +2027,20 @@
         "research-inference-diffusion",
         "transformer-decoder-flow",
         "distributed-training-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-4",
+          "label": "GDN 到 KDA"
+        },
+        {
+          "anchor": "reading-section-5",
+          "label": "实际层计划"
+        },
+        {
+          "anchor": "reading-section-16",
+          "label": "比较协议"
+        }
       ]
     },
     {
@@ -1557,7 +2052,9 @@
       "source": "content/series/llm-research-map-2026/s07_architecture_training.html",
       "url": "/llm-research-map-2026/s07_architecture_training.html",
       "topic": "llm-foundations",
-      "secondary_topics": ["training"],
+      "secondary_topics": [
+        "training"
+      ],
       "type": "principles",
       "tags": [
         "AttnRes",
@@ -1591,6 +2088,20 @@
         "distributed-training-guide",
         "research-agentic-rl",
         "llm-training-pretraining"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "AttnRes 深度注意力"
+        },
+        {
+          "anchor": "reading-section-4",
+          "label": "mHC 凸组合"
+        },
+        {
+          "anchor": "recurrent-depth",
+          "label": "递归深度"
+        }
       ]
     },
     {
@@ -1639,7 +2150,9 @@
       "source": "content/series/llm-training-lifecycle/s01_pretraining.html",
       "url": "/llm-training-lifecycle/s01_pretraining.html",
       "topic": "training",
-      "secondary_topics": ["data"],
+      "secondary_topics": [
+        "data"
+      ],
       "type": "principles",
       "tags": [
         "Pretraining",
@@ -1662,6 +2175,28 @@
         "transformer-decoder-flow",
         "distributed-training-guide",
         "llm-training-midtraining"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reading-section-3",
+          "label": "条件预测"
+        },
+        {
+          "anchor": "scaling-derivation",
+          "label": "Scaling Law 推导"
+        },
+        {
+          "anchor": "scaling-ladder",
+          "label": "实验阶梯"
+        },
+        {
+          "anchor": "mup-transfer",
+          "label": "μP 超参数迁移"
+        },
+        {
+          "anchor": "wsd-schedule",
+          "label": "WSD 调度"
+        }
       ]
     },
     {
@@ -1672,7 +2207,9 @@
       "source": "content/series/llm-training-lifecycle/s02_midtraining.html",
       "url": "/llm-training-lifecycle/s02_midtraining.html",
       "topic": "training",
-      "secondary_topics": ["data"],
+      "secondary_topics": [
+        "data"
+      ],
       "type": "system-guide",
       "tags": [
         "CPT",
@@ -1697,6 +2234,20 @@
         "llm-training-pretraining",
         "llm-training-sft-rft",
         "llm-training-rl-evaluation"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "data",
+          "label": "CSV 任务与目标"
+        },
+        {
+          "anchor": "reading-section-6",
+          "label": "配比与回放"
+        },
+        {
+          "anchor": "results",
+          "label": "受控结果"
+        }
       ]
     },
     {
@@ -1731,6 +2282,20 @@
         "agentic-rl-guide",
         "rl-interview-guide",
         "llm-training-rl-evaluation"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-2",
+          "label": "角色 mask 与梯度"
+        },
+        {
+          "anchor": "course-heading-3",
+          "label": "轨迹准入"
+        },
+        {
+          "anchor": "course-heading-4",
+          "label": "拒绝采样偏移"
+        }
       ]
     },
     {
@@ -1767,6 +2332,20 @@
         "agent-harness-guide",
         "agentic-rl-guide",
         "distributed-training-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "course-heading-2",
+          "label": "CSV 验收算例"
+        },
+        {
+          "anchor": "course-heading-4",
+          "label": "训练与交付指标"
+        },
+        {
+          "anchor": "course-heading-6",
+          "label": "故障定位"
+        }
       ]
     },
     {
@@ -1779,7 +2358,14 @@
       "source": "content/posts/llm-frontier-2026/index.html",
       "url": "/llm-frontier-2026.html",
       "topic": "llm-foundations",
-      "secondary_topics": ["training", "inference", "data", "agent", "multimodal", "diffusion"],
+      "secondary_topics": [
+        "training",
+        "inference",
+        "data",
+        "agent",
+        "multimodal",
+        "diffusion"
+      ],
       "type": "frontier-tracker",
       "tags": [
         "LLM",
@@ -1902,6 +2488,24 @@
         "research-base-architecture",
         "distributed-training-guide",
         "llm-interview-bank"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "training-forward",
+          "label": "逐步训练前向"
+        },
+        {
+          "anchor": "numerical-forward",
+          "label": "完整数值算例"
+        },
+        {
+          "anchor": "decode-forward",
+          "label": "Prefill → decode"
+        },
+        {
+          "anchor": "code",
+          "label": "完整 PyTorch"
+        }
       ]
     },
     {
@@ -2028,8 +2632,8 @@
       "reading_revision": "learning-20261115",
       "reading_role": "reference",
       "kind": "post",
-    "title": "分布式训练实现参考",
-    "summary": "DeepSpeed、FSDP1/2与Megatron的API、配置、LoRA示例及恢复排查；按状态与通信瓶颈选型，明确版本和未实测边界。",
+      "title": "分布式训练实现参考",
+      "summary": "DeepSpeed、FSDP1/2与Megatron的API、配置、LoRA示例及恢复排查；按状态与通信瓶颈选型，明确版本和未实测边界。",
       "source": "content/posts/distributed-training-guide/index.html",
       "url": "/distributed-training-guide.html",
       "topic": "training",
@@ -2068,7 +2672,15 @@
       "url": "/gpu-cluster-guide.html",
       "topic": "training",
       "type": "system-guide",
-      "tags": ["GPU", "Kubernetes", "Slurm", "Ray", "Kueue", "Volcano", "AI Infrastructure"],
+      "tags": [
+        "GPU",
+        "Kubernetes",
+        "Slurm",
+        "Ray",
+        "Kueue",
+        "Volcano",
+        "AI Infrastructure"
+      ],
       "origin": "local",
       "status": "published",
       "review_status": "reviewed",
@@ -2094,7 +2706,13 @@
       "source": "content/posts/llm-interview-bank/index.html",
       "url": "/llm-interview-bank.html",
       "topic": "llm-foundations",
-      "secondary_topics": ["training", "inference", "data", "agent", "multimodal"],
+      "secondary_topics": [
+        "training",
+        "inference",
+        "data",
+        "agent",
+        "multimodal"
+      ],
       "type": "interview-bank",
       "tags": [
         "LLM",
@@ -2259,6 +2877,20 @@
       "featured": false,
       "related": [
         "dlm-flow-sde"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "decomposition",
+          "label": "ELBO 裂项"
+        },
+        {
+          "anchor": "posterior",
+          "label": "高斯配方"
+        },
+        {
+          "anchor": "noise-loss",
+          "label": "噪声损失"
+        }
       ]
     },
     {
@@ -2287,6 +2919,20 @@
       "related": [
         "dlm-ddpm",
         "dlm-continuous"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "variance-proof",
+          "label": "条件到边际证明"
+        },
+        {
+          "anchor": "probability-flow",
+          "label": "SDE 与 ODE"
+        },
+        {
+          "anchor": "vp-sde",
+          "label": "逆向 VP"
+        }
       ]
     },
     {
@@ -2315,6 +2961,16 @@
         "dlm-discrete",
         "dlm-block",
         "dlm-continuous"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "generation",
+          "label": "四 token 算例"
+        },
+        {
+          "anchor": "lineage",
+          "label": "路线与机制"
+        }
       ]
     },
     {
@@ -2347,6 +3003,20 @@
       "related": [
         "dlm-block",
         "dlm-elbo-rl"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "bayes",
+          "label": "反向贝叶斯"
+        },
+        {
+          "anchor": "weighted-mlm",
+          "label": "KL 到 CE"
+        },
+        {
+          "anchor": "llada",
+          "label": "LLaDA 数值配方"
+        }
       ]
     },
     {
@@ -2374,6 +3044,20 @@
         "research-inference-diffusion",
         "dlm-discrete",
         "dlm-speculative"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "factorization",
+          "label": "块因子化"
+        },
+        {
+          "anchor": "attention-mask",
+          "label": "训练可见性"
+        },
+        {
+          "anchor": "cache",
+          "label": "缓存充分条件"
+        }
       ]
     },
     {
@@ -2406,6 +3090,20 @@
       "related": [
         "dlm-flow-sde",
         "dlm-vae"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "flow",
+          "label": "路径方向"
+        },
+        {
+          "anchor": "rounding",
+          "label": "MSE 与 CE 反例"
+        },
+        {
+          "anchor": "evaluation",
+          "label": "三层误差"
+        }
       ]
     },
     {
@@ -2432,6 +3130,20 @@
       "related": [
         "dlm-ddpm",
         "dlm-flow-sde"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "vp-conversion",
+          "label": "VP 坐标换算"
+        },
+        {
+          "anchor": "loss-weight",
+          "label": "时间权重"
+        },
+        {
+          "anchor": "discrete-score",
+          "label": "离散比率"
+        }
       ]
     },
     {
@@ -2458,6 +3170,16 @@
       "featured": false,
       "related": [
         "dlm-comparison"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "compute-optimal",
+          "label": "最优幂律"
+        },
+        {
+          "anchor": "crossover",
+          "label": "数据复用边界"
+        }
       ]
     },
     {
@@ -2492,6 +3214,16 @@
         "research-inference-diffusion",
         "dlm-block",
         "transformer-decoder-flow"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "acceptance",
+          "label": "尾和期望"
+        },
+        {
+          "anchor": "cycle-cost",
+          "label": "真实周期成本"
+        }
       ]
     },
     {
@@ -2530,6 +3262,20 @@
       "related": [
         "dlm-ddpm",
         "agentic-rl-guide"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "elbo-gap",
+          "label": "三种误差"
+        },
+        {
+          "anchor": "spg",
+          "label": "SPG 符号例"
+        },
+        {
+          "anchor": "diagnosis",
+          "label": "训练诊断"
+        }
       ]
     },
     {
@@ -2557,6 +3303,16 @@
       "related": [
         "dlm-comparison",
         "llm-frontier-2026"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "evidence",
+          "label": "产品证据"
+        },
+        {
+          "anchor": "latency",
+          "label": "Burst 延迟算例"
+        }
       ]
     },
     {
@@ -2583,6 +3339,20 @@
       "related": [
         "dlm-overview",
         "dlm-scaling"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "comparison",
+          "label": "机制比较"
+        },
+        {
+          "anchor": "protocol",
+          "label": "共同合同"
+        },
+        {
+          "anchor": "interview",
+          "label": "复述与追问"
+        }
       ]
     },
     {
@@ -2610,6 +3380,16 @@
       "related": [
         "transformer-decoder-flow",
         "llm-frontier-2026"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "gradient",
+          "label": "共享参数梯度"
+        },
+        {
+          "anchor": "halting",
+          "label": "停止与质量"
+        }
       ]
     },
     {
@@ -2637,6 +3417,20 @@
       "featured": false,
       "related": [
         "dlm-continuous"
+      ],
+      "toc_focus": [
+        {
+          "anchor": "reparameterization",
+          "label": "重参数化梯度"
+        },
+        {
+          "anchor": "gaussian-kl",
+          "label": "高斯 KL 算例"
+        },
+        {
+          "anchor": "vq",
+          "label": "VQ 梯度职责"
+        }
       ]
     },
     {

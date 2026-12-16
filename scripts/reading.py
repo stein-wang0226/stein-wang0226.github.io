@@ -152,6 +152,23 @@ def decorate(ctx, entry, text):
     owner = [o for o in ctx.site.get("concept_owners", []) if o["entry"] == entry["id"]]
     if owner:
         intro += '<p class="reading-owner">本页主讲：' + "、".join(esc(o["label"]) for o in owner) + "</p>"
+    project_review = next((p for p in ctx.site.get("project_reviews", [])
+                           if p.get("entry") == entry["id"]), None)
+    if project_review:
+        jumps = "".join(
+            f'<a href="#{esc(q["anchor"])}">{esc(q["label"])}</a>'
+            for q in project_review.get("quick_links", [])
+        )
+        full_entry = ctx.by_id.get(project_review.get("full_entry", ""))
+        full_html = (f'<a class="reading-project-full" href="{esc(ctx.rel(path, full_entry["url"]))}">完整技术报告 →</a>'
+                     if full_entry else "")
+        matrix_html = f'<a href="{esc(ctx.rel(path, "/my-work/"))}">四项目横向矩阵</a>'
+        intro += (
+            '<div class="reading-project-nav" role="navigation" aria-label="项目快速复习导航">'
+            f'<p class="reading-project-pipeline"><strong>主线速览：</strong>{esc(project_review["pipeline"])}</p>'
+            f'<div class="reading-project-pills"><span>快速跳读：</span>{jumps}{full_html}{matrix_html}</div>'
+            '</div>'
+        )
     if entry.get("reading_role") == "reference":
         intro += f'<p>作为推导、代码或复习参考，可从<a href="{ctx.rel(path, "/blog/")}#learning-paths">完整学习主线</a>按需返回。</p>'
     if entry["id"] == "rl-interview-guide-legacy":

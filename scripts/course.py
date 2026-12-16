@@ -11,66 +11,11 @@ from render import rel, route_path
 START = "<!-- READING:FRAGMENT:START -->"
 END = "<!-- READING:FRAGMENT:END -->"
 
-DIRECTORY_GROUPS = {
-    "llm-architecture": {
-        "architecture-transformer": "模型基础与完整算例",
-        "architecture-attention": "核心模块与状态",
-        "architecture-comparison": "架构比较与案例",
-    },
-}
 
-# Short, editorially selected links keep derivation and review in one directory.
-FOCUS = {
-    "transformer-decoder-flow": [("training-forward", "逐步训练前向"), ("numerical-forward", "完整数值算例"), ("decode-forward", "Prefill → decode"), ("code", "完整 PyTorch")],
-    "architecture-transformer": [("reading-section-3", "因果 mask"), ("reading-section-5", "标签移位与梯度"), ("reading-section-7", "实现检查")],
-    "architecture-attention": [("course-heading-1", "点积缩放推导"), ("reading-section-4", "RoPE 相对位移"), ("reading-section-7", "缓存与自测")],
-    "architecture-moe": [("reading-section-2", "FFN 参数账本"), ("reading-section-4", "负载与容量"), ("reading-section-8", "常见失败")],
-    "architecture-residual": [("reading-section-2", "Norm 梯度路径"), ("reading-section-3", "RMSNorm 算例"), ("reading-section-6", "故障对照")],
-    "architecture-hybrid": [("reading-section-2", "外积状态"), ("reading-section-3", "衰减与定向更新"), ("reading-section-7", "信息损失检查")],
-    "architecture-comparison": [("reading-section-2", "六条比较轴"), ("reading-section-7", "共同协议")],
-    "llm-training-pretraining": [("reading-section-3", "条件预测"), ("scaling-derivation", "Scaling Law 推导"), ("scaling-ladder", "实验阶梯"), ("mup-transfer", "μP 超参数迁移"), ("wsd-schedule", "WSD 调度")],
-    "llm-training-midtraining": [("data", "CSV 任务与目标"), ("reading-section-6", "配比与回放"), ("results", "受控结果")],
-    "llm-training-sft-rft": [("course-heading-2", "角色 mask 与梯度"), ("course-heading-3", "轨迹准入"), ("course-heading-4", "拒绝采样偏移")],
-    "llm-training-rl-evaluation": [("course-heading-2", "CSV 验收算例"), ("course-heading-4", "训练与交付指标"), ("course-heading-6", "故障定位")],
-    "training-methods-systems": [("adamw-derivation", "AdamW 逐步推导"), ("muon-mechanism", "Muon 更新几何"), ("training-frameworks", "框架与训练架构"), ("roofline", "性能瓶颈"), ("state-sharding", "ZeRO 显存账本")],
-    "posttraining-supervision": [("reading-section-2", "目标与 mask"), ("dpo-derivation", "DPO 推导"), ("reading-section-9", "RL 与 OPD 准入")],
-    "posttraining-algorithms": [("baseline-proof", "PG 与 baseline"), ("ppo-piecewise", "PPO 分段目标"), ("course-heading-4", "论文数值配方"), ("course-heading-6", "训练诊断"), ("interview-cards", "GRPO 面试追问")],
-    "posttraining-opd": [("reading-section-2", "局部 KL 梯度"), ("reading-section-3", "采样信号"), ("course-heading-2", "OPD 监控")],
-    "posttraining-rewards": [("reading-section-6", "重复奖励漏洞"), ("reading-section-8", "多步信用"), ("course-heading-4", "机制追问")],
-    "posttraining-frameworks": [("course-heading-1", "配置映射"), ("reading-section-5", "三种偏移"), ("reading-section-10", "完整算力成本")],
-    "posttraining-cases": [("reading-section-2", "代码修复轨迹"), ("reading-section-4", "科学分析合同"), ("reading-section-9", "诊断与成本")],
-    "agent-rag": [("course-heading-1", "BM25 推导"), ("course-heading-3", "RRF 算例"), ("reading-section-6", "分层评测")],
-    "agent-planning": [("course-heading-1", "BoN 存在与选择"), ("course-heading-2", "UCT 算例"), ("reading-section-6", "预算与停止")],
-    "agent-trust": [("reading-section-3", "隔离机制"), ("reading-section-5", "攻击分母"), ("reading-section-6", "理解检查")],
-    "agent-task-synthesis": [("reading-section-4", "公开与隐藏合同"), ("reading-section-6", "数值容差"), ("reading-section-13", "最小对照")],
-    "scientific-task-family": [("course-heading-2", "配对 design"), ("course-heading-3", "Contrast 推导"), ("course-heading-4", "BH 算例")],
-    "cluster-training-evaluation": [("course-heading-2", "配对差分"), ("course-heading-3", "依赖与 bootstrap"), ("reading-section-7", "失败分类")],
-    "agent-benchmark-map": [("course-heading-2", "pass@k 组合推导"), ("course-heading-3", "质量与成本分母"), ("reading-section-21", "留出设计")],
-    "serving-runtime": [("reading-section-3", "分页状态"), ("reading-section-4", "Prefix 复用"), ("reading-section-7", "调度自测")],
-    "serving-parallel": [("reading-section-4", "量化误差"), ("course-heading-1", "投机精确性"), ("course-heading-2", "接受长度与速度")],
-    "serving-capacity": [("reading-section-3", "70B 容量算例"), ("reading-section-4", "延迟分母"), ("reading-section-6", "单位成功成本")],
-    "research-agent-data": [("reading-section-2", "四条合成路线"), ("course-heading-2", "环境迁移"), ("reading-section-6", "榜单审计")],
-    "research-agentic-rl": [("reading-section-6", "信用分配路线"), ("reading-section-7", "有效学习机会"), ("reading-section-8", "异步偏差")],
-    "research-architecture-landscape": [("reading-section-4", "GDN 到 KDA"), ("reading-section-5", "实际层计划"), ("reading-section-16", "比较协议")],
-    "research-base-architecture": [("reading-section-3", "CED 张量来源"), ("reading-section-9", "890 B/token 推导"), ("reading-section-10", "Replay 边界")],
-    "research-architecture-training": [("reading-section-3", "AttnRes 深度注意力"), ("reading-section-4", "mHC 凸组合"), ("recurrent-depth", "递归深度")],
-    "research-inference-diffusion": [("reading-section-2", "三类 drafter"), ("reading-section-4", "选择偏差反例"), ("course-heading-1", "并发退化")],
-    "research-agent-frontiers": [("reading-section-3", "科学能力三层"), ("reading-section-5", "时间切分"), ("reading-section-6", "并行资源账本")],
-    "dlm-overview": [("generation", "四 token 算例"), ("lineage", "路线与机制")],
-    "dlm-paradigms": [("vp-conversion", "VP 坐标换算"), ("loss-weight", "时间权重"), ("discrete-score", "离散比率")],
-    "dlm-discrete": [("bayes", "反向贝叶斯"), ("weighted-mlm", "KL 到 CE"), ("llada", "LLaDA 数值配方")],
-    "dlm-block": [("factorization", "块因子化"), ("attention-mask", "训练可见性"), ("cache", "缓存充分条件")],
-    "dlm-continuous": [("flow", "路径方向"), ("rounding", "MSE 与 CE 反例"), ("evaluation", "三层误差")],
-    "dlm-elbo-rl": [("elbo-gap", "三种误差"), ("spg", "SPG 符号例"), ("diagnosis", "训练诊断")],
-    "dlm-scaling": [("compute-optimal", "最优幂律"), ("crossover", "数据复用边界")],
-    "dlm-speculative": [("acceptance", "尾和期望"), ("cycle-cost", "真实周期成本")],
-    "dlm-comparison": [("comparison", "机制比较"), ("protocol", "共同合同"), ("interview", "复述与追问")],
-    "dlm-loop-transformer": [("gradient", "共享参数梯度"), ("halting", "停止与质量")],
-    "dlm-ddpm": [("decomposition", "ELBO 裂项"), ("posterior", "高斯配方"), ("noise-loss", "噪声损失")],
-    "dlm-flow-sde": [("variance-proof", "条件到边际证明"), ("probability-flow", "SDE 与 ODE"), ("vp-sde", "逆向 VP")],
-    "dlm-vae": [("reparameterization", "重参数化梯度"), ("gaussian-kl", "高斯 KL 算例"), ("vq", "VQ 梯度职责")],
-    "dlm-commercial": [("evidence", "产品证据"), ("latency", "Burst 延迟算例")],
-}
+def focus_pairs(child):
+    raw = child.get("toc_focus") or []
+    return [(item["anchor"], item["label"]) if isinstance(item, dict) else tuple(item)
+            for item in raw]
 
 
 def parent_of(entry, by_id):
@@ -329,7 +274,13 @@ def render_fragment(root, entry, output_url, by_id, site_url=""):
 
 
 def anchors(root, entry, entries):
-    found = set(re.findall(r'\bid=["\']([^"\']+)', (root / entry["source"]).read_text()))
+    source_path = root / entry["source"]
+    raw = source_path.read_text(encoding="utf-8")
+    if source_path.suffix == ".md":
+        from render import load_md, md
+        _, md_body = load_md(source_path)
+        raw += "\n" + md(md_body)
+    found = set(re.findall(r'\bid=["\']([^"\']+)', raw))
     if entry.get("reading_mode") == "longform":
         found.update(baseline(root, entry["id"]).get("public_anchors", []))
         for child in chapters_of(entry, entries):
@@ -341,7 +292,7 @@ def anchors(root, entry, entries):
 
 
 def directory_lists(entry, children, chapter_links):
-    labels = DIRECTORY_GROUPS.get(entry["id"], {})
+    labels = entry.get("toc_groups") or {}
     if not labels:
         return "<ol>" + "".join(map(chapter_links, children)) + "</ol>"
     groups = []
@@ -361,7 +312,7 @@ def assemble(ctx, entry, text):
                        for e in children)
     def chapter_links(child):
         doc = Fragment(fragment(ctx.root, child), child, ctx.root)
-        focus = FOCUS.get(child["id"], [])
+        focus = focus_pairs(child)
         if not focus:
             raise ValueError(f"course: {child['id']} requires curated directory links")
         for anchor, _ in focus:
@@ -371,8 +322,14 @@ def assemble(ctx, entry, text):
                         f'{html.escape(label)}</a></li>' for anchor, label in focus)
         return (f'<li data-chapter="{child["id"]}"><a href="#{child["id"]}">'
                 f'{short_title(child)}</a><ul class="course-focus">{links}</ul></li>')
+    tools = ('<div class="course-toc-tools" hidden data-toc-tools>'
+             '<button type="button" class="course-tool-btn" data-toc-expand="false" aria-pressed="false">'
+             '展开全部小节</button>'
+             '<button type="button" class="course-tool-btn" data-course-folds="false" aria-pressed="false">'
+             '展开全部推导</button></div>')
     directory = ('<details class="course-toc" id="course-toc" open>'
-                 '<summary>本页目录</summary><nav aria-label="页内课程目录">' +
+                 f'<summary><span>本页目录</span><span class="course-toc-progress" data-toc-progress>'
+                 f'共 {len(children)} 章</span></summary>{tools}<nav aria-label="页内课程目录">' +
                  directory_lists(entry, children, chapter_links) + "</nav></details>")
     text = text.replace("<!-- READING:COURSE -->",
                         '<div class="course-layout">' + directory +
@@ -386,6 +343,7 @@ def assemble(ctx, entry, text):
 def decorate_course(ctx, entry, text):
     """One introduction, one directory, and navigation between whole topics."""
     path = entry["url"]
+    children = chapters_of(entry, ctx.entries)
     text = assemble(ctx, entry, text)
     match = re.search(r"(<body\b[^>]*>)(.*)(</body>)", text, re.S | re.I)
     if not match:
@@ -395,9 +353,15 @@ def decorate_course(ctx, entry, text):
     aliases = "".join(f'<span class="reading-anchor" id="{html.escape(i, quote=True)}"></span>'
                       for i in baseline(ctx.root, entry["id"]).get("public_anchors", [])
                       if i not in present and i != "site-main")
-    intro = (f'<header class="reading-intro" id="site-main" tabindex="-1">'
-             f'<p><a href="{ctx.rel(path, "/blog/")}#learning-paths">完整学习主线</a></p>'
-             f'<h1>{html.escape(entry["title"])}</h1><p>{html.escape(entry["summary"])}</p></header>')
+    topic_label = next(t["label"] for t in ctx.site["topics"] if t["id"] == entry["topic"])
+    form_label = next(t["label"] for t in ctx.site["types"] if t["id"] == entry["type"])
+    intro = (f'<header class="reading-intro reading-course-intro" id="site-main" tabindex="-1">'
+             f'<p class="reading-path"><a href="{ctx.rel(path, "/blog/")}">博客与笔记</a> / '
+             f'<a href="{ctx.rel(path, "/blog/")}#learning-paths">完整学习主线</a> / '
+             f'<a href="{ctx.rel(path, "/blog/")}?topic={html.escape(entry["topic"], quote=True)}">{html.escape(topic_label)}</a></p>'
+             f'<h1>{html.escape(entry["title"])}</h1><p>{html.escape(entry["summary"])}</p>'
+             f'<p class="reading-meta">{html.escape(topic_label)} · {html.escape(form_label)} · '
+             f'{len(children)} 个连续章节 · {html.escape(entry["updated"] or "更新时间待确认")}</p></header>')
     main_route = ctx.site.get("learning_paths", [{}])[0].get("stages", [])
     ids = [n["entry"] for n in main_route]
     navigation = []

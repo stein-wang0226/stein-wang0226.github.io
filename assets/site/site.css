@@ -34,7 +34,7 @@
 .site-footer .site-build{font-family:var(--site-mono);font-size:10px}
 body.site-body{margin:0;background:#f7f5f0}
 .site-page{max-width:1120px;margin:0 auto;padding:64px 40px 24px;line-height:1.85;font-size:16px}
-.site-page h1,.site-page h2,.site-page h3{font-family:var(--site-heading);color:var(--site-black)}
+.site-page h1,.site-page h2,.site-page h3,.site-page h4{font-family:var(--site-heading);color:var(--site-black)}
 .site-page h1{font-size:clamp(36px,5vw,60px);line-height:1.12;letter-spacing:-.04em;margin:0 0 24px}
 .site-page h2{margin:48px 0 16px;font-size:26px;line-height:1.4;letter-spacing:-.03em}
 .site-page h3{margin:24px 0 8px}
@@ -93,9 +93,9 @@ body.site-body{margin:0;background:#f7f5f0}
 .site-page .note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .site-page .note-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:28px 30px;background:white;border:1px solid var(--site-line);border-radius:3px;overflow-wrap:break-word}
 .site-page .note-card:hover{border-color:#91b7af}
-.site-page .note-card h2{font-size:23px;line-height:1.45;font-weight:600;letter-spacing:-.025em;margin:16px 0 10px}
-.site-page .note-card h2 a{color:var(--site-ink);text-decoration:none}
-.site-page .note-card h2 a:hover{color:var(--site-dark-teal)}
+.site-page .note-card h2,.site-page .note-card .note-card-title{font-size:21px;line-height:1.45;font-weight:600;letter-spacing:-.02em;margin:14px 0 10px}
+.site-page .note-card h2 a,.site-page .note-card .note-card-title a{color:var(--site-ink);text-decoration:none}
+.site-page .note-card h2 a:hover,.site-page .note-card .note-card-title a:hover{color:var(--site-dark-teal)}
 .site-page .note-card p{font-size:14px;line-height:1.85;color:var(--site-muted);margin:0 0 20px}
 .site-page .tag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--site-heading);font-size:10px;line-height:1.6;color:var(--site-dark-teal)}
 .site-page .tag .note-type{color:var(--site-muted);border-left:1px solid var(--site-line);padding-left:8px}
@@ -130,7 +130,7 @@ body.site-body{margin:0;background:#f7f5f0}
 .site-page .supplemental>p{font-size:13px;color:var(--site-muted);margin:0 0 20px}
 .site-page .supplemental .note-grid{gap:20px}
 .site-page .supplemental .note-card{background:transparent;border:0;border-left:2px solid var(--site-line);padding:8px 20px}
-.site-page .supplemental .note-card h2{font-size:18px;margin:8px 0}
+.site-page .supplemental .note-card h2,.site-page .supplemental .note-card .note-card-title{font-size:18px;margin:8px 0}
 .site-page .supplemental .note-card p{font-size:13px;margin-bottom:12px}
 .site-page .supplemental .card-bottom{border:0;padding-top:0}
 .site-page .catalog-footnote{font-size:12px;color:var(--site-muted);margin-top:40px}
@@ -170,7 +170,7 @@ body.site-body{margin:0;background:#f7f5f0}
   .site-page .catalog-hero{gap:24px;grid-template-columns:1fr 1fr}
   .site-page .catalog-wordmark{font-size:78px}.site-page .catalog-stats{gap:14px}
   .site-page .catalog-intro p{font-size:13px}
-  .site-page .note-card{padding:24px}.site-page .note-card h2{font-size:20px}
+  .site-page .note-card{padding:24px}.site-page .note-card h2,.site-page .note-card .note-card-title{font-size:19px}
   .site-page .featured-card{padding:0}.site-page .featured-main,.site-page .featured-chapters{padding:24px}
   .site-page .featured-card h2{font-size:23px}.site-page .chapter-list a{font-size:12px}
   .site-page .home-hero{gap:32px}.site-page .home-blog{gap:28px}
@@ -195,7 +195,7 @@ body.site-body{margin:0;background:#f7f5f0}
   .site-page .catalog-heading,.site-page .section-heading{margin-top:30px}
   .site-page .catalog-heading h2,.site-page .section-heading h2{font-size:20px}
   .site-page .note-grid,.site-page .home-recent{grid-template-columns:1fr;gap:16px}
-  .site-page .note-card{padding:24px}.site-page .note-card h2{font-size:22px}
+  .site-page .note-card{padding:22px}.site-page .note-card h2,.site-page .note-card .note-card-title{font-size:20px}
   .site-page .featured-card{grid-template-columns:1fr;padding:0}
   .site-page .featured-main{padding:24px}.site-page .featured-card h2{font-size:24px}
   .site-page .featured-chapters{padding:22px 24px;border-left:0;border-top:1px solid var(--site-line)}
@@ -287,13 +287,86 @@ body.site-body{margin:0;background:#f7f5f0}
   .site-page .route-directory article{padding:14px}
 }
 
-#directory{margin:2rem 0 3rem}
-.directory-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.65rem 1rem}
-.directory-topic{padding:.75rem 1rem;border:1px solid #d6d3cd;border-radius:6px;background:#fcfbf7}
-.directory-topic summary{cursor:pointer;color:#172d35;font-weight:600;line-height:1.65}
+#directory{margin:1.25rem 0 1.5rem}
+.directory-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.directory-header h3{margin:0;font-size:18px}
+.site-page .directory-toggle-all{padding:5px 12px;font-size:12px;border-radius:999px;background:#fff;color:#172d35;border:1px solid #c6c2ba}
+.site-page .directory-toggle-all:hover{border-color:var(--site-dark-teal);color:var(--site-dark-teal)}
+.directory-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.75rem 1rem}
+.directory-topic{padding:.8rem 1.05rem;border:1px solid #d6d3cd;border-radius:6px;background:#fff}
+.directory-topic summary{cursor:pointer;color:#172d35;font-family:var(--site-heading);font-weight:600;line-height:1.65}
 .directory-topic small{font-weight:400;color:#52666b}
-.directory-topic h3{margin:1rem 0 .35rem;font-size:.95rem}
-.directory-topic ul,.directory-topic ol{padding-inline-start:1.5rem;line-height:1.75;margin:.4rem 0}
+.directory-topic h3,.directory-topic h4{margin:.9rem 0 .35rem;font-size:.9rem;color:#334155}
+.directory-topic ul,.directory-topic ol{padding-inline-start:1.4rem;line-height:1.75;margin:.35rem 0;font-size:14px}
 .directory-series{border-inline-start:2px solid #b8cbc3;padding-inline-start:.75rem;margin:.5rem 0}
 .directory-series p{margin:.4rem 0}
 @media(max-width:700px){.directory-topics{grid-template-columns:1fr}}
+
+/* Enhanced blog overview: project review portfolio, segmented guide hub, and cards. */
+.site-page .catalog-intro{max-width:440px}
+.site-page .catalog-hero-links{font-family:var(--site-heading);font-size:13px;line-height:1.8}
+.site-page .catalog-stats{flex-wrap:wrap;gap:14px 22px}
+.site-page .section-kicker{font-family:var(--site-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--site-dark-teal);margin:0 0 6px}
+.site-page .section-lead{max-width:860px;font-size:14.5px;line-height:1.8;color:var(--site-muted);margin:-6px 0 20px}
+.site-page .section-more{font-family:var(--site-heading);font-size:13px;font-weight:600;white-space:nowrap}
+
+.site-page .project-review-section{margin:34px 0 38px;padding:26px 28px 28px;background:#fcfbf8;border:1px solid var(--site-line);border-top:3px solid var(--site-dark-teal);border-radius:6px}
+.site-page .project-review-section>.section-heading{margin:0 0 14px;align-items:flex-end}
+.site-page .project-review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.site-page .project-review-card{display:flex;flex-direction:column;min-width:0;padding:22px 24px;background:#fff;border:1px solid var(--site-line);border-radius:6px}
+.site-page .project-review-card:hover{border-color:#91b7af}
+.site-page .project-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.site-page .project-role{font-family:var(--site-heading);font-size:11px;font-weight:600;color:var(--site-dark-teal);background:#e8f1ed;padding:2px 9px;border-radius:999px}
+.site-page .project-review-card h3{font-size:19px;line-height:1.45;margin:10px 0}
+.site-page .project-review-card h3 a{color:var(--site-black);text-decoration:none}
+.site-page .project-review-card h3 a:hover{color:var(--site-dark-teal)}
+.site-page .project-pipeline{font-family:var(--site-heading);font-size:12px;line-height:1.65;color:#172d35;background:#f1f5f2;border-left:3px solid var(--site-dark-teal);padding:7px 10px;border-radius:0 4px 4px 0;margin:0 0 12px}
+.site-page .project-digest{margin:0 0 14px;font-size:13.5px;line-height:1.72}
+.site-page .project-digest>div{margin-bottom:8px}
+.site-page .project-digest>div:last-child{margin-bottom:0}
+.site-page .project-digest dt{font-family:var(--site-heading);font-size:11.5px;font-weight:600;color:#172d35;margin-bottom:1px}
+.site-page .project-digest dd{margin:0;color:var(--site-muted)}
+.site-page .project-card-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px;border-top:1px solid #ebe9e3}
+.site-page .project-card-links a{font-family:var(--site-heading);font-size:11.5px;line-height:1.5;padding:3px 9px;border-radius:999px;border:1px solid #d6d3cd;background:#f6f5f0;color:#1a1a2e;text-decoration:none}
+.site-page .project-card-links a:hover{border-color:var(--site-dark-teal);color:var(--site-dark-teal);background:#e8f1ed}
+.site-page .project-card-links .project-primary-link{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:600}
+.site-page .project-card-links .project-primary-link:hover{background:#115e56;border-color:#115e56;color:#fff}
+.site-page .project-card-links .project-full-link{background:#e8f1ed;border-color:#9fc6bc;color:#0f766e;font-weight:600}
+
+.site-page .blog-guide-hub{margin:34px 0 40px;padding:24px 28px;background:#fcfbf8;border:1px solid var(--site-line);border-radius:6px}
+.site-page .blog-guide-hub>.section-heading{margin:0 0 16px;align-items:flex-end}
+.site-page .guide-tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--site-line)}
+.site-page .guide-tab{padding:8px 14px;border-radius:999px;border:1px solid #c9c5bd;background:#fff;color:#4a4640;font-size:12.5px;font-weight:500;line-height:1.4}
+.site-page .guide-tab:hover{border-color:var(--site-dark-teal);color:var(--site-dark-teal)}
+.site-page .guide-tab[aria-selected="true"]{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:600}
+.site-page .guide-panel .learning-paths,.site-page .guide-panel .research-focus{margin:0 0 1.25rem;padding-top:1rem;border-top:1px solid #e5e2dc}
+.site-page .guide-panel .learning-paths:first-child,.site-page .guide-panel>.research-focus,.site-page .guide-panel>.concept-index{border-top:0;padding-top:0;margin-top:0}
+.site-page .guide-panel h3{margin:0 0 8px;font-size:18px}
+.site-page .route-directory h4{margin:0;font-size:16px}
+.site-page .route-directory h4 a{text-decoration:none}
+.site-page .research-paths h4{font-size:1.08rem;margin:1rem 0 .5rem}
+
+.site-page .concept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:14px 0 0}
+.site-page .concept-grid li{margin:0;padding:10px 12px;background:#fff;border:1px solid #ddd9d1;border-radius:5px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.site-page .concept-grid li:hover{border-color:#91b7af}
+.site-page .concept-link{font-family:var(--site-heading);font-size:13px;font-weight:600;line-height:1.45;text-decoration:none}
+.site-page .concept-source{font-size:12px;line-height:1.45;color:var(--site-muted)}
+
+.site-page .catalog-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #e2dfd8}
+.site-page .catalog-group-head h3{margin:0;font-size:1.12rem}
+.site-page .catalog-group-head span{font-family:var(--site-mono);font-size:11px;color:var(--site-muted)}
+.site-page .badge-project{background:#e8f1ed;color:#0f766e;font-weight:600;padding:1px 7px;border-radius:999px}
+.site-page .project-note-card{border-top:3px solid var(--site-dark-teal)}
+.site-page .catalog-section-matches{margin:0 0 16px;padding:10px 12px 10px 26px;background:#f4f7f5;border-radius:4px;font-size:13px;line-height:1.65}
+.site-page .catalog-section-matches li{margin:3px 0}
+
+@media(max-width:860px){
+  .site-page .project-review-grid{grid-template-columns:1fr}
+  .site-page .concept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .site-page .project-review-section,.site-page .blog-guide-hub{padding:18px 16px}
+  .site-page .project-review-card{padding:18px}
+  .site-page .concept-grid{grid-template-columns:1fr}
+  .site-page .guide-tab{padding:7px 11px;font-size:12px}
+}
