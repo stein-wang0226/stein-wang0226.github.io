@@ -2,7 +2,7 @@
 title: Holon：蛋白质、文本与结构的统一建模
 ---
 
-<p><a href="../">My Work 目录</a> · <a href="full-report.html">完整研究报告：21 节方法与实验</a></p>
+<p><a href="../">My Work 目录</a> · <a href="full-report.html">完整研究报告（21 节）</a> · 快捷直达：<a href="full-report.html#training-phase-matrix">全阶段训练总表</a> / <a href="full-report.html#holon-sweep">Scaling 实证图集</a> / <a href="full-report.html#canonical-models-scorecard">代表模型成绩单</a> / <a href="full-report.html#chapter-16">结构模态</a> / <a href="full-report.html#chapter-18">后训练探索</a></p>
 
 ## Holon 要解决什么问题 {#_1}
 
