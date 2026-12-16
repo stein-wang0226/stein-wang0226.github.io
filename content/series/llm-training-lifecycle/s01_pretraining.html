@@ -77,6 +77,7 @@ p_\theta(x_{1:n})=\prod_{i=1}^np_\theta(x_i\mid x_{&lt;i}),\qquad
 L_{\rm LM}=-\frac{\sum_i m_i\log p_\theta(x_i\mid x_{&lt;i})}{\sum_i m_i}.
 \]</div>
 <p>下面固定一种独立文档打包规则，同时检查 attention 隔离和 shift 后的目标位置。</p>
+<details class="course-detail"><summary>展开完整 Packing 算例：可见历史、标签右移与跨文档隔离</summary>
 <h3 id="packing-full-example">完整 Packing 算例：可见历史与预测标签对齐</h3>
 <p><strong>输入与规则：</strong>文档一[甲,乙]、文档二[丙,丁]，打包成长度4的[甲,乙,丙,丁]。本例不插入BOS/EOS、不加padding；文档内部causal attention，文档之间隔离，两个文档首token不作预测目标。若实际配方插入各自的BOS或使用不同边界规则，标签与mask应随之改变。</p>
 <p>本例位置采用零基0–3，\(A_{\rm allow}\in\{0,1\}^{4\times4}\) 是可见性矩阵，行/query、列/key，1允许、0屏蔽；不是归一注意力概率，也不是加性 mask。加到 score 上时允许处为0、屏蔽处为 \(-\infty\)。\(m\) 是按目标 token 身份排列的四维 loss 指示向量，shift 时随 labels 一起取 \(m[1:]\)。</p>
@@ -109,6 +110,7 @@ loss = cross_entropy(logits[:, :-1], labels[:, 1:])
 # labels 对应当前 token 的身份；target_mask 先在未 shift 的位置构建。
 # 模型 API 若内部已 shift，不能在外部再 shift 一遍。</code></pre>
 <p>优化器更新的是模型权重。训练目标不会直接证明“CSV 已被正确清洗”：模型可以对说明文本损失很低，却调用错工具、误删合法的 0，或在文件没写好时声称完成。后续阶段需要引入行动分布与结果验证。</p>
+</details>
 </section>
 <section id="fim">
 <h2>FIM：把补全与编辑条件编码进因果序列</h2>
@@ -130,6 +132,7 @@ def clean(rows):
 <section id="citation-sources-5" data-citation-audit="20261114"><p class="citation-source-links" style="font-size:0.88em;line-height:1.8"><strong>相关原论文 / 官方资料：</strong><a href="https://arxiv.org/abs/2203.15556" title="Training Compute-Optimal Large Language Models · Hoffmann, Jordan, Borgeaud, Sebastian, Mensch, Arthur 等 · 2022/03/29 · 2203.15556">Chinchilla</a>。</p></section>
 
 <p>Chinchilla 讨论的是固定训练算力下，如何同时选择模型规模与数据量。它不能被简化成对所有部署目标都有效的固定 token / parameter 比例。模型长期推理成本、数据质量、MoE 激活规模和继续训练价值会改变取舍。<a href="index.html#ref-14">[14]</a></p>
+<details class="course-detail"><summary>展开 6NT 算力近似推导与五项训练量口径表</summary>
 <h3 id="compute-derivation">计算近似 \(6NT\) 的推导与适用条件</h3>
 <p>固定一个稠密线性映射，\(x\) 是输入行向量、\(W\) 是权重矩阵、\(y\) 是输出行向量，\(N\) 是参与该映射的权重元素数，\(T\) 是实际处理 token 数。对稠密矩阵 \(y=xW\)，一次乘加按2 FLOPs计；每token的矩阵前向约 \(2N\)。反向既计算输入梯度又计算权重梯度，两次相似矩阵乘法合计约 \(4N\)，前后向约 \(6N\)，再乘 \(T\)。\(C_{\rm forward/backward/train}\) 分别是对应前向/反向/合计运算量，单位 FLOPs。</p>
 <div class="reading-math" role="math">\[
@@ -149,6 +152,7 @@ C_{\rm train}\approx6NT.
 </tbody>
 </table>
 <p>DeepSeek-V4 公开 32T+ 训练量及长上下文阶段，官方模型卡也给出同一大规模链路；Nemotron 3 Ultra 报告 20T 预训练。它们展示工业投入规模，无法由总 token 独立解释最终质量。<a href="index.html#ref-10">[10]</a> <a href="index.html#ref-26">[26]</a> <a href="index.html#ref-11">[11]</a></p>
+</details>
 </section>
 <section id="scaling-law">
 <h2 id="scaling-derivation">Scaling Law：固定算力下的模型与数据配比</h2>
@@ -158,6 +162,7 @@ C_{\rm train}\approx6NT.
 <div class="reading-math" role="math">\[
 L(N,D)=E+A N^{-\alpha}+B D^{-\beta},\qquad C\approx\kappa ND.
 \]</div>
+<details class="course-detail"><summary>展开 Scaling Law 预算约束与边际收益平衡推导</summary>
 <h3>代入预算，再令边际收益平衡</h3>
 <p>固定 \(C\) 后，增大 \(N\) 就必须减小 \(D=C/(\kappa N)\)。因此只需最小化一个变量；对 \(\log N\) 求导可以直接比较两项收益。</p>
 <p>\(N_*,D_*\) 用星号标记该拟合模型的最优参数数与 token 数，\(\propto\) 只保留幂次、忽略固定比例系数；要求 \(C,\kappa,N,D&gt;0\)。这不是对所有训练阶段均成立的经验配方。</p>
@@ -179,6 +184,7 @@ D_*&amp;=\frac{C}{\kappa N_*}\ \propto\ C^{\alpha/(\alpha+\beta)}.
 <tr><td>Chinchilla §3 的三种估计方法</td><td>模型与训练 token 近似等比例扩展；用曲线包络、IsoFLOP 和参数拟合交叉判断</td><td>各方法指数不完全一致；不是任何规模都精确平方根</td></tr>
 <tr><td>Chinchilla Table 1</td><td>70B 参数、1.4T token，即该模型约20 token/参数</td><td>这是一个训练配置及其研究背景，不是所有模型的统一配方</td></tr>
 </tbody></table>
+</details>
 <h3 id="scaling-ladder">Scaling ladder：从小实验走到大规模训练</h3>
 <p><strong>实验阶梯是验证流程，不是把同一个模型一路续训变大。</strong>不同规模通常需要独立训练；固定模型改变训练时长，与同时改变深宽/专家数，是不同实验轴。下面为工程组织建议，未执行本地训练。</p>
 <figure class="mechanism-map"><figcaption>每一级都带着预测与验收条件进入下一级</figcaption><ol class="mechanism-chain">
@@ -195,6 +201,7 @@ D_*&amp;=\frac{C}{\kappa N_*}\ \propto\ C^{\alpha/(\alpha+\beta)}.
 </tbody></table>
 <p><strong>IsoFLOP 怎么做：</strong>给定一个 \(C\)，对多个 \(N\) 分配 \(D=C/(\kappa N)\)，比较训练终点损失，得到该预算下的最佳规模；在多个预算重复。长 cosine 训练的早期 checkpoint 尚未完成衰减，不能直接充当短预算训练的最优终点。Chinchilla §2 特别讨论了这一偏差。</p>
 <p><strong>超参数如何迁移：</strong>学习率、初始化与参数化要一起定义；不能把小模型的最优 LR 原样套给任意大模型。跨规模先验证更新与激活尺度；更换 AdamW/Muon、dense/MoE 或数据混合后，应重新检查拟合。详细更新规则见<a href="s05_training_methods_systems.html#adamw-hyperparameters">优化器参数</a>，batch 的统计分母见<a href="s05_training_methods_systems.html#batch-accounting">全局 batch 账本</a>。</p>
+<details class="course-detail"><summary>展开 μP / μTransfer 超参数迁移与 WSD 学习率调度</summary>
 <h3 id="mup-transfer">μP / μTransfer：迁移的是参数化后的配方</h3>
 <p><a href="https://arxiv.org/abs/2203.03466v2">Tensor Programs V</a>研究在最大更新参数化（μP）下，把小模型调出的超参数迁移到更宽模型。此段 \(n\) 是随宽度增加的求和项数，不再是前面的文本长度。初始化时独立随机项的和常按 \(\sqrt n\) 增长，训练后相关更新的贡献却可能按 \(n\) 增长；只让初始化方差稳定，并不保证更新后的激活稳定。</p>
 <p>因此要同时定义<strong>哪些轴随宽度变化、初始化尺度、输出层缩放和逐参数组学习率</strong>。例如官方 <a href="https://github.com/microsoft/mup#how-mup-works-under-the-hood">mup实现</a>对具有两个宽度轴的隐藏矩阵，在Adam下使用下式；它不是所有参数共享的缩放规则。</p>
@@ -224,6 +231,7 @@ f((t-S)/H),&amp;S\le t\le S+H
 <li><b>比较完成退火的终点</b><small>分别记录主干与分支成本，再拟合规模 / 时长关系</small></li>
 </ol></figure>
 <p>MiniCPM沙盒在0.036B模型的相关实验中比较约2.5%和10%的退火长度，前者不足、后者达到或超过其cosine对照；<strong>10%是该实验观察，不是通用最优值</strong>。分支退火也消耗训练量，共享主干只能减少重复实验，不能把所有分支当作零成本checkpoint。若退火时同时引入高质量数据，须分别消融schedule和数据变化。</p>
+</details>
 <details><summary>三个面试追问：token翻倍、20倍规则、部署成本</summary>
 <ul><li><strong>固定 N，D 翻倍，loss 减半吗？</strong>不。只有拟合的数据项变成 \(2^{-\beta}BD^{-\beta}\)，模型项和下限不变。</li>
 <li><strong>为什么工业小模型可能训练远超20N？</strong>需要考虑长期推理负载、内存与延迟约束；训练算力最优不等于生命周期成本最优。</li>

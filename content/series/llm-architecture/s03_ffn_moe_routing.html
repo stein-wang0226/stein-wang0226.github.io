@@ -61,6 +61,7 @@ y=\sum_{e\in I}g_e(x)E_e(x)+E_{\rm shared}(x).
 \]</div>
 <p>各实现会选择不同的打分函数、归一化方式与共享路径。本章用同一批 token 串起<a href="#moe-full-example">专家选择与加权</a>、<a href="#moe-capacity-demo">容量限制</a>和<a href="#moe-payload-comparison">跨卡传输</a>。专家并行（EP）的通信实现也有多种，可使用 All-to-All、AllGather / ReduceScatter 或融合通信。</p>
 <details><summary>Top-k 选择与路由器梯度</summary><p>离散选择本身通常不对所有候选传播普通连续梯度；选中路径的 gate 和专家参与训练，router 还可从辅助目标获得梯度。不同 straight-through、soft routing、loss-free balancing 的处理不相同。不能因为选择离散就说 router 完全不学习。</p></details>
+<details class="course-detail"><summary>展开四 Token 专家路由算例、容量溢出交互与跨卡通信账本</summary>
 <h3 id="moe-full-example">四 Token 专家路由算例</h3>
 <figure id="moe-topk"><img src="../assets/research/moe-topk.svg" width="420" height="335" loading="lazy" style="display:block;width:100%;max-width:420px;height:auto;margin:auto" alt="token A 经过路由器进入专家 1 和 2，两路结果分别乘以三分之二和三分之一，再加总写回 A。专家 3 不处理 A。">
 <figcaption><strong>跟踪算例里的 token A。</strong>两个选中的专家都收到 A 的原始隐藏向量。权重乘在专家输出上，合并后的结果回到 A 的位置。灰色分支表示 A 跳过专家 3，专家 3 仍可处理本批的其他 token。按下文 top-2 算例自绘，稀疏门控机制见 <a href="https://arxiv.org/abs/1701.06538">Shazeer 等的 MoE 论文</a>。</figcaption></figure>
@@ -109,6 +110,7 @@ W_r=\begin{pmatrix}\log4&amp;\log2&amp;0\\0&amp;\log4&amp;\log2\end{pmatrix},
 </tbody>
 </table>
 <p>第二行沿用上面按 A→D 入槽、丢弃 D→专家 2 的规则，并假设派发前已知保留路径。这里仅计实际发送的向量元素。元数据、对齐、协议、反向和不同通信实现的额外成本需另算。</p>
+</details>
 </section>
 <section id="balance"><h2>负载与容量既影响效率，也影响学习机会</h2>
 <table><thead><tr><th>机制</th><th>主要目的</th><th>需记录的副作用</th></tr></thead><tbody>

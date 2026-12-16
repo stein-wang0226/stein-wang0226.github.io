@@ -398,12 +398,12 @@
     },
     {
       "source": "content/posts/my-work-holon/full-report.html",
-      "sha256": "9f4d988b30ad68d65730a0ae707a7d78785a5692c527e10417e8e68eaf0d455f",
+      "sha256": "6500acea675b9387564d58f9866bd85a396e44cd8c2b1c9816fa481c8b3cdf3d",
       "reason": "补入技术稿 11 张图、超参与序列及结构拟合公式，注明热力图与附录差异和外推范围。逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义；逐项复核50个原生MathML，修正GQA交互计算的矛盾表述。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（i、r_i、r_j、e_i），公式、标题、锚点与引用未改。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
       "prior_reason": "逐页审阅：21节正文审阅：MoT/参数、配置/packing/loss、数据、配比、scaling、优化器、CPT、scoring、基准、完整结果、Ladder、C30、WT/FIM、SFT、结构、生成、探索、复盘、源码与来源。原理与算例：token/modality reducer 2:8例；mask后监督与长度权重；拒绝采样分布；fetch/预算/coverage；polar反例；DiD逐步相减。精简与证据：核心学习定位与五追问；修PSC跨tier/绝对margin混淆与残留强调标记，分点复盘；原图保持比例可放大，手机图min-width裁切修正。保固定7de0f4版本、完整原表、源文档/样例与逐字原件；长源表未逐格复算、无GPU/科学实验。",
       "update_20261216": {
         "sha256_before": "3aafdd62c225a5933375fdfe479fcd119b5986a7771dcf01669cadd2bef49e8c",
-        "reason": "2026-12-16 三端单源同步与深度优化：回流主页符号说明/陈述句标题/19.5追问至 holon_exp 生成器；新增 MoT 双表寻址与冻结矩阵、全阶段训练 Recipe 总表、代表性模型多轴成绩单、C30/WT/AR-FIM 默认可见摘要表、结构词表切片图与后训练/MoE NaN 排障卡；修复 TOC Scrollspy 滞后、15 列宽表首列断词与吸顶、全图灯箱放大、Ch21 搜索占位符与离线 MathML 渲染。"
+        "reason": "2026-12-16 三端单源同步与深度优化：回流主页符号说明/陈述句标题/19.5追问至 holon_exp 生成器；新增 MoT 双表寻址与冻结矩阵、全阶段训练 Recipe 总表、代表性模型多轴成绩单、C30/WT/AR-FIM 默认可见摘要表、结构词表切片图与后训练/MoE NaN 排障卡；修复 TOC Scrollspy 滞后、15 列宽表首列断词与吸顶、全图灯箱放大、Ch21 搜索占位符与离线 MathML 渲染。 并重构为六大模块技术报告主干结构，重型原始明细表与样例收入折叠抽屉并支持单章与全局一键展开。"
       }
     },
     {
@@ -491,10 +491,14 @@
     },
     {
       "source": "content/series/llm-serving/s02_parallel_quantization.html",
-      "sha256": "639815fde2132224808fe55742503b252a1569ed9b15424f2714feb06a43b219",
+      "sha256": "adcf60007355fec56951ea1e72a2f7d420742c10d66c75cc50e248667e7b7f72",
       "speculative_readability_update": "Use a diagram for the verification and cache recovery example, preserve heading anchors, and average duration and committed tokens across the same cycles.",
       "reason": "逐页审阅：并行、PD、量化、投机、规划、来源全部审阅。原理与算例：GiB/GB传输下界；舍入/饱和误差；接受min(p,q)→残差→p；三词表质量；提交长度/真实加速例。精简与证据：工业规划按需；MTP、贪心/采样和量化target边界保留；原论文收益不当本地测量。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 完整算例与主题整合：由三词表接受/残差概率推进到一轮B/B/C提议、首token接受、次token拒绝补A、丢弃后缀与KV恢复，区分输出提交和缓存计算。 计算链路补充审阅：补权重整数编码、饱和、恢复、点积输出误差和含scale存储账本；低精度链接直达架构precision主讲。 图示补充审阅：Added two genuinely missing layouts: nonsequential parallel domains and cross-service state transfer. Static preservation, unique/default-visible four-node structure, TP arithmetic, and transfer units checked. No framework compatibility, GPU service, full build, or browser test claimed.。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（t_{\\rm transfer}、M_{\\rm state}、B_{\\rm effective}&gt;0、B、\\ge、x），公式、标题、锚点与引用未改。",
-      "prior_reason": "逐页审阅：并行、PD、量化、投机、规划、来源全部审阅。原理与算例：GiB/GB传输下界；舍入/饱和误差；接受min(p,q)→残差→p；三词表质量；提交长度/真实加速例。精简与证据：工业规划按需；MTP、贪心/采样和量化target边界保留；原论文收益不当本地测量。"
+      "prior_reason": "逐页审阅：并行、PD、量化、投机、规划、来源全部审阅。原理与算例：GiB/GB传输下界；舍入/饱和误差；接受min(p,q)→残差→p；三词表质量；提交长度/真实加速例。精简与证据：工业规划按需；MTP、贪心/采样和量化target边界保留；原论文收益不当本地测量。",
+      "blog_phase5_wide_details_pacing_20261216": {
+        "sha256_before": "639815fde2132224808fe55742503b252a1569ed9b15424f2714feb06a43b219",
+        "reason": "Wrap 4-bit quantized dot-product worked example and speculative verification trace/speedup derivation into native details.course-detail blocks while keeping quantization comparison table and exact acceptance math visible."
+      }
     },
     {
       "source": "content/series/llm-serving/s03_capacity_cost.html",
@@ -560,7 +564,7 @@
     },
     {
       "source": "content/series/llm-posttraining/s03_opd_self_distillation.html",
-      "sha256": "919019ae0fc8991174dabc17975beb95784c87dd73baa77852ce06e62f2f8a3f",
+      "sha256": "deaf1d04e756fa9d029069a5fdc2297cf496703fb1f604ca9c8ff35c2a1f027a",
       "formula_revision": "先呈现核心公式、符号与直观解释，再进入推导与算例。",
       "chapter_examples_20261129": {
         "sha256_before": "2b21e47539d6a0e65309f379901c30bd2dd2eb9c85ea7737a30ef629bf4c2bcb",
@@ -575,7 +579,11 @@
         "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."
       },
       "reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 分类与课程复查：在多教师/自蒸馏原节加入Agentic-OPD与ECOS；核对top-k、验证切分、命令监督、遗忘与额外成本。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（\\theta,\\bar\\theta、h、d_{\\bar\\theta}、\\pi_\\theta,\\pi_T、T、D），公式、标题、锚点与引用未改。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
-      "prior_reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。"
+      "prior_reason": "逐页审阅：学生轨迹、局部KL、采样梯度、教师接口、多教师、自蒸馏、引导、遗忘全部审阅。原理与算例：reverse-KL 局部导数；数值估计与梯度估计区别。精简与证据：教师接口/成本和监控分点，保工业路线与退化，OPD原理集中本章。",
+      "blog_phase5_wide_details_pacing_20261216": {
+        "sha256_before": "919019ae0fc8991174dabc17975beb95784c87dd73baa77852ce06e62f2f8a3f",
+        "reason": "Wrap OPD full configuration skeleton, field mapping and dedicated monitoring table into a native details.posttraining-depth block while keeping core OPD objectives, multi-teacher/self-distillation concepts and review visible."
+      }
     },
     {
       "source": "content/series/llm-posttraining/s04_environment_reward_credit.html",
@@ -662,7 +670,7 @@
     },
     {
       "source": "content/series/llm-architecture/s02_attention_position_cache.html",
-      "sha256": "81c09eb059e162e237bac439d73976c304710651dc414f45ff884c0c87952ca8",
+      "sha256": "c12a5f34bc6474f81abbe992feec89fef119953c28bb279b787b3f4e68ff12a0",
       "attention_readability_update": "Turn the overview into a four-part chapter navigation, show the scaled-dot-product example in a comparison table, and define cache dimensions in place.",
       "architecture_heading_review_20261129": "Use direct section titles and preserve the rendered anchors.",
       "overview_update_20261129": {
@@ -670,11 +678,15 @@
         "reason": "Add a top-down overview and reading sequence while preserving existing detail and anchors."
       },
       "reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：补齐单query从Q/K/V、整行softmax到两块最大值/指数和/加权和及输出的完整复算，解释两项同步重缩放与浮点边界。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（q,k\\in\\mathbb R^{d_h}、\\ell=1,\\ldots,d_h、s、{}^\\top、s_j,p_i、j），公式、标题、锚点与引用未改。",
-      "prior_reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。"
+      "prior_reason": "逐页审阅：历史访问、MHA/MQA/GQA、cache、RoPE、稀疏、Flash/Paged与对照全部审阅。原理与算例：点积方差缩放；二维旋转与相对位移；缓存字节算例。精简与证据：型号/框架次表按需；长式分行，原图与共同预算条件保留。",
+      "blog_phase5_wide_details_pacing_20261216": {
+        "sha256_before": "81c09eb059e162e237bac439d73976c304710651dc414f45ff884c0c87952ca8",
+        "reason": "Wrap FlashAttention tiled online-softmax worked example into a native details.course-detail block while keeping attention scaling, GQA, RoPE, KV bytes and evaluation visible."
+      }
     },
     {
       "source": "content/series/llm-architecture/s03_ffn_moe_routing.html",
-      "sha256": "0caddb3629077167e83fa1ba78edff17cd5e6573e5a3ddffdba6e93a67d5a602",
+      "sha256": "ea4840fca7bd12511758f121587e16e7b9376010c97d50ecd0b4fffdc483524d",
       "swiglu_visual_update_20261129": "Separate parameter and gating examples, show parallel SwiGLU projections and intermediate values, and retain the overflow heading anchor.",
       "mechanism_demo_20261129": {
         "sha256_before": "0fa47264fa5f24cb5b41dae04c5f8e88f8a0e5be24fb1f94bcb6441eb2f1ffbb",
@@ -687,7 +699,11 @@
         "reason": "Organize the existing four-token example into input, routing and capacity steps, and diagram its three cross-rank paths. The prior recorded hash already differed from the source before this edit."
       },
       "reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 计算链路补充审阅：将分散路由与容量例改为同批四token的分数、top-2归一、专家重排、输出、overflow和跨rank payload；固定简化专家与丢弃规则。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（W_1,W_2、d\\times f,f\\times d、b_1,b_2、f,d、W_{\\rm gate},W_{\\rm up}、d\\times f），公式、标题、锚点与引用未改。 MoE 路由教学：用同一组 token 连接容量与通信，比较保留全部路径和丢弃溢出路径的前向数据量，前置索引与权重定义。",
-      "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。"
+      "prior_reason": "逐页审阅：FFN、router、容量、参数/通信、latent专家、EP与消融全部审阅。原理与算例：两/三矩阵计数；top-k门控；容量和负载。精简与证据：规格名录折叠，不能用总参数替代激活参数或真实吞吐。",
+      "blog_phase5_wide_details_pacing_20261216": {
+        "sha256_before": "0caddb3629077167e83fa1ba78edff17cd5e6573e5a3ddffdba6e93a67d5a602",
+        "reason": "Wrap four-token MoE routing worked example, interactive capacity demo and cross-rank payload table into a native details.course-detail block while preserving core MoE equations, balance overview, anchors and exact units."
+      }
     },
     {
       "source": "content/series/llm-architecture/s04_residual_norm_stability.html",
@@ -799,10 +815,14 @@
     },
     {
       "source": "content/series/llm-training-lifecycle/s01_pretraining.html",
-      "sha256": "16aad16f7fcb94bc49a9afda8670781f4973904cc94866a7ce1af231a2d14f65",
+      "sha256": "73e663d9cb7a4dd80faa72a4c76c60553b47b81b24ab2e83fa761d3bdf86b6f8",
       "readability_update_20261129": "Replace repeated notation explanations with a packing boundary diagram while keeping definitions before the equation.",
       "reason": "逐页审阅：数据、CLM/FIM、预算、长上下文、恢复、阶段准入全部审阅。原理与算例：packing边界；6NT前向/反向来由。精简与证据：保真实token/重复/预算区别，工程结论分点、共同预算证据保留。 符号补充审阅：就近补充变量对象、索引、形状或单位及算子含义；跨节同符号重新定义。 结构补充审阅：补充Chinchilla损失模型、固定算力最优分配推导、符号与适用边界；增加scaling ladder流程、IsoFLOP与调度偏差解释及面试追问。依据Kaplan与Chinchilla原论文；实验流程为建议，未作训练复现。 分类与课程复查：补固定算力最优解、IsoFLOP/scaling ladder、μP/WSD机制与图；新增混合token、重复倍数与目标占比算例。 计算链路补充审阅：将打包概念例展开为四token可见矩阵、未shift目标mask、shift标签与有效分母；分别验attention隔离和跨文档目标屏蔽。 讲解连贯性续轮审阅：改稿：仅在公式首次使用前补充符号定义（k、j、U_j&gt;0、p_j,f_j、\\sum_kp_kf_k&gt;0、i=1,\\ldots,n），公式、标题、锚点与引用未改。 阅读目录：用机制、比较或证据直接命名章节，保留原锚点。",
-      "prior_reason": "逐页审阅：数据、CLM/FIM、预算、长上下文、恢复、阶段准入全部审阅。原理与算例：packing边界；6NT前向/反向来由。精简与证据：保真实token/重复/预算区别，工程结论分点、共同预算证据保留。"
+      "prior_reason": "逐页审阅：数据、CLM/FIM、预算、长上下文、恢复、阶段准入全部审阅。原理与算例：packing边界；6NT前向/反向来由。精简与证据：保真实token/重复/预算区别，工程结论分点、共同预算证据保留。",
+      "blog_phase5_wide_details_pacing_20261216": {
+        "sha256_before": "16aad16f7fcb94bc49a9afda8670781f4973904cc94866a7ce1af231a2d14f65",
+        "reason": "Wrap packing worked example, 6NT derivation, Scaling Law optimization derivation, and muP/WSD details into native details.course-detail blocks while preserving core objectives, Scaling Ladder overview, anchors and exact research units."
+      }
     },
     {
       "source": "content/series/llm-training-lifecycle/s02_midtraining.html",

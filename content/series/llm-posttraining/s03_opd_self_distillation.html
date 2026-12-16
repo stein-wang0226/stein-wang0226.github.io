@@ -253,6 +253,7 @@ i_t^*=\arg\max_i\sum_{x\in Q_i\setminus P_t}w_t(x).
 <section id="opd-recipe">
 <h2>OPD 配方：教师接口、信号规模与稳定性</h2>
 <p>OPD 的主要配置不只是蒸馏系数。必须先确定学生访问哪些 prefix、教师看到什么上下文、返回完整词表还是 sampled-token 概率，以及教师信号如何与 outcome RL 合并。下面字段可映射到 slime、NeMo RL 或自研实现；框架支持某种 OPD 不代表默认值适合当前任务。<a href="index.html#ref-55">[55]</a> <a href="index.html#ref-60">[60]</a></p>
+<details class="posttraining-depth"><summary>展开 OPD 完整配置骨架、字段映射与专属监控表</summary>
 <table>
 <thead><tr><th>配置层</th><th>必须明确</th><th>诊断问题</th></tr></thead>
 <tbody>
@@ -287,6 +288,7 @@ evaluation: {student_only_rollout, held_out_verifier, target_domains,
 <tr><td>目标域、保留域与总教师 token 成本</td><td>能力迁移、遗忘和成本的共同结果</td><td>KL 更小等于综合能力更强</td></tr>
 </tbody>
 </table>
+</details>
 </section>
 <section id="frontier-comparison" data-frontier-audit="20261114">
 <h2>MOPD 的分项结果与能力权衡</h2>

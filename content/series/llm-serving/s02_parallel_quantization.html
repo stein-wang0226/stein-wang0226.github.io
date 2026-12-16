@@ -54,6 +54,7 @@ q=\operatorname{clip}\left(\operatorname{round}(x/s)+z,q_{\min},q_{\max}\right),
 <tr><td>对称，s=0.25，q∈[−7,7]</td><td>0.62</td><td>2</td><td>0.50，绝对误差0.12</td></tr>
 <tr><td>同上，发生饱和</td><td>2.00</td><td>7</td><td>1.75，误差0.25 &gt; s/2</td></tr>
 <tr><td>非对称，s=0.5，z=1，q∈[0,3]</td><td>−0.5、0、0.5、1</td><td>0、1、2、3</td><td>四个值均精确恢复</td></tr></tbody></table>
+<details class="course-detail"><summary>展开完整 4-bit 量化点积算例：编码、误差贡献与打包存储复算</summary>
 <h3 id="quantized-dot-example">完整点积算例：编码权重 → 恢复 → 输出误差</h3>
 <p><strong>输入与简化：</strong>一组权重 \(w=(0.62,-0.87,1.12,2.00)\)，激活 \(a=(2,-1,0.5,1)\)。仅对权重使用上面的对称4-bit教学量化，\(s=0.25,z=0,q\in[-7,7]\)；恢复后用高精度算点积，激活和累积不量化。这里 \(a\) 是输入向量，区别于下一节的投机接受率 \(\alpha\)。</p>
 <p>\(i=1,\ldots,4\) 索引权重/激活的对应分量，\(a_i,w_i\) 分别是第 \(i\) 个激活与原始权重，\(q_i,\hat w_i\) 是编码整数与恢复权重，\(\delta_i\) 是恢复值减原值的误差；\(a,w,\hat w\) 在点积中按列向量记，\({}^\top\) 为转置。\(y,\hat y\) 是原权重与恢复权重的标量点积输出，\(|\cdot|\) 为绝对值，下面的求和遍历这四个坐标。</p>
@@ -78,6 +79,7 @@ y&amp;=a^\top w\\
 <p>\(i=1,\ldots,4\) 索引点积分量，\(y,\hat y\) 是原权重与恢复权重的标量输出。前三个权重误差均小于 \(s/2=0.125\)，第四个饱和，误差界不再适用；输出误差还被激活幅度加权。GPTQ/AWQ的校准正是要关注输入上的影响，不能只比较权重的平均绝对误差；本例没有实现它们的校准算法。</p>
 <p><strong>存储复算：</strong>若四个整数真正打包为4-bit，数据占2 B；本组再存一个FP32 scale占4 B，合计6 B。四个BF16权重原占8 B；这个极小组并没有4倍总存储收益。实际还要加对齐、未量化部分和所用scale格式，更不能由位宽直接推出点积速度或任务成功率。</p>
 <p><strong>总存储：</strong>数据bit加scale、zero-point、padding和未量化部分。权重低bit不自动改变激活、KV或累积精度。</p>
+</details>
 <table><thead><tr><th>对象 / 路线</th><th>作用</th><th>限制与验证</th></tr></thead><tbody>
 <tr><td>Weight-only INT4/INT8，GPTQ / AWQ</td><td>减权重容量与带宽；计算可能反量化到更高精度</td><td>分组/校准/outlier、未量化层、kernel形状与batch；INT4不是所有GEMM都4-bit</td></tr>
 <tr><td>W8A8 / FP8</td><td>权重和激活参与低精度计算</td><td>格式、静态/动态scale、累积精度、硬件；记录Norm/router保留项</td></tr>
@@ -113,6 +115,7 @@ P(\text{输出 }x)&amp;=\min(p(x),q(x))\\
 <tr><td>B</td><td>0.6</td><td>0.3</td><td>0</td><td>0.3</td></tr>
 <tr><td>C</td><td>1/3</td><td>0.1</td><td>0</td><td>0.1</td></tr></tbody></table>
 <p>总拒绝概率0.4，正残差全部在A，所以拒绝时一定补A。若拒绝后直接从p再抽，B/C会被重复补入，最终分布就不是p。</p>
+<details class="course-detail"><summary>展开投机验证缓存恢复算例与解码加速比公式</summary>
 <h3 id="speculative-trace">投机验证与缓存恢复算例</h3>
 <p>已有前缀 \(P\)，草稿为 [B, B, C]。为便于演示，两处前缀沿用上表的 \(p,q\)。两次均匀随机抽样分别取 0.4 和 0.8，待验证候选 B 的接受概率均为 0.6。</p>
 <figure class="mechanism-map">
@@ -139,6 +142,7 @@ P(\text{输出 }x)&amp;=\min(p(x),q(x))\\
 {\mathbb E[t_{\rm draft}+t_{\rm verify}+t_{\rm restore}]}.
 \]</div>
 <p>教学假设每轮平均提交3token，普通AR每token10ms；draft 8ms、verify 12ms、恢复2ms，理想比为\(30/22\approx1.36\)，不是3倍。真实值还受prefill、并发、排队和kernel影响；一轮全部接受时的额外target token也需按具体协议计数。</p>
+</details>
 <details><summary>为什么MTP不等于独立draft模型，也不必然等于精确投机？</summary><p>MTP是多token预测训练/头设计；可用于辅助训练或提供候选。候选如何被target验证才决定贪心一致或采样分布保留。训练目标名称不能替代推理协议。</p></details>
 </section>
 <section id="plans"><h2>工业服务方案和待执行对照</h2>
