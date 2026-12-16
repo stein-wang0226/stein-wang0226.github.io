@@ -3492,6 +3492,42 @@
         "agent-harness-guide",
         "posttraining-cases"
       ]
+    },
+    {
+      "id": "coding-agent-swe-guide",
+      "kind": "post",
+      "title": "Coding Agent 面试与技术全景：SWE 系列、Harbor/ALE 演进与后训练",
+      "summary": "系统梳理 SWE-bench 至 Datacurve DeepSWE、Terminal-Bench 2.0 与 Agents' Last Exam (ALE) 的基准演进与评测闭环，拆解 SWE→Harbor 与 ALE 映射、自动化题目合成与四道门禁，以及可执行后训练环境、异步 RLVR、Reward Hacking 防御与 Test-Time Scaling 前沿工作。",
+      "source": "content/posts/coding-agent-swe-guide/index.html",
+      "url": "/coding-agent-swe-guide.html",
+      "topic": "agent",
+      "type": "system-guide",
+      "tags": [
+        "Coding Agent",
+        "SWE-bench",
+        "DeepSWE",
+        "Harbor",
+        "Terminal-Bench",
+        "ALE",
+        "任务合成",
+        "RLVR",
+        "Test-Time Scaling"
+      ],
+      "origin": "local",
+      "status": "published",
+      "review_status": "reviewed",
+      "updated": "2026-12-17",
+      "updated_source": null,
+      "series": null,
+      "order": null,
+      "featured": true,
+      "related": [
+        "harbor-framework-guide",
+        "agent-harness-guide",
+        "agentic-rl-guide",
+        "agent-data-benchmarks",
+        "my-work-harbor"
+      ]
     }
   ]
 }
