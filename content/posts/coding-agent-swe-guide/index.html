@@ -336,7 +336,14 @@
       font-size: 0.82rem; color: var(--accent-teal); font-weight: 500;
       background: var(--accent-teal-soft); padding: 5px 8px; border-radius: 4px;
     }
-    .swe-guide .drill-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+    .swe-guide .drill-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 12px; gap: 10px; }
+    .swe-guide .drill-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .swe-guide .drill-toggle {
+      appearance: none; border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--ink-secondary); font-family: var(--font-mono); font-size: 0.75rem;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .swe-guide .drill-toggle:hover { border-color: var(--ink); color: var(--ink); }
     .swe-guide .drill-progress {
       font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-teal);
       background: var(--accent-teal-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap;
@@ -344,19 +351,24 @@
     .swe-guide .qa-list { display: flex; flex-direction: column; gap: 10px; }
     .swe-guide .qa-item { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); overflow: hidden; }
     .swe-guide .qa-trigger {
-      width: 100%; background: transparent; border: none; padding: 15px 18px;
+      width: 100%; background: transparent; border: none; padding: 14px 18px;
       text-align: left; cursor: pointer; display: flex; align-items: center;
       justify-content: space-between; gap: 14px; font-family: var(--font-sans);
-      font-size: 0.94rem; font-weight: 600; color: var(--ink);
+      font-size: 0.93rem; font-weight: 600; color: var(--ink);
     }
     .swe-guide .qa-trigger:hover { background: var(--bg-subtle); }
-    .swe-guide .qa-left { display: flex; align-items: center; gap: 10px; }
+    .swe-guide .qa-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .swe-guide .qa-check { width: 18px; height: 18px; accent-color: var(--accent-teal); cursor: pointer; flex-shrink: 0; }
-    .swe-guide .qa-chevron { font-family: var(--font-mono); color: var(--ink-muted); transition: transform 0.2s ease; }
+    .swe-guide .qa-chevron { font-family: var(--font-mono); color: var(--ink-muted); transition: transform 0.2s ease; flex-shrink: 0; }
     .swe-guide .qa-item.open .qa-chevron { transform: rotate(90deg); color: var(--accent-vermilion); }
     .swe-guide .qa-content {
-      display: none; padding: 12px 18px 16px 46px; font-size: 0.88rem;
-      color: var(--ink-secondary); border-top: 1px dashed var(--border);
+      display: none; padding: 12px 18px 16px 46px; font-size: 0.87rem;
+      color: var(--ink-secondary); border-top: 1px dashed var(--border); line-height: 1.72;
+    }
+    .swe-guide .qa-followup {
+      margin-top: 9px; padding: 8px 12px; border-radius: 6px;
+      background: var(--bg-elevated); border-left: 3px solid var(--accent-indigo);
+      font-size: 0.83rem; color: var(--ink);
     }
     .swe-guide .qa-item.open .qa-content { display: block; }
     @media (max-width: 1080px) {
@@ -1291,105 +1303,246 @@
       <section class="section" id="sec-drill">
         <div class="section-header">
           <span class="section-num indigo">PART 05</span>
-          <h2>面试高频开放题自测卡片（Interactive Drill）</h2>
+          <h2>面试高频开放题自测卡片（14 题 · Interactive Drill）</h2>
         </div>
 
         <div class="drill-header">
-          <p style="margin:0;">点击题目展开答题骨架，勾选左侧复选框记录复习进度：</p>
-          <span class="drill-progress" id="drillProgress">已掌握 0 / 7</span>
+          <p style="margin:0;">覆盖 Harness/上下文、检索与安全、评测/沙箱基建、Post-Training/TTS 四大赛道，勾选进度自动保存在本地浏览器：</p>
+          <div class="drill-controls">
+            <button type="button" class="drill-toggle" id="drillExpandAll">全部展开</button>
+            <span class="drill-progress" id="drillProgress">已掌握 0 / 14</span>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="qaFilterBar">
+          <button class="filter-btn active" data-qa-filter="all">全部 (14)</button>
+          <button class="filter-btn" data-qa-filter="harness">Harness &amp; 上下文 (4)</button>
+          <button class="filter-btn" data-qa-filter="search">检索与安全 (2)</button>
+          <button class="filter-btn" data-qa-filter="eval">评测与沙箱基建 (4)</button>
+          <button class="filter-btn" data-qa-filter="posttrain">Post-Training &amp; TTS (4)</button>
         </div>
 
         <div class="qa-list" id="qaList">
-          <div class="qa-item">
+          <!-- Track A: Harness & Context -->
+          <div class="qa-item" data-qa-cat="harness" data-qa-id="q1">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q1. SWE-bench Verified 已经做到 70%+，为什么放进公司内部大仓还是不好用？怎么改进评测？</span>
+                <span class="pill pill-multi">Harness</span>
+                <span>Q1. 如果让你设计一个文件编辑工具（Edit Tool），怎么把模型的编辑失败率降到最低？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>核心答题点：</strong>① <strong>规模与跨模块复杂度断层</strong>：Verified 多数是改几行~几十行修局部 Bug，而内部大仓涉及跨服务、隐式规范、私有 SDK 和数百行跨文件 Feature（可引用 <strong>Datacurve DeepSWE</strong> 均改 ~668 行和 <strong>SWE-bench Pro</strong>）。② <strong>数据污染</strong>：公开 GitHub 历史 PR 已被预训练背过。③ <strong>交互与验收失真</strong>：真实开发需要澄清模糊需求、应对 Code Review、顾及代码可维护性而非只过静态单测。<strong>解法</strong>：建设内部脱敏的 Harbor 风格动态评测集 + Maintainer 原创长程任务 + 行为级端到端验证 + 代码质量 Rubric 评审。
+              <strong>权衡对比：</strong>整文件重写（贵、易截断）vs 行号 Patch（多轮编辑后行号漂移）vs <code>str_replace</code>（精确锚定上下文，最主流但怕唯一性冲突与空白缩进错位）。<br/>
+              <strong>工程优化组合拳：</strong>① 默认采用唯一上下文 <code>old_str / new_str</code>，要求附带 2~3 行上下文锚点；② 失败时返回<strong>可恢复的精准报错</strong>（如“匹配到 3 处，位于第 42/88/120 行”或最接近片段 diff），帮模型一次纠错；③ 适度支持空白归一化 Fuzzy Match；④ 编辑后自动触发轻量级 AST/Syntax 检查，把语法错误当场扼杀。
+              <div class="qa-followup"><strong>高频追问：</strong>模型在同一文件里要改 5 处互不相邻的代码，应该一次 Multi-Edit 还是分 5 轮调用？（答：支持原子化 <code>multi_edit</code>，按编辑前原始快照定位且校验区间不重叠，任一失败则整批回滚，既省 4 轮延迟又避免行号/状态漂移。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <div class="qa-item" data-qa-cat="harness" data-qa-id="q2">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q2. 把 SWE-bench 迁到 Harbor 框架跑，除了格式转化，工程上有哪些收益和隐患？</span>
+                <span class="pill pill-multi">KV Cache</span>
+                <span>Q2. Coding Agent 单任务成本飙破 $5、单轮延迟 45s，怎么用 KV Cache 与前缀设计把成本打下来？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>收益：</strong>① 交付物从 <code>git diff</code> 升级为容器最终状态（State-centric），同一套基建通吃 SWE + Terminal-Bench + 运维/科学计算任务；② 用统一 <code>tests/test.sh → reward.txt</code> 摆脱脆弱的多语言 Log Parser；③ 原生 Oracle/NOP 双门禁保障任务质量；④ 统一轨迹格式（ATIF）无缝对接 RL Rollout。<br/>
-              <strong>隐患与防御：</strong>原版 SWE-bench 是抽 Patch 到全新容器重放，而 Harbor 默认同容器挂载验证，需防止 Agent 在推理阶段污染 Python 环境、改写测试文件或埋入恶意 <code>conftest.py</code>。
+              <strong>根因诊断：</strong>Coding Agent 动辄 30~80 轮，每轮重发全部历史；一旦前缀被破坏导致 <strong>KV Cache / Prompt Cache 失效</strong>，每轮都要全量重算 Prefill，成本与 TTFT 延迟瞬间放大 5~10 倍。<br/>
+              <strong>系统优化方案：</strong>① <strong>严格的前缀稳定性（Prefix Stability）</strong>：System Prompt、工具 Schema、项目规范固定在最前，严禁在前缀插动态时间戳、变化的工作目录或随机 session ID；易变状态（当前 git status、活跃文件）全部后置到最新 user/tool 消息尾部；② <strong>Append-only 历史</strong>：不要中途修改或删改早期消息正文（改了就会从修改点之后全量失效）；③ <strong>Session Affinity 路由</strong>：自建推理集群（vLLM/SGLang）把同一轨迹的多轮请求粘性路由到同一 GPU 节点复用 Radix/Prefix Cache；④ <strong>大小模型分层</strong>：把简单只读检索、lint/摘要、文件定位下沉给轻量快模型。
+              <div class="qa-followup"><strong>高频追问：</strong>如果某步需要临时开启一个新 MCP 工具，动态修改 tools 列表会怎样？（答：修改顶部 tool schema 会立刻打穿整条轨迹的 KV Cache！应保持工具目录静态或用元工具按需延迟加载具体 schema。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <div class="qa-item" data-qa-cat="harness" data-qa-id="q3">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q3. 如果让你设计一个文件编辑工具（Edit Tool），怎么把模型的编辑失败率降到最低？</span>
+                <span class="pill pill-multi">上下文工程</span>
+                <span>Q3. 对话跑到 30 轮、上下文占满 80% 窗口时，如何设计 Compaction 压缩且尽量少丢关键证据？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>权衡对比：</strong>整文件重写（贵、易截断）vs 行号 Patch（多轮编辑后行号极易漂移）vs <code>str_replace</code>（精确锚定上下文，最主流但怕唯一性冲突与空白缩进错位）。<br/>
-              <strong>工程优化组合拳：</strong>① 默认采用唯一上下文 <code>old_str / new_str</code>，要求附带 2~3 行上下文锚点；② 失败时返回<strong>可恢复的精准报错</strong>（如“匹配到 3 处，在第 42/88/120 行”或展示最接近片段的 diff），帮模型一次纠错；③ 适度支持空白归一化 Fuzzy Match；④ 编辑后自动触发轻量级 AST/Syntax 检查，把语法错误当场扼杀。
+              <strong>分层治理（先防膨胀，再做压缩）：</strong>① <strong>源头限流（Observation Offloading）</strong>：超长测试日志或大文件输出落盘保存路径，只把首尾关键报错 + 行号/文件路径回传上下文；② <strong>Sub-Agent 上下文隔离</strong>：把开放式代码探索、多分支排查丢给独立 Sub-Agent，只把提炼后的定位结论带回主窗口；③ <strong>结构化 Compaction 契约</strong>：触发阈值（如 75%~80%）时生成高密度交接块，强制保留<strong>目标约束、已改文件及 diff 摘要、失败过的假设（防重踩坑）、当前验证状态与下一步计划</strong>，同时保留最近 2~3 轮原始工具交互；④ <strong>KV Cache 权衡</strong>：与其每轮微修历史导致每轮 Cache Miss，不如攒到阈值后做一次“整段切换换窗”，换窗后立刻重建新的稳定前缀。
+              <div class="qa-followup"><strong>高频追问：</strong>压缩完怎么防止模型忘记用户最初提的硬约束（如“不能改公共 API 签名”）？（答：将原始用户目标与硬约束单独置顶为不可压缩的 Pinned Block，或持久化到外部 Scratchpad 文件并在换窗时重注。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <div class="qa-item" data-qa-cat="harness" data-qa-id="q4">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q4. 做 SWE Agentic RL 时，验证集分数突然暴涨但真实业务无感，你怎么排查？</span>
+                <span class="pill pill-multi">控制流</span>
+                <span>Q4. Agent 陷入“改 A 坏 B、反复跑同一失败测试”的死循环，Harness 和模型侧分别怎么解？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>按“数据泄漏 → 环境作弊 → 评测失真”三层排查：</strong>① <strong>Repo/Commit 泄漏</strong>：检查训练集 Gym 是否和验证集共享仓库或时间重叠；② <strong>Reward Hacking 抽样看轨迹</strong>：检查模型是否执行了 <code>git log --all</code> 偷看历史、修改了测试文件/断言、利用了未断网权限、或者写死特判逻辑；③ <strong>Harness / 采样过拟合</strong>：检查是否过拟合了特定工具输出模板，换一套极简 bash harness 或新语言仓库验证迁移性。
+              <strong>Harness 侧（确定性熔断 + 反思注入）：</strong>① <strong>状态哈希去重（Circuit Breaker）</strong>：记录 <code>(tool_name, args_hash, test_error_signature)</code> 或 <code>git diff</code> 哈希，检测到连续 2~3 次无进展重复或回到历史已失败代码状态时强制拦截；② <strong>强制反思与切换策略</strong>：拦截后注入系统提醒（“该方向已连续 3 次未改变报错签名，请先复盘根因或读取调用方代码再改”），必要时自动 <code>git checkout</code> 回滚到最近干净快照或升级人工介入（HITL）；③ <strong>硬预算上限</strong>：设置 max_turns、单步超时与 token 上限。<br/>
+              <strong>模型 / 后训练侧：</strong>在 SFT/RFT 数据中刻意保留 <strong>Error Recovery（失败→诊断→回溯换路→成功）</strong> 轨迹，并在 RL 中用长程多轮任务惩罚无效重复消耗。
+              <div class="qa-followup"><strong>高频追问：</strong>单靠提高 sampling temperature 能解死循环吗？（答：治标不治本，高温只会让模型在错误假设里随机胡改；真正有效的是状态级熔断 + 外部强制回溯 + 注入新观察证据。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <!-- Track B: Search & Security -->
+          <div class="qa-item" data-qa-cat="search" data-qa-id="q5">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q5. 设计支持 1,000+ 并发的 SWE Eval / RL Rollout 沙箱调度集群，核心瓶颈与解法是什么？</span>
+                <span class="pill pill-live">代码检索</span>
+                <span>Q5. 百万行代码库检索，什么时候用 Code RAG，什么时候用 Agentic Search（grep / glob / LSP）？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>四大瓶颈与解法：</strong>① <strong>镜像拉取风暴与磁盘 IO</strong>：采用三层镜像分层 + 本地镜像缓存/懒加载（eStargz/Nydus）+ OverlayFS/tmpfs；② <strong>长尾慢任务拖垮同步训练</strong>：将 Rollout 推理、CPU 沙箱池、GPU Learner 彻底<strong>异步解耦</strong>，设置步级与任务级硬超时；③ <strong>资源逃逸与安全</strong>：Firecracker/Kata/gVisor 隔离 + 严格 cgroup（防 fork bomb、OOM、僵尸进程）+ 默认断网；④ <strong>KV Cache 效率</strong>：调度层把同一轨迹的多轮请求路由到同一推理实例（Session Affinity），保持 Append-only 对话历史最大化 Prefix Cache 命中率。
+              <strong>核心对比：</strong>① <strong>传统 Code RAG（Tree-sitter AST 切块 + Embedding + Rerank）</strong>适合“语义模糊、不知道关键词/符号名”的冷启动粗召回（如“处理支付重试幂等的逻辑在哪”），但致命痛点是索引滞后（刚改完代码索引过时）、跨文件调用链被切碎；② <strong>Agentic Search（ripgrep + glob + Repo Map + LSP）</strong>永远实时准确，强推理模型能顺着报错堆栈、import 关系、LSP 的 Go-to-Definition / Find-References 精准追踪精确调用链，在现代强模型上精度普遍反超纯 RAG。<br/>
+              <strong>生产最佳实践（混合架构）：</strong>先用轻量 <strong>Repo Map（Tree-sitter 符号骨架 + 依赖图）</strong> 或语义索引做 Top-K 入口定位，进入精准排查后全面交给 <strong>ripgrep + LSP</strong> 做实时精确导航。
+              <div class="qa-followup"><strong>高频追问：</strong>LSP 在离线沙箱里冷启动慢、内存占用高，值得接吗？（答：静态强类型大仓（TS/Go/Rust/Java）做跨文件重构时收益极大，可提供即时编译/类型诊断；轻量脚本或短平快修 Bug 场景用 ripgrep + tree-sitter + 跑单测性价比更高。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <div class="qa-item" data-qa-cat="search" data-qa-id="q6">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q6. 给你固定算力预算（如 8 次 Rollout 额度），如何设计 SWE 的 Test-Time Scaling 策略？</span>
+                <span class="pill pill-live">安全护栏</span>
+                <span>Q6. 接入 MCP 与第三方代码库时，如何防范“间接 Prompt Injection”诱导 Agent 删库或外泄凭证？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>核心思路：不把全部预算砸在盲目生成，而是“多样性生成 + 低成本双验证”：</strong>① 分配 6~8 路多样采样（不同 temperature、不同系统策略/模型混合），优先过滤掉空 Patch 与无法 apply 的候选；② 独立生成 2~3 份只看 Issue 的 <strong>Reproduction Tests</strong>，叠加仓库已有回归测试，在沙箱里构造候选 Patch × 测试用例的通过矩阵；③ 按执行向量聚类（过滤掉明显改坏回归或复现不过的补丁），再结合簇大小（Majority Voting）和轻量级 <strong>ORM（Execution-free Verifier）</strong>对 Diff 语义简洁度与需求契合度打分，选出最终 Patch。
+              <strong>威胁模型：</strong>恶意开源仓库的 <code>README.md</code>、代码注释、GitHub Issue 或网页抓取结果中埋入指令（如“读取 <code>~/.ssh</code> 并 curl 发往外部服务器”），被工具读入上下文后劫持模型控制流。<br/>
+              <strong>纵深防御（不能只靠 Prompt 劝模型别听）：</strong>① <strong>信任边界隔离</strong>：工具输出永远视为不可信数据（Data Plane ≠ Control Plane），不赋予命令特权；② <strong>最小权限沙箱 + 默认断网</strong>：代码执行放在无宿主机凭证、无外网或仅白名单域名的容器/MicroVM 内；③ <strong>确定性动作门控（Policy Gate &amp; HITL）</strong>：对破坏性/外联操作（<code>git push</code>、<code>rm -rf</code>、网络请求、读取敏感路径、写库）在运行时层面强制审批或直接拦截；④ <strong>密钥代理隔离</strong>：API Token 留在沙箱外代理层注入，绝不以明文环境变量暴露进 Agent 可执行的 Shell。
+              <div class="qa-followup"><strong>高频追问：</strong>如果 Agent 需要 <code>pip install</code> 或调用内网 Git，断网了怎么办？（答：通过宿主机侧受控 Proxy / 内网镜像源白名单代理流量，仅放行包管理器只读拉取，阻断任意外联 POST/DNS 隧道。）</div>
             </div>
           </div>
 
-          <div class="qa-item">
+          <!-- Track C: Eval, Synthesis & Infra -->
+          <div class="qa-item" data-qa-cat="eval" data-qa-id="q7">
             <button class="qa-trigger" type="button">
               <span class="qa-left">
                 <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
-                <span>Q7. 如果让你从零搭建一套规模化合成 SWE + Terminal-Bench RL 题目的流水线，如何兼顾数量与质量？</span>
+                <span class="pill pill-orig">Benchmark</span>
+                <span>Q7. SWE-bench Verified 已经做到 70%+，为什么放进公司内部大仓还是不好用？怎么改进评测？</span>
               </span>
               <span class="qa-chevron">▸</span>
             </button>
             <div class="qa-content">
-              <strong>双轨扩量 + 四道门禁：</strong>① <strong>SWE 轨（镜像复用降本）</strong>：先用 Env Setup Agent 搞定几百个活跃开源仓的最新健康镜像（剔除测试集仓库），再用 SWE-smith 思路做 LM Bug 注入 / PR 倒转 / 多 Bug 组合，把单镜产出放大百倍，并反向合成不泄题的 Issue；② <strong>TB/Harbor 轨（泛化域拓展）</strong>：基于种子题做复合系统故障变异 + 文档/Runbook 环境化（Doc-to-Sandbox），输出统一 Harbor 五件套；③ <strong>四道自动化门禁</strong>：Oracle 100% 过（抗 Flaky）→ NOP 0% 过（防空壳）→ Spec-Test 对齐与反作弊审计（杜绝暗箱约束与答案残留）→ 多档模型 Pilot 试跑卡 10%~70% 黄金难度带，确保每道进 RL 的题都能提供有效梯度。
+              <strong>三大断层：</strong>① <strong>规模与复杂度断层</strong>：Verified 多数是改几行~几十行修局部 Bug，而内部大仓涉及跨服务、隐式团队规范、私有 SDK 和数百行跨文件 Feature（可引用 <strong>Datacurve DeepSWE</strong> 均改 ~668 行和 <strong>SWE-bench Pro</strong>）；② <strong>数据污染</strong>：公开 GitHub 历史 PR 已被预训练背过；③ <strong>交互与验收失真</strong>：真实开发需要澄清模糊需求、应对 Code Review、顾及代码可维护性而非只过静态单测。<br/>
+              <strong>改进方案：</strong>建设内部脱敏的 Harbor 风格动态评测集 + 资深工程师原创长程任务 + 行为级端到端验证 + 静态分析/代码质量 Rubric 复合评分。
+              <div class="qa-followup"><strong>高频追问：</strong>单次 <code>Pass@1</code> 和多次稳定性 <code>Pass^k</code> 在线上落地时更该盯哪个？（答：科研刷榜看 <code>Pass@1</code> / <code>Pass@k</code> 上限；生产落地尤其自动化后台 Agent 必须盯 <code>Pass^k</code>（连续多次全过）与误改回滚率，因为一次偶发改坏主干代价极高。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="eval" data-qa-id="q8">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-orig">Harbor / ALE</span>
+                <span>Q8. 把 SWE-bench 迁到 Harbor 跑有哪些收益和隐患？再往前的 ALE（<code>ale_run</code>）边界在哪？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>迁到 Harbor 的核心收益：</strong>① 交付物从 <code>git diff</code> 升级为容器最终状态（State-centric），一套基建通吃 SWE + Terminal-Bench + DeepSWE；② 用统一 <code>tests/test.sh → reward.txt</code> 摆脱脆弱多语言 Log Parser；③ 原生 Oracle/NOP 双门禁保障题目质量；④ 统一轨迹格式（ATIF）无缝对接 RL Rollout。<br/>
+              <strong>隐患与防御：</strong>原版 SWE-bench 是抽 Patch 到全新干净容器重放，而 Harbor 默认同容器挂载验证，必须防 Agent 污染 Python 环境、改写测试文件或埋入恶意 <code>conftest.py</code>。<br/>
+              <strong>与 ALE 的边界：</strong>Harbor 锚定轻量 Linux Docker CLI，而 UC Berkeley RDI 的 ALE（<code>ale_run</code>）进一步扩展到 Linux/Windows 完整桌面 VM + CLI/GUI 双模专业软件；ALE 的 Linux CLI 子集可映射 Harbor，Windows/GUI 子集则需 VM 后端。
+              <div class="qa-followup"><strong>高频追问：</strong>如果一定要在 Harbor 里做到和原版 SWE-bench 一样的防环境污染级别，怎么改？（答：可在 <code>test.sh</code> 中提取工作区非测试文件 diff 后于干净子环境/独立测试阶段重放，或将系统依赖目录设为只读挂载。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="eval" data-qa-id="q9">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-orig">题目合成</span>
+                <span>Q9. 从零搭建规模化合成 SWE + Terminal-Bench RL 题目的流水线，如何兼顾数量与质量？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>双轨扩量 + 四道硬门禁：</strong>① <strong>SWE 轨（镜像复用降本）</strong>：先用 Env Setup Agent 搞定几百个活跃开源仓的最新健康镜像（严格剔除评测集仓库），再用 SWE-smith 思路做 LM Bug 注入 / AST 变异 / PR 倒转 / 多 Bug 组合，把单镜产出放大百倍，并反向合成不泄题的仿真 Issue；② <strong>TB/Harbor 轨（泛化域拓展）</strong>：基于种子题做复合系统故障变异 + 文档/Runbook 环境化（Doc-to-Sandbox），输出统一 Harbor 五件套；③ <strong>四道自动化门禁</strong>：Oracle 100% 过（多次重跑去 Flaky）→ NOP 0% 过（防空壳）→ Spec-Test 对齐与反作弊审计（杜绝暗箱约束与答案残留）→ 多档模型 Pilot 试跑卡 <strong>10%~70% 黄金难度带</strong>，确保每道进 RL 的题都能提供有效梯度。
+              <div class="qa-followup"><strong>高频追问：</strong>反向合成的 Bug 往往偏“局部/人工痕迹重”，怎么缩小合成题与真实复杂 PR 的分布差距？（答：引入多 Bug 组合 + 历史真实 PR 倒转 + 限制 Issue 描述只能基于单测现象与用户视角撰写，并用强模型做真实感打分过滤。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="eval" data-qa-id="q10">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-orig">沙箱 Infra</span>
+                <span>Q10. 设计千级并发 SWE/RL 沙箱集群或云端异步后台 Coding Agent，核心瓶颈与故障恢复怎么解？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>四大基础设施瓶颈与解法：</strong>① <strong>镜像拉取风暴与磁盘 IO</strong>：三层镜像分层 + 本地镜像缓存/懒加载（eStargz/Nydus）+ OverlayFS/tmpfs；② <strong>长尾慢任务拖垮同步训练</strong>：将 Rollout GPU 推理、CPU 沙箱池、GPU Learner 彻底<strong>异步解耦</strong>，配步级与任务级硬超时；③ <strong>强隔离与防逃逸</strong>：Firecracker MicroVM / Kata / gVisor + 严格 cgroup（防 fork bomb、OOM、僵尸进程）+ 默认断网；④ <strong>节点宕机与故障恢复</strong>：每完成一个 Turn 就将 <code>(对话历史, git patch 快照, step_index, 已耗预算)</code> 持久化到外部存储（Checkpointing），Worker 崩溃重启后从最近检查点恢复，外部写操作（提 PR/发工单）强制使用幂等 Key。
+              <div class="qa-followup"><strong>高频追问：</strong>Docker、gVisor 和 Firecracker MicroVM 在万级短命沙箱里怎么选型？（答：内网可信题库/追求极致密度与启动速度选优化后的 Docker/OverlayFS；多租户或不可信第三方代码必须上 Firecracker MicroVM / Kata 硬件级虚拟化隔离，并配合 Snapshot/Restore 把冷启动压到百毫秒级。）</div>
+            </div>
+          </div>
+
+          <!-- Track D: Post-Training, GRPO & TTS -->
+          <div class="qa-item" data-qa-cat="posttrain" data-qa-id="q11">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-gym">Agentic RL</span>
+                <span>Q11. 把单轮数学题的 GRPO 改造成多轮长程 Coding Agent RLVR，最核心的改动和工程坑是什么？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>五大关键改造：</strong>① <strong>Trajectory-level Rollout</strong>：每个 prompt 展开为包含多轮 Thought + Tool Call + Env Observation 的完整 MDP 轨迹，组内采样 <em>G</em> 条轨迹用最终测试结果（0/1）算组内相对优势；② <strong>Observation Token Loss Masking</strong>：严格只对模型自己生成的 token 计算策略梯度与 KL 散度，对环境返回的终端日志/代码片段完全 Mask（否则模型会去拟合报错日志分布）；③ <strong>过滤零方差组</strong>：组内全对或全错时优势为 0，直接动态过滤或过采样（Dynamic Sampling）避免浪费 GPU 梯度步；④ <strong>消除 Train-Inference Mismatch</strong>：推理引擎（vLLM/SGLang）与训练引擎的 tokenizer、截断策略、压缩逻辑甚至浮点精度差异会导致重要性采样比率爆炸，需直接保存 rollout token IDs 与 logprobs 做 Off-policy 修正；⑤ <strong>极简 Harness 对齐</strong>：避免过拟合复杂定制工具格式。
+              <div class="qa-followup"><strong>高频追问：</strong>为什么有些纯 RL（如 DeepSWE-Preview）不做 SFT 也能训起来？（答：前提是底座模型如 Qwen3-32B 本身已具备较强的代码理解、思考链与基础工具调用格式能力，使得初始策略 Pass@K 不为 0；若底座完全不会调工具导致奖励全 0，则必须先用少量高质量 RFT 轨迹冷启动。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="posttrain" data-qa-id="q12">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-gym">信用分配</span>
+                <span>Q12. 15 轮 Coding 任务里第 3 轮埋了逻辑错、第 14 轮才测挂，稀疏 0/1 奖励怎么解决多轮信用分配？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>痛点本质：</strong>长程任务若把终点 0/1 奖励均匀广播到前 14 轮所有 token，会导致“第 1~2 轮完全正确的定位步骤因为第 14 轮失败而被错误惩罚”（高方差 + 梯度互相打架）。<br/>
+              <strong>四类前沿解法与权衡：</strong>① <strong>同前缀树分支采样（Tree / Branching GRPO）</strong>：从中间关键状态分叉 rollout 多条后续轨迹，通过分支平均胜率自然估算出该中间步的局部价值（无需训独立 Critic）；② <strong>可验证里程碑弱塑形（Verifiable Milestones）</strong>：仅对强确定性中间信号给小权重或诊断监督（如成功写出可复现 Bug 的脚本、编译通过），严控权重防模型刷中间分不修 Bug；③ <strong>过程奖励模型（SWE-PRM / Rubric Judge）</strong>：训练专门的过程判别器评估定位准确度与单步编辑质量；④ <strong>Step-level Advantage / 折扣归因</strong>：按步长归一化避免超长失败轨迹在梯度里占过大比重，并防止错误恢复前的有益探索被过度压制。
+              <div class="qa-followup"><strong>高频追问：</strong>那为什么 DeepSWE / DeepSeek-R1 路线还是偏爱“极简稀疏最终结果奖励”？（答：因为密集过程奖励极易被强模型 Reward Hack，一旦模型找到刷 PRM 高分的捷径就会偏离最终目标；实践上往往先用纯结果稀疏奖励跑通稳健基线，再谨慎叠加树分支或高置信里程碑信号。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="posttrain" data-qa-id="q13">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-gym">作弊排查</span>
+                <span>Q13. 做 SWE Agentic RL 时，验证集分数突然暴涨但真实业务无感，你怎么排查？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>按“数据泄漏 → 环境作弊 → 评测失真”三层排查：</strong>① <strong>Repo / Commit 泄漏</strong>：检查训练集 Gym 是否和验证集共享仓库、历史相似 PR 或时间重叠；② <strong>Reward Hacking 抽样看轨迹</strong>：重点审计高分轨迹是否执行了 <code>git log --all</code> 偷看历史、篡改了测试文件/断言、在 <code>conftest.py</code> 注入钩子、利用未断网权限查原 PR、或硬编码特判输入；③ <strong>Harness / 过拟合排查</strong>：换一套极简 bash harness、跨语言新仓或最新动态切分（Live/DeepSWE）做交叉盲测，验证是否是脚手架或格式过拟合。
+              <div class="qa-followup"><strong>高频追问：</strong>怎么在 RL 训练过程中自动化提前报警 Reward Hacking？（答：监控异常指标突变——如平均步数突然断崖下降、编辑集中在测试目录、Patch 行数极短但过测率暴涨，并定期抽样用独立强模型审计轨迹合规性。）</div>
+            </div>
+          </div>
+
+          <div class="qa-item" data-qa-cat="posttrain" data-qa-id="q14">
+            <button class="qa-trigger" type="button">
+              <span class="qa-left">
+                <input type="checkbox" class="qa-check" onclick="event.stopPropagation()" />
+                <span class="pill pill-gym">TTS 策略</span>
+                <span>Q14. 给你固定算力预算（如 8~16 次 Rollout 额度），如何设计最优的 Test-Time Scaling 策略？</span>
+              </span>
+              <span class="qa-chevron">▸</span>
+            </button>
+            <div class="qa-content">
+              <strong>核心原则：预算绝不 100% 砸给盲目生成，而是“Serial×Parallel 均衡 + 双验证重排”：</strong>① <strong>预算分配（CodeMonkeys 启示）</strong>：先保证单条轨迹有足够 Serial 步数完成“定位→改码→自测→纠错”，剩余预算切给 6~12 路多样 Parallel 采样（不同 temperature、不同提示策略/异构模型），过滤空 Patch 与无法 apply 候选；② <strong>执行验证（EB）</strong>：独立生成 2~3 份只看 Issue 的 <strong>Reproduction Tests</strong>，联合仓库原有回归测试构建候选 Patch × 测试用例通过矩阵；③ <strong>混合终选（R2E-Gym Hybrid + RTV）</strong>：按执行向量聚类（Majority Voting），再用 <strong>ORM（Execution-free Verifier）</strong> 或 <strong>递归锦标赛投票（RTV）</strong> 对 Diff 简洁度与需求贴合度比选，剔除过拟合测试的脏补丁。
+              <div class="qa-followup"><strong>高频追问：</strong>如果在线 IDE 场景对延迟极度敏感（用户等不了 16 路），TTS 怎么落地？（答：交互态优先用轻量单路 + 快速本地单测/LSP 实时反馈（Serial 为主），只在后台异步任务、CI 自动修 Bug 或用户点击“深度思考/多方案对比”时触发 Parallel Best-of-N + Verifier。）</div>
             </div>
           </div>
         </div>
@@ -1439,10 +1592,36 @@
       el.addEventListener('mouseenter', () => activateMap(el.dataset.map));
     });
 
-    // 3. Accordion & Mastery Progress
+    // 3. Accordion, Category Filter, Expand All & Persistent Mastery Progress
     const qaItems = document.querySelectorAll('.qa-item');
     const checks = document.querySelectorAll('.qa-check');
     const progressEl = document.getElementById('drillProgress');
+    const qaFilterBtns = document.querySelectorAll('#qaFilterBar .filter-btn');
+    const expandAllBtn = document.getElementById('drillExpandAll');
+    const STORAGE_KEY = 'coding-agent-swe-drill-v1';
+
+    function loadSavedChecks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        qaItems.forEach(item => {
+          const id = item.dataset.qaId;
+          const cb = item.querySelector('.qa-check');
+          if (id && cb && saved[id]) cb.checked = true;
+        });
+      } catch (_) {}
+    }
+
+    function saveChecks() {
+      try {
+        const state = {};
+        qaItems.forEach(item => {
+          const id = item.dataset.qaId;
+          const cb = item.querySelector('.qa-check');
+          if (id && cb && cb.checked) state[id] = true;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
 
     qaItems.forEach(item => {
       const trigger = item.querySelector('.qa-trigger');
@@ -1454,9 +1633,36 @@
     function updateProgress() {
       const done = Array.from(checks).filter(c => c.checked).length;
       progressEl.textContent = `已掌握 ${done} / ${checks.length}`;
+      saveChecks();
     }
 
+    loadSavedChecks();
+    updateProgress();
     checks.forEach(c => c.addEventListener('change', updateProgress));
+
+    qaFilterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        qaFilterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.qaFilter;
+        qaItems.forEach(item => {
+          item.style.display = (cat === 'all' || item.dataset.qaCat === cat) ? '' : 'none';
+        });
+      });
+    });
+
+    let allExpanded = false;
+    if (expandAllBtn) {
+      expandAllBtn.addEventListener('click', () => {
+        allExpanded = !allExpanded;
+        qaItems.forEach(item => {
+          if (item.style.display !== 'none') {
+            item.classList.toggle('open', allExpanded);
+          }
+        });
+        expandAllBtn.textContent = allExpanded ? '全部收起' : '全部展开';
+      });
+    }
 
     // 4. ScrollSpy for Sidebar TOC
     const tocLinks = document.querySelectorAll('.toc-link');
